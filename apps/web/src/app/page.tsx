@@ -7,6 +7,7 @@ import { CategoryShopIcons } from "@/components/CategoryShopIcons";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { FastSellingSection } from "@/components/FastSellingSection";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
 import { HomeRakshaBandhan2026Section } from "@/components/HomeRakshaBandhan2026Section";
@@ -17,7 +18,6 @@ import { WhyTrustUsSection } from "@/components/WhyTrustUsSection";
 import { JsonLd } from "@/components/JsonLd";
 import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 import { homeSeoContent } from "@/lib/content/home-seo";
-import { getCollection } from "@/lib/collections";
 import { getHomeBanners } from "@/lib/independence-day-hero";
 import {
   getCatalogProduct,
@@ -60,7 +60,6 @@ export default async function HomePage() {
   const rakhiProducts = products.filter(
     (product) => product.published !== false && rakhiCategorySlugs.has(product.categorySlug)
   );
-  const bestSellers = (getCollection("best-selling-rakhis")?.filter(rakhiProducts) ?? rakhiProducts).slice(0, 5);
 
   const productsByCategory = homeCategoryOrder.map((slug) => ({
     slug,
@@ -85,25 +84,9 @@ export default async function HomePage() {
       <UsarakhiShareEmotionsBanner />
       <CategoryShopIcons />
       <FlashSaleSection product={flashCombo} />
-
-      {bestSellers.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-xl md:text-2xl font-bold text-primary">Best-selling Rakhis</h2>
-            <Link href="/collections/best-selling-rakhis" className="text-nav font-semibold text-sm hover:underline">
-              View All →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
-            {bestSellers.map((p) => (
-              <HomeProductCard key={p.slug} product={p} />
-            ))}
-          </div>
-        </section>
-      )}
-
       <TrustStrip />
       <IndiaBuyerBanner />
+      <FastSellingSection products={rakhiProducts} />
 
       {productsByCategory.map((section) =>
         section.products.length > 0 ? (
@@ -130,7 +113,7 @@ export default async function HomePage() {
         </p>
       )}
 
-      <section className="max-w-7xl mx-auto px-4 py-10 text-left">
+      <section className="max-w-4xl mx-auto px-4 py-10 text-center">
         <h1 className="text-2xl md:text-3xl font-bold text-primary mb-4">
           Send Rakhi to USA — Free Shipping | Premium Online Rakhi Delivery
         </h1>
@@ -145,15 +128,21 @@ export default async function HomePage() {
             createInlineLinkBudget(3)
           )}
         </p>
-        <div className="flex flex-wrap justify-start gap-x-3 gap-y-2 text-sm">
-          <Link href="/products" className="text-nav font-bold hover:underline">
-            Shop all Rakhis →
+        <div className="flex flex-wrap justify-center gap-3 text-sm">
+          <Link href="/raksha-bandhan" className="text-nav font-semibold hover:underline">
+            Raksha Bandhan 2026 →
           </Link>
-          <span className="text-slate-300" aria-hidden>
-            |
-          </span>
-          <Link href="/shipping" className="text-nav font-bold hover:underline">
-            Rakhi delivery information →
+          <Link href="/send-rakhi-from-india" className="text-nav font-semibold hover:underline">
+            Order from India (INR/UPI) →
+          </Link>
+          <Link href="/blog/send-rakhi-to-usa-from-india" className="text-nav font-semibold hover:underline">
+            Send from India guide →
+          </Link>
+          <Link href={categoryHref("rakhi-hampers")} className="text-nav font-semibold hover:underline">
+            Rakhi Hampers →
+          </Link>
+          <Link href="/shipping" className="text-nav font-semibold hover:underline">
+            Shipping info →
           </Link>
         </div>
       </section>
@@ -165,6 +154,25 @@ export default async function HomePage() {
       <GoogleReviews data={googleReviews} />
 
       <HomeSeoSection />
+
+      <section className="max-w-7xl mx-auto px-4 py-12">
+        <h2 className="text-2xl font-bold text-primary text-center mb-2">More Questions?</h2>
+        <p className="text-center text-sm text-slate-500 mb-6">
+          Quick answers below — or{" "}
+          <Link href="/faq" className="text-nav hover:underline">
+            see the full FAQ
+          </Link>
+          .
+        </p>
+        <div className="grid md:grid-cols-2 gap-4">
+          {homeSeoContent.faqs.map((faq) => (
+            <details key={faq.q} className="border border-slate-200 rounded-xl p-5 bg-white">
+              <summary className="font-semibold text-primary cursor-pointer text-sm">{faq.q}</summary>
+              <p className="text-slate-600 text-sm mt-2 leading-relaxed">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

@@ -28,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/raksha-bandhan`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/diwali`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/bhai-dooj`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/christmas`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/valentines-day`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/new-year`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },

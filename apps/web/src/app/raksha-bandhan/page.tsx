@@ -11,7 +11,10 @@ import {
   rakshaBandhanFaqs,
   rakshaBandhanContent,
 } from "@/lib/content/raksha-bandhan";
+import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
+import { pickHomeCategoryProducts } from "@/lib/home-category-products";
+import { loadProducts } from "@/lib/product-loader";
 import { faqJsonLd, pageMetadata, rakshaBandhanEventJsonLd } from "@/lib/seo";
 import { resolveImageUrl } from "@/lib/images";
 
@@ -24,7 +27,17 @@ export const metadata: Metadata = pageMetadata({
     "best website send rakhi USA, raksha bandhan 2026, rakhi delivery USA domestic shipping, send rakhi from India to USA, order rakhi August 5 2026, rakhi with chocolates USA, usarakhi",
 });
 
-export default function RakshaBandhanPage() {
+export default async function RakshaBandhanPage() {
+  let products: Awaited<ReturnType<typeof loadProducts>> = [];
+  try {
+    products = await loadProducts();
+  } catch {
+    products = [];
+  }
+  const rakhiCategorySlugs = new Set<string>(homeCategoryOrder);
+  const rakhiProducts = products.filter(
+    (product) => product.published !== false && rakhiCategorySlugs.has(product.categorySlug)
+  );
   const hero = {
     src: "/banners/banner-1-usa-rakhi-delivery.png",
     alt: "Send Rakhi to the USA — designer rakhis with domestic delivery",
@@ -214,6 +227,27 @@ export default function RakshaBandhanPage() {
               {RAKHI_CATEGORY_LABELS[slug]}
             </Link>
           ))}
+        </div>
+        <div className="space-y-10">
+          {homeCategoryOrder.map((slug) => {
+            const items = pickHomeCategoryProducts(rakhiProducts, slug);
+            if (items.length === 0) return null;
+            return (
+              <div key={slug}>
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="text-xl font-bold text-primary">{RAKHI_CATEGORY_LABELS[slug]}</h3>
+                  <Link href={categoryHref(slug)} className="text-nav font-semibold text-sm hover:underline">
+                    View All →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
+                  {items.map((product) => (
+                    <HomeProductCard key={product.slug} product={product} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
         <div className="flex flex-wrap justify-center gap-4 text-sm">
           <Link href="/shipping" className="text-nav font-semibold hover:underline">

@@ -43,6 +43,13 @@ export function getBundledUsarakhiProduct(slug: string): CatalogProduct | undefi
   return bySlug.get(slug);
 }
 
+/** Inventory recorded in the bundled catalog before the October 2026 season pause zeroed DynamoDB. */
+export function bundledCatalogInventory(slug: string): number | null {
+  const product = bySlug.get(slug);
+  if (!product || typeof product.inventory !== "number") return null;
+  return product.inventory;
+}
+
 /**
  * Ensure WooCommerce/catalog categories exist in Dynamo with GSI1 list keys.
  * Creates missing rows only — does not overwrite admin edits.

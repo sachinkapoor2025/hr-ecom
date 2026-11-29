@@ -16,6 +16,12 @@ const copy: SeasonalPageCopy = {
   dateValue: "Sunday, November 8, 2026",
   dateNote: "Standard delivery is 5 business days with free shipping",
   tone: "diwali",
+  bannerImage: {
+    src: "/banners/banner-diwali-gifts.jpg",
+    alt: "Diwali gift hampers delivered across the USA",
+    width: 720,
+    height: 449,
+  },
   intro: [
     "Diwali is the festival of lights — a time to share sweets, dry fruits, and a home that feels ready for puja. When family is in the United States and you are somewhere else, a finished hamper can still arrive at their door.",
     "This page lists Diwali hampers only. Each box keeps its catalog name, photo, and included list. Pooja pieces, toran, rangoli, and sweets appear only when that product page says they are packed inside.",

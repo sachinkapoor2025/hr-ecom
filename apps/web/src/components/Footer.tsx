@@ -178,6 +178,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/bhai-dooj" className="hover:text-primary hover:underline">
+                  Bhai Dooj
+                </Link>
+              </li>
+              <li>
                 <Link href="/christmas" className="hover:text-primary hover:underline">
                   Christmas Gifts
                 </Link>

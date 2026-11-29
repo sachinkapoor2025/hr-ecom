@@ -13,6 +13,7 @@ import {
   type SeasonalSection,
 } from "@/lib/seasonal-gifts";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/seo";
+import { categoryHref } from "@/lib/category-urls";
 import { cityLinks, cityNavHref, site } from "@/lib/site";
 
 const FEATURED_CITY_SLUGS = ["california", "new-york", "texas", "florida", "new-jersey", "chicago"] as const;
@@ -35,7 +36,8 @@ export type SeasonalPageCopy = {
   dateLabel: string;
   dateValue: string;
   dateNote: string;
-  tone: "christmas" | "new-year" | "diwali" | "valentine";
+  tone: "christmas" | "new-year" | "diwali" | "valentine" | "bhai-dooj";
+  bannerImage?: { src: string; alt: string; width: number; height: number };
   intro: string[];
   introLinks: { phrase: string; href: string }[];
   sections: SeasonalSection[];
@@ -58,7 +60,7 @@ function HeroDecor({ tone }: { tone: SeasonalPageCopy["tone"] }) {
       </svg>
     );
   }
-  if (tone === "diwali") {
+  if (tone === "diwali" || tone === "bhai-dooj") {
     return (
       <svg className="pointer-events-none absolute -right-2 -top-4 h-40 w-36 text-amber-200/35" viewBox="0 0 120 140" aria-hidden>
         <path fill="currentColor" d="M60 8c8 18 8 32 0 48-8-16-8-30 0-48z" />
@@ -135,6 +137,7 @@ export function SeasonalOccasionLanding({
   const featured = visibleProducts[0];
   const categoryLinks = categoryLinksFromProducts(visibleProducts).filter((link) => {
     if (copy.tone === "diwali") return link.href.includes("diwali");
+    if (copy.tone === "bhai-dooj") return link.href.includes("bhai-dooj");
     return !link.href.includes("bhai-dooj") && !link.href.includes("diwali");
   });
   const budget = createInlineLinkBudget(6);
@@ -146,6 +149,8 @@ export function SeasonalOccasionLanding({
       ? "Christmas gift box for USA delivery"
       : copy.tone === "diwali"
         ? "Diwali gift box for USA delivery"
+        : copy.tone === "bhai-dooj"
+          ? "Bhai Dooj gift box for USA delivery"
         : copy.tone === "valentine"
           ? "Valentine's Day chocolate gift for USA delivery"
           : "New Year gift box for USA delivery";
@@ -172,6 +177,21 @@ export function SeasonalOccasionLanding({
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: copy.breadcrumb }]} />
       </div>
 
+      {copy.bannerImage ? (
+        <div className="bg-[#fffaf4] border-b border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <Image
+              src={copy.bannerImage.src}
+              alt={copy.bannerImage.alt}
+              width={copy.bannerImage.width}
+              height={copy.bannerImage.height}
+              priority
+              className="h-auto w-full rounded-2xl border border-slate-100"
+            />
+          </div>
+        </div>
+      ) : null}
+
       <section className="relative overflow-hidden bg-primary text-white">
         <HeroDecor tone={copy.tone} />
         <div
@@ -182,7 +202,7 @@ export function SeasonalOccasionLanding({
                 ? "radial-gradient(ellipse at 85% 0%, rgba(220,38,38,0.42), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(22,163,74,0.4), transparent 46%)"
                 : copy.tone === "valentine"
                   ? "radial-gradient(ellipse at 85% 0%, rgba(225,29,72,0.45), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(251,113,133,0.35), transparent 46%)"
-                  : copy.tone === "diwali"
+                  : copy.tone === "diwali" || copy.tone === "bhai-dooj"
                     ? "radial-gradient(ellipse at 85% 0%, rgba(245,158,11,0.45), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(234,88,12,0.35), transparent 46%)"
                     : "radial-gradient(ellipse at 80% 10%, rgba(251,191,36,0.35), transparent 42%), radial-gradient(ellipse at 10% 90%, rgba(72,118,232,0.45), transparent 46%)",
           }}
@@ -234,7 +254,13 @@ export function SeasonalOccasionLanding({
               ))}
               <li>
                 <Link
-                  href="/products"
+                  href={
+                    copy.tone === "diwali"
+                      ? categoryHref("diwali")
+                      : copy.tone === "bhai-dooj"
+                        ? categoryHref("bhai-dooj")
+                        : "/products"
+                  }
                   className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary hover:border-nav hover:text-nav"
                 >
                   All gifts

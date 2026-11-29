@@ -77,9 +77,23 @@ export function isNewYearGift(product: Product): boolean {
   return isNewYearChocolateGift(product) || isNewYearPantryGift(product) || isNewYearFestiveGift(product);
 }
 
+function isBhaiDoojNamed(product: Product): boolean {
+  return product.categorySlug === "bhai-dooj" || /\bbhai\s*dooj\b/i.test(haystack(product));
+}
+
 /** Diwali landing: Diwali-named hampers and the Diwali category only. */
 export function isDiwaliLandingGift(product: Product): boolean {
+  if (product.categorySlug === "bhai-dooj") return false;
+  if (product.categorySlug !== "diwali" && /\bbhai\s*dooj\b/i.test(haystack(product))) return false;
   return product.categorySlug === "diwali" || /\bdiwali\b/i.test(haystack(product));
+}
+
+/** Bhai Dooj landing: Bhai Dooj boxes only. */
+export function isBhaiDoojLandingGift(product: Product): boolean {
+  if (product.categorySlug === "diwali" || (/\bdiwali\b/i.test(haystack(product)) && product.categorySlug !== "bhai-dooj")) {
+    return false;
+  }
+  return isBhaiDoojNamed(product);
 }
 
 /** Valentine landing: in-stock chocolate boxes, without Diwali ritual sets. */

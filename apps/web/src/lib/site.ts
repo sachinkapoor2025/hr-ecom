@@ -45,6 +45,7 @@ export const navItems = [
   { label: "Home", href: "/" },
   { label: "Rakhi", href: "/raksha-bandhan" },
   { label: "Diwali", href: "/diwali" },
+  { label: "Bhai Dooj", href: "/bhai-dooj" },
   { label: "Christmas", href: "/christmas" },
   { label: "New Year", href: "/new-year" },
   { label: "Valentine's Day", href: "/valentines-day" },
@@ -111,6 +112,7 @@ export const homeBanners = [
     description: HOME_BANNER_DELIVERY_NOTE,
     cta: "Place your order now",
     pill: HOME_BANNER_DELIVERY_NOTE,
+    imageFit: "contain",
   },
   {
     src: "/banners/banner-2-connecting-hearts.png",
@@ -123,6 +125,7 @@ export const homeBanners = [
     description: HOME_BANNER_DELIVERY_NOTE,
     cta: "Shop Rakhi",
     pill: HOME_BANNER_DELIVERY_NOTE,
+    imageFit: "contain",
   },
   {
     src: "/banners/banner-3-india-usa.png",
@@ -135,6 +138,7 @@ export const homeBanners = [
     description: HOME_BANNER_DELIVERY_NOTE,
     cta: "Shop Single Rakhi",
     pill: HOME_BANNER_DELIVERY_NOTE,
+    imageFit: "contain",
   },
 ] as const;
 

@@ -1,6 +1,5 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
-  DEFAULT_PRODUCT_INVENTORY,
   RAKHI_SEASON_PAUSED_TAG,
   USARAKHI_STOREFRONT_PAUSED,
   VENDOR_ORANGE_COUNTY,
@@ -9,6 +8,7 @@ import {
   type Product,
 } from "@hr-ecom/shared";
 import { docClient, PRODUCTS_TABLE, now } from "./db";
+import { bundledCatalogInventory } from "./usarakhi-catalog";
 
 /** Tag added by scripts/oos-all-usarakhi-products.ts during the peak-season pause. */
 export const USARAKHI_OOS_PAUSE_TAG = "usarakhi-oos-2026-08-24";
@@ -30,8 +30,16 @@ export function shouldHealUsarakhiInventory(
   return tags.includes(USARAKHI_OOS_PAUSE_TAG) || tags.includes(RAKHI_SEASON_PAUSED_TAG);
 }
 
+function recordedInventory(slug: string): number | null {
+  const recorded = bundledCatalogInventory(slug);
+  if (recorded == null || recorded <= 0) return null;
+  return recorded;
+}
+
 export async function healUsarakhiInventoryIfNeeded(product: Product): Promise<Product> {
   if (!shouldHealUsarakhiInventory(product)) return product;
+  const inventory = recordedInventory(product.slug);
+  if (inventory == null) return product;
 
   const nextTags = (product.tags ?? []).filter(
     (t) => t !== USARAKHI_OOS_PAUSE_TAG && t !== RAKHI_SEASON_PAUSED_TAG
@@ -44,14 +52,14 @@ export async function healUsarakhiInventoryIfNeeded(product: Product): Promise<P
       Key: { PK: productKeys.pk(product.slug), SK: productKeys.sk() },
       UpdateExpression: "SET inventory = :inv, tags = :tags, updatedAt = :now",
       ExpressionAttributeValues: {
-        ":inv": DEFAULT_PRODUCT_INVENTORY,
+        ":inv": inventory,
         ":tags": nextTags,
         ":now": ts,
       },
     })
   );
 
-  return { ...product, inventory: DEFAULT_PRODUCT_INVENTORY, tags: nextTags, updatedAt: ts };
+  return { ...product, inventory, tags: nextTags, updatedAt: ts };
 }
 
 let bulkHealInFlight: Promise<void> | null = null;
@@ -60,7 +68,9 @@ let bulkHealInFlight: Promise<void> | null = null;
 export async function healAllPausedUsarakhiProducts(products: Product[]): Promise<Product[]> {
   if (USARAKHI_STOREFRONT_PAUSED) return products;
 
-  const toHeal = products.filter(shouldHealUsarakhiInventory);
+  const toHeal = products.filter(
+    (product) => shouldHealUsarakhiInventory(product) && recordedInventory(product.slug) != null
+  );
   if (toHeal.length === 0) return products;
 
   if (!bulkHealInFlight) {
@@ -77,14 +87,18 @@ export async function healAllPausedUsarakhiProducts(products: Product[]): Promis
 
   await bulkHealInFlight;
 
-  const healedSlugs = new Set(toHeal.map((p) => p.slug));
-  return products.map((product) =>
-    healedSlugs.has(product.slug)
-      ? {
-          ...product,
-          inventory: DEFAULT_PRODUCT_INVENTORY,
-          tags: (product.tags ?? []).filter((t) => t !== USARAKHI_OOS_PAUSE_TAG),
-        }
-      : product
+  const healed = new Map(
+    toHeal.map((product) => [product.slug, recordedInventory(product.slug) as number])
   );
+  return products.map((product) => {
+    const inventory = healed.get(product.slug);
+    if (inventory == null) return product;
+    return {
+      ...product,
+      inventory,
+      tags: (product.tags ?? []).filter(
+        (tag) => tag !== USARAKHI_OOS_PAUSE_TAG && tag !== RAKHI_SEASON_PAUSED_TAG
+      ),
+    };
+  });
 }
