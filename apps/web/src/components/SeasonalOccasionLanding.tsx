@@ -35,7 +35,7 @@ export type SeasonalPageCopy = {
   dateLabel: string;
   dateValue: string;
   dateNote: string;
-  tone: "christmas" | "new-year";
+  tone: "christmas" | "new-year" | "diwali" | "valentine";
   intro: string[];
   introLinks: { phrase: string; href: string }[];
   sections: SeasonalSection[];
@@ -48,6 +48,26 @@ export type SeasonalPageCopy = {
 };
 
 function HeroDecor({ tone }: { tone: SeasonalPageCopy["tone"] }) {
+  if (tone === "valentine") {
+    return (
+      <svg className="pointer-events-none absolute -right-4 -top-6 h-40 w-40 text-rose-200/40" viewBox="0 0 120 120" aria-hidden>
+        <path
+          fill="currentColor"
+          d="M60 102s-36-22-36-48a20 20 0 0136-12 20 20 0 0136 12c0 26-36 48-36 48z"
+        />
+      </svg>
+    );
+  }
+  if (tone === "diwali") {
+    return (
+      <svg className="pointer-events-none absolute -right-2 -top-4 h-40 w-36 text-amber-200/35" viewBox="0 0 120 140" aria-hidden>
+        <path fill="currentColor" d="M60 8c8 18 8 32 0 48-8-16-8-30 0-48z" />
+        <path fill="currentColor" d="M28 78h64l-8 36H36z" />
+        <circle cx="24" cy="28" r="3" fill="currentColor" />
+        <circle cx="96" cy="40" r="2.5" fill="currentColor" />
+      </svg>
+    );
+  }
   if (tone === "new-year") {
     return (
       <svg className="pointer-events-none absolute -right-6 -top-8 h-40 w-40 text-amber-200/30" viewBox="0 0 120 120" aria-hidden>
@@ -113,7 +133,10 @@ export function SeasonalOccasionLanding({
   const groups = groupSeasonalProducts(products, copy.sections);
   const visibleProducts = groups.flatMap((group) => group.products);
   const featured = visibleProducts[0];
-  const categoryLinks = categoryLinksFromProducts(visibleProducts);
+  const categoryLinks = categoryLinksFromProducts(visibleProducts).filter((link) => {
+    if (copy.tone === "diwali") return link.href.includes("diwali");
+    return !link.href.includes("bhai-dooj") && !link.href.includes("diwali");
+  });
   const budget = createInlineLinkBudget(6);
   const cities = FEATURED_CITY_SLUGS.map((slug) => cityLinks.find((city) => city.slug === slug)).filter(
     (city): city is (typeof cityLinks)[number] => Boolean(city)
@@ -121,7 +144,11 @@ export function SeasonalOccasionLanding({
   const imageAltSuffix =
     copy.tone === "christmas"
       ? "Christmas gift box for USA delivery"
-      : "New Year gift box for USA delivery";
+      : copy.tone === "diwali"
+        ? "Diwali gift box for USA delivery"
+        : copy.tone === "valentine"
+          ? "Valentine's Day chocolate gift for USA delivery"
+          : "New Year gift box for USA delivery";
 
   const jsonLd = [
     breadcrumbJsonLd([
@@ -153,7 +180,11 @@ export function SeasonalOccasionLanding({
             background:
               copy.tone === "christmas"
                 ? "radial-gradient(ellipse at 85% 0%, rgba(220,38,38,0.42), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(22,163,74,0.4), transparent 46%)"
-                : "radial-gradient(ellipse at 80% 10%, rgba(251,191,36,0.35), transparent 42%), radial-gradient(ellipse at 10% 90%, rgba(72,118,232,0.45), transparent 46%)",
+                : copy.tone === "valentine"
+                  ? "radial-gradient(ellipse at 85% 0%, rgba(225,29,72,0.45), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(251,113,133,0.35), transparent 46%)"
+                  : copy.tone === "diwali"
+                    ? "radial-gradient(ellipse at 85% 0%, rgba(245,158,11,0.45), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(234,88,12,0.35), transparent 46%)"
+                    : "radial-gradient(ellipse at 80% 10%, rgba(251,191,36,0.35), transparent 42%), radial-gradient(ellipse at 10% 90%, rgba(72,118,232,0.45), transparent 46%)",
           }}
           aria-hidden
         />

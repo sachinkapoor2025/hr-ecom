@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { site, categoryOrder } from "@/lib/site";
+import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
+import { categoryHref } from "@/lib/category-urls";
 import { homeCityLinks } from "@/lib/content/home-seo";
 import {
   rakshaBandhanShowcase,
@@ -25,9 +26,9 @@ export const metadata: Metadata = pageMetadata({
 
 export default function RakshaBandhanPage() {
   const hero = {
-    src: "https://d301af4ndyn9qx.cloudfront.net/uploads/orange-county/TFUSDW2620/TFUSDW2620_1.jpg",
-    alt: "Diwali gift hamper with toran, rangoli, besan laddoo, and almonds — USA delivery",
-    eyebrow: "DIWALI 2026",
+    src: "/banners/banner-1-usa-rakhi-delivery.png",
+    alt: "Send Rakhi to the USA — designer rakhis with domestic delivery",
+    eyebrow: "RAKSHA BANDHAN",
   };
   const content = rakshaBandhanContent;
 
@@ -204,13 +205,14 @@ export default function RakshaBandhanPage() {
       <section className="max-w-7xl mx-auto px-4 py-12">
         <h2 className="text-2xl font-bold text-primary mb-6">Shop Rakhi by Category</h2>
         <div className="grid sm:grid-cols-2 gap-3 mb-8">
-          {categoryOrder.map((slug) => (
-            <div
+          {homeCategoryOrder.map((slug) => (
+            <Link
               key={slug}
-              className="p-5 border rounded-xl capitalize font-medium text-primary"
+              href={categoryHref(slug)}
+              className="p-5 border rounded-xl font-medium text-primary hover:border-nav hover:text-nav"
             >
-              {slug.replace(/-/g, " ")}
-            </div>
+              {RAKHI_CATEGORY_LABELS[slug]}
+            </Link>
           ))}
         </div>
         <div className="flex flex-wrap justify-center gap-4 text-sm">

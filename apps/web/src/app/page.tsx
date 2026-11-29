@@ -9,14 +9,15 @@ import { getGoogleReviews } from "@/lib/google-reviews";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
+import { HomeRakshaBandhan2026Section } from "@/components/HomeRakshaBandhan2026Section";
 import { TrustStrip } from "@/components/TrustStrip";
 import { UsarakhiShareEmotionsBanner } from "@/components/UsarakhiShareEmotionsBanner";
 import { IndiaBuyerBanner } from "@/components/IndiaBuyerBanner";
 import { WhyTrustUsSection } from "@/components/WhyTrustUsSection";
-import { FestivalCustomerReviews } from "@/components/FestivalCustomerReviews";
 import { JsonLd } from "@/components/JsonLd";
-import { site, homeCategoryOrder } from "@/lib/site";
+import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 import { homeSeoContent } from "@/lib/content/home-seo";
+import { getCollection } from "@/lib/collections";
 import { getHomeBanners } from "@/lib/independence-day-hero";
 import {
   getCatalogProduct,
@@ -26,15 +27,16 @@ import {
 import { pickHomeCategoryProducts } from "@/lib/home-category-products";
 import { loadProducts } from "@/lib/product-loader";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
-import { festiveFallbackKeywordMeta, FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
+import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Diwali & Bhai Dooj Gifts to USA | UsaRakhi",
+  title: "Send Rakhi to USA Online | Rakhi Delivery USA | UsaRakhi",
   description:
-    "Send Diwali and Bhai Dooj gifts to the USA with UsaRakhi. Shop Indian sweets, chocolates, dry fruits, festive hampers and puja gifts online.",
+    "Send rakhi to USA with domestic delivery — order from India with INR/UPI, or buy rakhi online USA. Designer rakhis, combos, hampers, and 5 business day nationwide shipping.",
   path: "/",
   absoluteTitle: true,
-  keywords: festiveFallbackKeywordMeta(),
+  keywords:
+    "send rakhi to usa, rakhi delivery usa, buy rakhi online usa, send rakhi to usa from india, rakhi store usa, rakhi gifts to usa, single rakhi, bhaiya bhabhi rakhi, rakhi combos, rakhi hampers, kids rakhi, lumba rakhi",
 });
 
 /** Same as PDP: always render from live product API so listing prices cannot drift. */
@@ -54,28 +56,18 @@ export default async function HomePage() {
     products = mergeProductsPreferExisting(products, getCatalogProductsByCategory(slug));
   }
 
-  const homeCategoryDisplayNames: Record<(typeof homeCategoryOrder)[number], string> = {
-    "bhai-dooj": "Bhai Dooj Combo",
-    diwali: "Diwali Combo",
-    "sweet-combos": "Sweet Combos",
-    "dry-fruit-combos": "Dry Fruit Combos",
-    "chocolate-combos": "Chocolate Combos",
-    "pooja-sets": "Pooja Sets",
-  };
+  const rakhiCategorySlugs = new Set<string>(homeCategoryOrder);
+  const rakhiProducts = products.filter(
+    (product) => product.published !== false && rakhiCategorySlugs.has(product.categorySlug)
+  );
+  const bestSellers = (getCollection("best-selling-rakhis")?.filter(rakhiProducts) ?? rakhiProducts).slice(0, 5);
 
-  // Home-only curated lists + order (does not change category/shop/search pages).
   const productsByCategory = homeCategoryOrder.map((slug) => ({
     slug,
-    name: homeCategoryDisplayNames[slug],
-    products: pickHomeCategoryProducts(products, slug),
+    name: RAKHI_CATEGORY_LABELS[slug],
+    products: pickHomeCategoryProducts(rakhiProducts, slug),
   }));
   const googleReviews = await getGoogleReviews();
-  const faqLinkBudget = createInlineLinkBudget(3);
-  const faqLinks = [
-    { phrase: "traditional pooja gift sets", href: categoryHref("pooja-sets") },
-    { phrase: "Bhai Dooj gift collection", href: categoryHref("bhai-dooj") },
-    { phrase: "shipping policy", href: "/shipping" },
-  ];
   const flashCombo = isFlashComboSaleActive()
     ? products.find((p) => p.slug === FLASH_COMBO_SALE_SLUG && p.published !== false) ??
       getCatalogProduct(FLASH_COMBO_SALE_SLUG) ??
@@ -93,6 +85,23 @@ export default async function HomePage() {
       <UsarakhiShareEmotionsBanner />
       <CategoryShopIcons />
       <FlashSaleSection product={flashCombo} />
+
+      {bestSellers.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 py-8">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-xl md:text-2xl font-bold text-primary">Best-selling Rakhis</h2>
+            <Link href="/collections/best-selling-rakhis" className="text-nav font-semibold text-sm hover:underline">
+              View All →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
+            {bestSellers.map((p) => (
+              <HomeProductCard key={p.slug} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
       <TrustStrip />
       <IndiaBuyerBanner />
 
@@ -123,60 +132,39 @@ export default async function HomePage() {
 
       <section className="max-w-7xl mx-auto px-4 py-10 text-left">
         <h1 className="text-2xl md:text-3xl font-bold text-primary mb-4">
-          Diwali &amp; Bhai Dooj Gifts Delivered Across the USA
+          Send Rakhi to USA — Free Shipping | Premium Online Rakhi Delivery
         </h1>
         <p className="text-slate-600 leading-relaxed mb-4">
-          Celebrate the joy of Indian festivals with thoughtful{" "}
-          <strong>Diwali and Bhai Dooj gifts delivered across the USA</strong>.{" "}
           {applyInlineLinks(
-            `${site.name} offers festive gift hampers, traditional sweets, dry fruits, chocolates, and delicious sweet combos to make every celebration special. Surprise your brother, family, and friends in America with meaningful gifts that bring festive happiness closer.`,
+            `${site.name} helps sisters in India, the UK, Canada, Australia, and worldwide send rakhi to USA with reliable rakhi delivery USA across all 50 states. Shop designer rakhis — Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, a rakhi gift hamper, Kids Rakhi, and Lumba Rakhi — delivered in 5 business days with free shipping and roli chawal on most orders.`,
             [
-              { phrase: "festive gift hampers", href: "/products" },
-              { phrase: "chocolates", href: categoryHref("chocolate-combos") },
+              { phrase: "Single Rakhi", href: categoryHref("single-rakhi") },
+              { phrase: "rakhi gift hamper", href: categoryHref("rakhi-hampers") },
+              { phrase: "Kids Rakhi", href: categoryHref("kids-rakhi") },
             ],
-            createInlineLinkBudget(2)
+            createInlineLinkBudget(3)
           )}
         </p>
         <div className="flex flex-wrap justify-start gap-x-3 gap-y-2 text-sm">
-          <Link href={categoryHref("sweet-combos")} className="text-nav font-bold hover:underline">
-            Shop Sweet Combos →
+          <Link href="/products" className="text-nav font-bold hover:underline">
+            Shop all Rakhis →
           </Link>
           <span className="text-slate-300" aria-hidden>
             |
           </span>
-          <Link href={categoryHref("dry-fruit-combos")} className="text-nav font-bold hover:underline">
-            Shop Dry Fruit Hampers →
+          <Link href="/shipping" className="text-nav font-bold hover:underline">
+            Rakhi delivery information →
           </Link>
         </div>
       </section>
 
-      <WhyTrustUsSection />
+      <HomeRakshaBandhan2026Section />
 
-      <FestivalCustomerReviews reviews={googleReviews.reviews} />
+      <WhyTrustUsSection />
 
       <GoogleReviews data={googleReviews} />
 
       <HomeSeoSection />
-
-      <section className="max-w-7xl mx-auto px-4 py-12">
-        <h2 className="text-2xl font-bold text-primary mb-2">Frequently Asked Questions</h2>
-        <p className="text-sm text-slate-500 mb-6">
-          Quick answers below — or{" "}
-          <Link href="/faq" className="text-nav hover:underline">
-            read our full FAQ page
-          </Link>
-        </p>
-        <div className="grid items-start md:grid-cols-2 gap-4">
-          {homeSeoContent.faqs.map((f) => (
-            <details key={f.q} className="border border-slate-200 rounded-xl p-5 bg-white">
-              <summary className="font-semibold text-primary cursor-pointer text-sm">{f.q}</summary>
-              <p className="text-slate-600 text-sm mt-2 leading-relaxed">
-                {applyInlineLinks(f.a, faqLinks, faqLinkBudget)}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

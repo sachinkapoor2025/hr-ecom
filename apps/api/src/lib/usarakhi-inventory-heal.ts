@@ -24,16 +24,18 @@ export function shouldHealUsarakhiInventory(
 ): boolean {
   if (USARAKHI_STOREFRONT_PAUSED) return false;
   if (product.published === false) return false;
-  if ((product.tags ?? []).includes(RAKHI_SEASON_PAUSED_TAG)) return false;
   const slug = product.slug?.trim();
   if (!slug || isOrangeCounty(product) || isForceOutOfStockSlug(slug)) return false;
-  return (product.tags ?? []).includes(USARAKHI_OOS_PAUSE_TAG);
+  const tags = product.tags ?? [];
+  return tags.includes(USARAKHI_OOS_PAUSE_TAG) || tags.includes(RAKHI_SEASON_PAUSED_TAG);
 }
 
 export async function healUsarakhiInventoryIfNeeded(product: Product): Promise<Product> {
   if (!shouldHealUsarakhiInventory(product)) return product;
 
-  const nextTags = (product.tags ?? []).filter((t) => t !== USARAKHI_OOS_PAUSE_TAG);
+  const nextTags = (product.tags ?? []).filter(
+    (t) => t !== USARAKHI_OOS_PAUSE_TAG && t !== RAKHI_SEASON_PAUSED_TAG
+  );
   const ts = now();
 
   await docClient.send(

@@ -62,7 +62,7 @@ function isProductMissingError(err: unknown): boolean {
 export async function loadProduct(slug: string): Promise<Product | null> {
   try {
     const data = await api<{ product: Product }>(`/products/${slug}`, FRESH_PRODUCT_FETCH);
-    if (isRakhiSeasonPaused(data.product) || (data.product.inventory ?? 0) <= 0) return null;
+    if (isRakhiSeasonPaused(data.product)) return null;
     return rememberProduct(data.product);
   } catch (err) {
     const stale = memoryProduct(slug);
@@ -94,9 +94,7 @@ export async function loadProducts(params?: {
 
   try {
     const data = await api<{ products: Product[] }>(`/products${qs}`, FRESH_PRODUCT_FETCH);
-    return rememberProducts(
-      data.products.filter((product) => !isRakhiSeasonPaused(product) && (product.inventory ?? 0) > 0)
-    );
+    return rememberProducts(data.products.filter((product) => !isRakhiSeasonPaused(product)));
   } catch {
     const catalog = params?.category
       ? getCatalogProductsByCategory(params.category)

@@ -25,7 +25,7 @@ const copy: SeasonalPageCopy = {
     { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
     { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos") },
     { phrase: "sweet combos", href: categoryHref("sweet-combos") },
-    { phrase: "gift hampers", href: categoryHref("diwali") },
+    { phrase: "gift hampers", href: categoryHref("dry-fruit-combos") },
     { phrase: "New Year page", href: "/new-year" },
   ],
   sections: [
@@ -107,7 +107,7 @@ const copy: SeasonalPageCopy = {
         },
         {
           title: "Christmas gifts for brother and sister",
-          text: "Make your siblings feel special with chocolates, festive hampers, and sweet boxes, including Bhai Dooj gift boxes that are still in stock.",
+          text: "Make your siblings feel special with chocolates, festive hampers, and sweet boxes that are in stock on this page.",
         },
       ],
     },

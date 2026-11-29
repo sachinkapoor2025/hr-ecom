@@ -5,8 +5,6 @@ import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import {
   isNewYearChocolateGift,
-  isNewYearFestiveGift,
-  isNewYearGift,
   isNewYearPantryGift,
   loadSeasonalCatalog,
 } from "@/lib/seasonal-gifts";
@@ -24,14 +22,13 @@ const copy: SeasonalPageCopy = {
   tone: "new-year",
   intro: [
     "Welcome the New Year 2027 by sharing happiness, love and warm wishes with the people who matter most. Even if your family and friends are miles away, you can make their celebrations special with thoughtful surprises. With UsaRakhi, you can send New Year gifts to USA from anywhere and make every New Year celebration more memorable.",
-    "Explore chocolate combos, dry fruit combos, sweet combos, Diwali hampers, and Bhai Dooj sets for your loved ones across the United States. Whether you want to surprise your parents, send warm wishes to your siblings, or make your partner feel special, product names stay as they are in the shop, and each page lists what is packed inside.",
+    "Explore chocolate combos, dry fruit combos, and sweet combos for your loved ones across the United States. Whether you want to surprise your parents, send warm wishes to your siblings, or make your partner feel special, product names stay as they are in the shop, and each page lists what is packed inside.",
     "Make the beginning of 2027 unforgettable with gifts delivered to your loved ones in the USA. New Year’s Day is Friday, January 1, 2027. Add to cart and Buy now use the same checkout as the rest of UsaRakhi. If you need a box before the year turns, the Christmas page lists gifts for December 25.",
   ],
   introLinks: [
     { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
     { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos") },
     { phrase: "sweet combos", href: categoryHref("sweet-combos") },
-    { phrase: "Diwali hampers", href: categoryHref("diwali") },
     { phrase: "Christmas page", href: "/christmas" },
   ],
   sections: [
@@ -48,13 +45,6 @@ const copy: SeasonalPageCopy = {
       intro:
         "Almonds, pistachios, mixed nuts, and sweet boxes from the current catalog. A dry fruit box is a familiar way to wish someone a prosperous 2027.",
       match: isNewYearPantryGift,
-    },
-    {
-      id: "festive-hampers",
-      heading: "New Year gift hampers",
-      intro:
-        "Thoughtfully arranged hampers that are still available to order. Diwali hampers and pooja sets stay labeled with their real product names, including Bhai Dooj and Diwali sets, because that is what we ship.",
-      match: isNewYearFestiveGift,
     },
   ],
   bannerHeading: "Send a box before the year turns",
@@ -120,7 +110,7 @@ const copy: SeasonalPageCopy = {
         },
         {
           title: "New Year gifts for brother and sister",
-          text: "Make your siblings feel special with chocolates and festive hampers, including Bhai Dooj sets that are still in stock.",
+          text: "Make your siblings feel special with chocolates, sweet boxes, and dry fruit hampers that are in stock on this page.",
         },
       ],
     },
@@ -177,7 +167,7 @@ const copy: SeasonalPageCopy = {
     },
     {
       q: "What New Year gift hampers can I order?",
-      a: "Festive hampers, sweet boxes, and dry fruit boxes that currently have inventory. Diwali and Bhai Dooj sets stay labeled with their real names, because that is what we ship. Sold-out items are left off this page.",
+      a: "Chocolate boxes, sweet boxes, and dry fruit boxes that currently have inventory on this page. Open a product to see the photo and the exact contents. Sold-out items are left off.",
     },
     {
       q: "What are some affordable New Year gift ideas?",
@@ -203,7 +193,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const products = (await loadSeasonalCatalog()).filter(isNewYearGift);
+  const products = (await loadSeasonalCatalog()).filter(
+    (product) => isNewYearChocolateGift(product) || isNewYearPantryGift(product)
+  );
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
     title: "New Year Gifts to USA - Celebrate New Beginnings",
@@ -217,6 +209,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewYearPage() {
-  const products = (await loadSeasonalCatalog()).filter(isNewYearGift);
+  const products = (await loadSeasonalCatalog()).filter(
+    (product) => isNewYearChocolateGift(product) || isNewYearPantryGift(product)
+  );
   return <SeasonalOccasionLanding copy={copy} products={products} />;
 }

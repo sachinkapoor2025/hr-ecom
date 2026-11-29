@@ -359,7 +359,7 @@ export function Header() {
         <div className="overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.45)_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/40">
           <div className="mx-auto flex w-max min-w-full flex-nowrap items-center justify-center gap-0.5 px-1.5 py-1.5 xl:gap-1 xl:px-3">
             {navItems.map((item) => {
-              const active = isActive(item.href, "category" in item ? item.category : undefined);
+              const active = isActive(item.href);
               const linkClass = `inline-flex shrink-0 items-center justify-center rounded-full px-1.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition xl:px-2.5 xl:text-sm ${
                 active ? "bg-white text-primary" : "text-white hover:bg-white/15"
               }`;
@@ -473,7 +473,7 @@ export function Header() {
                     href={item.href}
                     onClick={closeMenu}
                     className={`block rounded-lg px-4 py-3 text-sm font-semibold ${
-                      isActive(item.href, "category" in item ? item.category : undefined)
+                      isActive(item.href)
                         ? "bg-nav text-white"
                         : "text-primary hover:bg-blue-50 hover:text-nav"
                     }`}

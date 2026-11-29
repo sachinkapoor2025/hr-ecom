@@ -1,6 +1,11 @@
 import { cdnUploadUrl, isRakhiContentHidden, textMentionsRakhi } from "@hr-ecom/shared";
 import { categoryHref } from "./category-urls";
-import { HOME_BANNER_DELIVERY_NOTE } from "./prices-dropped-copy";
+import {
+  HOME_BANNER_DELIVERY_NOTE,
+  PRICES_DROPPED_ACCENT,
+  PRICES_DROPPED_CTA,
+  PRICES_DROPPED_HEADLINE,
+} from "./prices-dropped-copy";
 
 export { HOME_BANNER_DELIVERY_NOTE };
 
@@ -38,15 +43,11 @@ export const rakhiSetsMenu: {
 
 export const navItems = [
   { label: "Home", href: "/" },
-  { label: "Bhai Dooj Combo", href: categoryHref("bhai-dooj"), category: "bhai-dooj" },
-  { label: "Diwali Combo", href: categoryHref("diwali"), category: "diwali" },
-  { label: "Sweet Combos", href: categoryHref("sweet-combos"), category: "sweet-combos" },
-  { label: "Dry Fruit Combos", href: categoryHref("dry-fruit-combos"), category: "dry-fruit-combos" },
-  { label: "Chocolate Combos", href: categoryHref("chocolate-combos"), category: "chocolate-combos" },
-  { label: "Pooja Sets", href: categoryHref("pooja-sets"), category: "pooja-sets" },
-  { label: "Shop All", href: "/products" },
+  { label: "Rakhi", href: "/raksha-bandhan" },
+  { label: "Diwali", href: "/diwali" },
   { label: "Christmas", href: "/christmas" },
   { label: "New Year", href: "/new-year" },
+  { label: "Valentine's Day", href: "/valentines-day" },
 ] as const;
 
 /** Nav / footer location links. Optional `href` + `menuLabel` for country landings (not US city pages). */
@@ -100,39 +101,39 @@ export const usCityLinks = cityLinks.filter(isUsCityNavLink);
 
 export const homeBanners = [
   {
-    src: "/banners/banner-diwali-bhai-dooj.jpg",
-    alt: "Diwali and Bhai Dooj — Celebrate the bond of love. Festivals of lights and lifelong bonds. Shop the festive collection.",
+    src: "/banners/banner-1-usa-rakhi-delivery.png",
+    alt: "A rakhi is a sign of love — it does not depend on a day. Prices dropped. Place your order now.",
     href: "/products",
-    eyebrow: "CELEBRATE THE BOND OF LOVE",
-    title: "Diwali &",
-    titleAccent: "Bhai Dooj",
-    subtitle: "Festivals of lights and lifelong bonds.",
+    eyebrow: "PRICES DROPPED · PLACE YOUR ORDER NOW",
+    title: PRICES_DROPPED_HEADLINE,
+    titleAccent: PRICES_DROPPED_ACCENT,
+    subtitle: PRICES_DROPPED_CTA,
     description: HOME_BANNER_DELIVERY_NOTE,
-    cta: "Shop festive collection",
+    cta: "Place your order now",
     pill: HOME_BANNER_DELIVERY_NOTE,
   },
   {
-    src: "/banners/banner-diwali-gifts.jpg",
-    alt: "Diwali gifts — Share the joy, spread the light. Shop Diwali gifts with USA delivery.",
-    href: categoryHref("diwali"),
-    eyebrow: "DIWALI GIFTS",
-    title: "Diwali",
-    titleAccent: "Gifts",
-    subtitle: "Share the joy, spread the light.",
+    src: "/banners/banner-2-connecting-hearts.png",
+    alt: "UsaRakhi.com — Standard USA delivery. Connecting hearts across miles.",
+    href: "/products",
+    eyebrow: "EVERY SISTER · EVERY BROTHER",
+    title: "Connecting Hearts",
+    titleAccent: "Across Miles",
+    subtitle: PRICES_DROPPED_CTA,
     description: HOME_BANNER_DELIVERY_NOTE,
-    cta: "Shop Diwali gifts",
+    cta: "Shop Rakhi",
     pill: HOME_BANNER_DELIVERY_NOTE,
   },
   {
-    src: "/banners/banner-bhai-dooj-gifts.jpg",
-    alt: "Bhai Dooj gifts — Celebrate the eternal bond of love and care with thoughtful gifts.",
-    href: categoryHref("bhai-dooj"),
-    eyebrow: "BHAI DOOJ GIFTS",
-    title: "Bhai Dooj",
-    titleAccent: "Gifts",
-    subtitle: "Make the bond with your brother more special with thoughtful gifts.",
+    src: "/banners/banner-3-india-usa.png",
+    alt: "Send Rakhi from India to USA — domestic delivery, free shipping.",
+    href: categoryHref("single-rakhi"),
+    eyebrow: "INDIA → USA",
+    title: "Send Rakhi",
+    titleAccent: "to USA",
+    subtitle: "Order from India. We deliver inside America.",
     description: HOME_BANNER_DELIVERY_NOTE,
-    cta: "Shop now",
+    cta: "Shop Single Rakhi",
     pill: HOME_BANNER_DELIVERY_NOTE,
   },
 ] as const;
@@ -148,8 +149,27 @@ export const promoBanners = [
   },
 ] as const;
 
-/** Homepage sections for the 2026 festive catalog. */
+/** Homepage Rakhi sections: Single → Bhaiya Bhabhi → Combos → Hampers → Kids → Lumba. */
 export const homeCategoryOrder = [
+  "single-rakhi",
+  "bhaiya-bhabhi-rakhi",
+  "rakhi-combo",
+  "rakhi-hampers",
+  "kids-rakhi",
+  "lumba-rakhi",
+] as const;
+
+export const RAKHI_CATEGORY_LABELS: Record<(typeof homeCategoryOrder)[number], string> = {
+  "single-rakhi": "Single Rakhi",
+  "bhaiya-bhabhi-rakhi": "Bhaiya-Bhabhi Rakhi",
+  "rakhi-combo": "Rakhi Combos",
+  "rakhi-hampers": "Rakhi Hampers",
+  "kids-rakhi": "Kids Rakhi",
+  "lumba-rakhi": "Lumba Rakhi",
+};
+
+/** Festival hamper categories. They stay shoppable on their own pages, not on the homepage. */
+export const festiveCategoryOrder = [
   "bhai-dooj",
   "diwali",
   "sweet-combos",
@@ -158,11 +178,11 @@ export const homeCategoryOrder = [
   "pooja-sets",
 ] as const;
 
-/** Virtual multi-piece set filters (nav dropdown + SEO landing pages). */
+/** Virtual multi-piece set filters (SEO landing pages). */
 export const setSizeCategoryOrder = ["2-set-rakhi", "3-set-rakhi", "4-set-rakhi", "5-set-rakhi"] as const;
 
-/** Browsable shop categories. Rakhi-season landings stay off the storefront. */
-export const categoryOrder = [...homeCategoryOrder] as const;
+/** All browsable category slugs (Rakhi home sections, set sizes, and festival hampers). */
+export const categoryOrder = [...homeCategoryOrder, ...setSizeCategoryOrder, ...festiveCategoryOrder] as const;
 
 /** Sort API categories to match site display order (home + shop). */
 export function orderCategories<T extends { slug: string }>(categories: readonly T[]): T[] {

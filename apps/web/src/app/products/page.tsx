@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 import { loadProducts, loadProductsByCategory } from "@/lib/product-loader";
 import type { Product, Category } from "@hr-ecom/shared";
 import { categoryHref } from "@/lib/category-urls";
-import { homeCategoryOrder } from "@/lib/site";
+import { festiveCategoryOrder, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 
 /** Match PDP: no ISR HTML with stale product prices. */
 export const dynamic = "force-dynamic";
@@ -69,8 +69,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const params = await searchParams;
   if (params.search) {
     return pageMetadata({
-      title: `Search: ${params.search} — Festive gifts USA`,
-      description: `Search results for "${params.search}" — Diwali and Bhai Dooj gifts with USA delivery from UsaRakhi.`,
+      title: `Search: ${params.search} — Rakhi USA`,
+      description: `Search results for "${params.search}" — Rakhi with USA delivery from UsaRakhi.`,
       path: `/products?search=${encodeURIComponent(params.search)}`,
     });
   }
@@ -83,22 +83,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     });
   }
   return pageMetadata({
-    title: "Indian Gifts to USA | Diwali & Bhai Dooj Gifts",
+    title: "Shop Rakhi Online USA | Single, Combos & Hampers",
     description:
-      "Explore gifts at UsaRakhi, including Indian sweets, chocolates, dry fruit combos and festive hampers. Find Diwali and Bhai Dooj gifts for loved ones in the USA.",
+      "Shop Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, Rakhi Hampers, Kids Rakhi, and Lumba Rakhi. Domestic USA delivery from UsaRakhi.",
     path: "/products",
     absoluteTitle: true,
   });
 }
 
-const FESTIVAL_CATEGORY_NAMES: Record<(typeof homeCategoryOrder)[number], string> = {
-  "bhai-dooj": "Bhai Dooj Combo",
-  diwali: "Diwali Combo",
-  "sweet-combos": "Sweet Combos",
-  "dry-fruit-combos": "Dry Fruit Combos",
-  "chocolate-combos": "Chocolate Combos",
-  "pooja-sets": "Pooja Sets",
-};
+const FESTIVAL_CATEGORY_NAMES = RAKHI_CATEGORY_LABELS;
 
 export default async function ProductsPage({ searchParams }: Props) {
   const params = await searchParams;
@@ -128,7 +121,9 @@ export default async function ProductsPage({ searchParams }: Props) {
         homeCategoryOrder.map(async (slug) => ({
           slug,
           name: categoryMap.get(slug)?.name ?? FESTIVAL_CATEGORY_NAMES[slug],
-          products: await loadProductsByCategory(slug),
+          products: (await loadProductsByCategory(slug)).filter(
+            (product) => !(festiveCategoryOrder as readonly string[]).includes(product.categorySlug)
+          ),
         }))
       )
     : [];
@@ -146,7 +141,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       ? categories.find((c) => c.slug === category)?.name ??
         FESTIVAL_CATEGORY_NAMES[category as (typeof homeCategoryOrder)[number]] ??
         category.replace(/-/g, " ")
-      : "Shop festive gifts";
+      : "Shop Rakhi";
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -163,14 +158,12 @@ export default async function ProductsPage({ searchParams }: Props) {
       {!search && !category && (
         <>
           <p className="text-slate-600 mb-4">
-            Diwali and Bhai Dooj gift hampers — sweets, dry fruits, chocolates, and pooja sets, shipped within
-            the United States.
+            Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, Rakhi Hampers, Kids Rakhi, and Lumba Rakhi — shipped
+            within the United States.
           </p>
           <p className="text-slate-600 mb-8 max-w-3xl">
-            Each card is a finished box. The name is the contents. Bhai Dooj combos are gifts for a brother. Diwali
-            combos pair a pooja or decor item with food. Sweet, dry fruit, chocolate, and pooja groups collect the
-            same hampers by what is inside, so one box can appear more than once. Open the product page for the
-            included list before you add it to the cart.
+            Each card is a finished rakhi or gift set. Open the product page to see the design and anything packed
+            with it, including chocolates, sweets, dry fruits, or roli chawal, before you add it to the cart.
           </p>
         </>
       )}

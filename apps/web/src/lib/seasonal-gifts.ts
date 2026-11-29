@@ -77,6 +77,16 @@ export function isNewYearGift(product: Product): boolean {
   return isNewYearChocolateGift(product) || isNewYearPantryGift(product) || isNewYearFestiveGift(product);
 }
 
+/** Diwali landing: Diwali-named hampers and the Diwali category only. */
+export function isDiwaliLandingGift(product: Product): boolean {
+  return product.categorySlug === "diwali" || /\bdiwali\b/i.test(haystack(product));
+}
+
+/** Valentine landing: in-stock chocolate boxes, without Diwali ritual sets. */
+export function isValentineGift(product: Product): boolean {
+  return isChocolateGift(product);
+}
+
 export type SeasonalSection = {
   id: string;
   heading: string;
