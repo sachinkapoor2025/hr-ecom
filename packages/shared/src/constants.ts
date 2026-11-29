@@ -165,6 +165,9 @@ export const ORANGE_COUNTY_CATEGORY_SLUG = "rakhi-hampers" as const;
  */
 export const RAKHI_SEASON_PAUSED_TAG = "rakhi-season-paused-2026-10" as const;
 
+/** Quantity written back onto Rakhi products the season pause had set to 0. */
+export const RAKHI_RESTOCK_QUANTITY = 50;
+
 /**
  * Orange County pricing from vendor cost:
  *   sale price = cost × 1.35  → 35% markup on vendor price

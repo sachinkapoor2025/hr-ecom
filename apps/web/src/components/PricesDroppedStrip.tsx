@@ -10,7 +10,7 @@ type Variant = "banner" | "inline";
 export function PricesDroppedStrip({ variant = "banner" }: { variant?: Variant }) {
   const pathname = usePathname();
 
-  if (variant === "banner" && pathname.startsWith("/admin")) return null;
+  if (variant === "banner" && (pathname.startsWith("/admin") || pathname === "/")) return null;
 
   if (variant === "inline") {
     return <p className="text-sm text-slate-700">{PRICES_DROPPED_STRIP}</p>;

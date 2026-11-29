@@ -30,10 +30,10 @@ export function FastSellingSection({ products, limit = 10 }: FastSellingSectionP
           </div>
           <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
             <Link href={categoryHref("rakhi-hampers")} className="text-nav font-semibold text-sm hover:underline">
-              Shop hampers ΓåÆ
+              Shop hampers →
             </Link>
             <Link href="/products" className="text-nav font-semibold text-sm hover:underline">
-              Shop all ΓåÆ
+              Shop all →
             </Link>
           </div>
         </div>

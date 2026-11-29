@@ -1,39 +1,35 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
+  RAKHI_RESTOCK_QUANTITY,
   RAKHI_SEASON_PAUSED_TAG,
   USARAKHI_STOREFRONT_PAUSED,
-  VENDOR_ORANGE_COUNTY,
   isForceOutOfStockSlug,
+  isRakhiPrimaryProduct,
   productKeys,
   type Product,
 } from "@hr-ecom/shared";
 import { docClient, PRODUCTS_TABLE, now } from "./db";
-import { bundledCatalogInventory } from "./usarakhi-catalog";
 
 /** Tag added by scripts/oos-all-usarakhi-products.ts during the peak-season pause. */
 export const USARAKHI_OOS_PAUSE_TAG = "usarakhi-oos-2026-08-24";
 
-function isOrangeCounty(product: Pick<Product, "vendorSlug" | "images">): boolean {
-  if ((product.vendorSlug ?? "").trim() === VENDOR_ORANGE_COUNTY) return true;
-  return (product.images ?? []).some((src) => src.includes("/uploads/orange-county/"));
-}
-
-/** True for UsaRakhi SKUs zeroed by the bulk OOS script (tagged), not admin manual OOS. */
+/** Rakhi SKUs sitting at 0 get the restock quantity. Force-sold-out SKUs stay at 0. */
 export function shouldHealUsarakhiInventory(
-  product: Pick<Product, "slug" | "tags" | "vendorSlug" | "images" | "published">
+  product: Pick<
+    Product,
+    "slug" | "name" | "tags" | "published" | "inventory" | "categorySlug" | "additionalCategorySlugs"
+  >
 ): boolean {
   if (USARAKHI_STOREFRONT_PAUSED) return false;
   if (product.published === false) return false;
+  if ((product.inventory ?? 0) > 0) return false;
   const slug = product.slug?.trim();
-  if (!slug || isOrangeCounty(product) || isForceOutOfStockSlug(slug)) return false;
-  const tags = product.tags ?? [];
-  return tags.includes(USARAKHI_OOS_PAUSE_TAG) || tags.includes(RAKHI_SEASON_PAUSED_TAG);
+  if (!slug || isForceOutOfStockSlug(slug)) return false;
+  return isRakhiPrimaryProduct(product);
 }
 
-function recordedInventory(slug: string): number | null {
-  const recorded = bundledCatalogInventory(slug);
-  if (recorded == null || recorded <= 0) return null;
-  return recorded;
+function recordedInventory(_slug: string): number {
+  return RAKHI_RESTOCK_QUANTITY;
 }
 
 export async function healUsarakhiInventoryIfNeeded(product: Product): Promise<Product> {

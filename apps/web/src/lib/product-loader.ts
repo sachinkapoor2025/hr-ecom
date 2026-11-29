@@ -1,7 +1,10 @@
 import type { Product } from "@hr-ecom/shared";
 import {
   getProductCdnBase,
+  isForceOutOfStockSlug,
   isRakhiSeasonPaused,
+  RAKHI_RESTOCK_QUANTITY,
+  RAKHI_SEASON_PAUSED_TAG,
   resolveProductImageUrl,
   sanitizePublicProductCopy,
   sortAvailableProductsFirst,
@@ -25,6 +28,20 @@ const productMemoryCache = new Map<string, { product: Product; at: number }>();
 
 /** Same cache policy for listing + PDP — never serve a stale Next Data Cache price. */
 const FRESH_PRODUCT_FETCH = { revalidate: false as const };
+const PAUSE_TAGS = new Set<string>([RAKHI_SEASON_PAUSED_TAG, "usarakhi-oos-2026-08-24"]);
+const RAKHI_CATEGORY_SLUGS = new Set<string>(homeCategoryOrder);
+
+/** Rakhi rows zeroed by the season pause sell again at the restock quantity. Force-sold-out SKUs stay at 0. */
+function withRecordedRakhiStock(product: Product): Product {
+  if ((product.inventory ?? 0) > 0 || isForceOutOfStockSlug(product.slug)) return product;
+  const paused = (product.tags ?? []).some((tag) => PAUSE_TAGS.has(tag));
+  const rakhiCategory =
+    RAKHI_CATEGORY_SLUGS.has(product.categorySlug) ||
+    (product.additionalCategorySlugs ?? []).some((slug) => RAKHI_CATEGORY_SLUGS.has(slug));
+  const rakhiName = /\brakhis?\b/i.test(`${product.slug} ${product.name ?? ""}`.replace(/-/g, " "));
+  if (!paused && !rakhiCategory && !rakhiName) return product;
+  return { ...product, inventory: RAKHI_RESTOCK_QUANTITY };
+}
 
 function rememberProduct(product: Product): Product {
   const visible = sanitizePublicProductCopy(product);
@@ -63,7 +80,7 @@ export async function loadProduct(slug: string): Promise<Product | null> {
   try {
     const data = await api<{ product: Product }>(`/products/${slug}`, FRESH_PRODUCT_FETCH);
     if (isRakhiSeasonPaused(data.product)) return null;
-    return rememberProduct(data.product);
+    return rememberProduct(withRecordedRakhiStock(data.product));
   } catch (err) {
     const stale = memoryProduct(slug);
     if (stale) return stale;
@@ -94,7 +111,9 @@ export async function loadProducts(params?: {
 
   try {
     const data = await api<{ products: Product[] }>(`/products${qs}`, FRESH_PRODUCT_FETCH);
-    return rememberProducts(data.products.filter((product) => !isRakhiSeasonPaused(product)));
+    return rememberProducts(
+      data.products.filter((product) => !isRakhiSeasonPaused(product)).map(withRecordedRakhiStock)
+    );
   } catch {
     const catalog = params?.category
       ? getCatalogProductsByCategory(params.category)

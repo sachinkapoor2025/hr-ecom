@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import type { Product } from "@hr-ecom/shared";
 import { HomeProductCard } from "@/components/HomeProductCard";
-import { api } from "@/lib/api";
 import { readRecentlyViewedSlugs } from "@/lib/recently-viewed";
 
 export function RecentlyViewedSection({ fallback }: { fallback: Product[] }) {
@@ -22,8 +21,10 @@ export function RecentlyViewedSection({ fallback }: { fallback: Product[] }) {
     void Promise.all(
       slugs.map(async (slug) => {
         try {
-          const data = await api<{ product: Product }>(`/products/${slug}`, { revalidate: false });
-          return data.product?.published === false ? null : data.product;
+          const response = await fetch(`/api/storefront-product/${encodeURIComponent(slug)}`);
+          if (!response.ok) return null;
+          const data = (await response.json()) as { product?: Product };
+          return data.product?.published === false ? null : data.product ?? null;
         } catch {
           return null;
         }

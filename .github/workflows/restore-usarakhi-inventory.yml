@@ -13,9 +13,9 @@ on:
           - staging
           - dev
       inventory:
-        description: Target inventory per UsaRakhi SKU
+        description: Quantity for Rakhi products currently at 0
         required: true
-        default: "200"
+        default: "50"
       dry_run:
         description: Preview only (no writes)
         required: true
@@ -46,9 +46,9 @@ jobs:
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Restore UsaRakhi product inventory
+      - name: Set Rakhi products at 0 to 50
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           INVENTORY: ${{ inputs.inventory }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
-        run: npx tsx scripts/restore-usarakhi-inventory.ts
+        run: npx tsx scripts/set-rakhi-inventory-50.ts

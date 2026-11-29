@@ -6,7 +6,6 @@ import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
 import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
 import { CountryProductRow } from "@/components/CountryProductRow";
 import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
-import { HomeHero } from "@/components/HomeHero";
 import { CategoryShopIcons } from "@/components/CategoryShopIcons";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
@@ -14,21 +13,17 @@ import { HomeProductCard } from "@/components/HomeProductCard";
 import { FastSellingSection } from "@/components/FastSellingSection";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
-import { HomeRakshaBandhan2026Section } from "@/components/HomeRakshaBandhan2026Section";
 import { TrustStrip } from "@/components/TrustStrip";
-import { UsarakhiShareEmotionsBanner } from "@/components/UsarakhiShareEmotionsBanner";
 import { IndiaBuyerBanner } from "@/components/IndiaBuyerBanner";
 import { WhyTrustUsSection } from "@/components/WhyTrustUsSection";
 import { JsonLd } from "@/components/JsonLd";
-import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
+import { site, homeCategoryOrder } from "@/lib/site";
 import { homeSeoContent } from "@/lib/content/home-seo";
-import { getHomeBanners } from "@/lib/independence-day-hero";
 import {
   getCatalogProduct,
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "@/lib/catalog-fallback";
-import { pickHomeCategoryProducts } from "@/lib/home-category-products";
 import { loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
 import {
@@ -77,11 +72,6 @@ export default async function HomePage() {
     (product) => product.published !== false && rakhiCategorySlugs.has(product.categorySlug)
   );
 
-  const productsByCategory = homeCategoryOrder.map((slug) => ({
-    slug,
-    name: RAKHI_CATEGORY_LABELS[slug],
-    products: pickHomeCategoryProducts(rakhiProducts, slug),
-  }));
   const published = products.filter((product) => product.published !== false);
   const featuredGift = (match: (product: Product) => boolean, skip: Set<string>) =>
     published.find(
@@ -128,34 +118,26 @@ export default async function HomePage() {
           {
             id: "christmas",
             href: "/christmas",
-            eyebrow: "Christmas",
-            title: "Christmas gifts to the USA",
-            description:
-              "Chocolates, dry fruits, and sweet boxes packed in the United States. Shop the Christmas collection.",
-            cta: "Shop Now",
-            imageSrc: imageOf(christmasProduct),
-            imageAlt: christmasProduct?.name ?? "Christmas gift",
+            imageSrc: "/banners/banner-christmas-gifts.jpg",
+            imageAlt: "Spread Joy with Christmas Gifts. Send love and festive surprises to your loved ones.",
+            width: 1024,
+            height: 436,
           },
           {
             id: "new-year",
             href: "/new-year",
-            eyebrow: "New Year",
-            title: "New Year gifts to the USA",
-            description:
-              "Celebration boxes for the new year, with the same checkout and domestic delivery as the rest of the shop.",
-            cta: "Shop Now",
-            imageSrc: imageOf(newYearProduct),
-            imageAlt: newYearProduct?.name ?? "New Year gift",
+            imageSrc: "/banners/banner-new-year-gifts.jpg",
+            imageAlt: "Happy New Year. Start the New Year with thoughtful gifts for your loved ones.",
+            width: 1024,
+            height: 341,
           },
           {
             id: "valentines",
             href: "/valentines-day",
-            eyebrow: "Valentine's Day",
-            title: "Valentine's Day gifts to the USA",
-            description: "Chocolate gifts for Valentine's Day, ready to send to a United States address.",
-            cta: "Shop Now",
-            imageSrc: imageOf(valentineProduct),
-            imageAlt: valentineProduct?.name ?? "Valentine's Day gift",
+            imageSrc: "/banners/banner-valentines-gifts.jpg",
+            imageAlt: "Celebrate Valentine's Week. All Valentine's Days in one place.",
+            width: 1024,
+            height: 512,
           },
         ]}
       />
@@ -191,8 +173,6 @@ export default async function HomePage() {
       />
       <RecentlyViewedSection fallback={recentlyViewedFallback} />
 
-      <HomeHero banners={getHomeBanners()} />
-      <UsarakhiShareEmotionsBanner />
       <CategoryShopIcons />
       <FlashSaleSection product={flashCombo} />
       <TrustStrip />
@@ -212,24 +192,6 @@ export default async function HomePage() {
               ))}
           </div>
         </section>
-      )}
-
-      {productsByCategory.map((section) =>
-        section.products.length > 0 ? (
-          <section key={section.slug} className="max-w-7xl mx-auto px-4 py-8">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-xl md:text-2xl font-bold text-primary capitalize">{section.name}</h2>
-              <Link href={categoryHref(section.slug)} className="text-nav font-semibold text-sm hover:underline">
-                View All →
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
-              {section.products.map((p) => (
-                <HomeProductCard key={p.slug} product={p} />
-              ))}
-            </div>
-          </section>
-        ) : null
       )}
 
       {products.length === 0 && (
@@ -272,8 +234,6 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
-
-      <HomeRakshaBandhan2026Section />
 
       <WhyTrustUsSection />
 
