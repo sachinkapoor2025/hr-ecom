@@ -118,10 +118,10 @@ export default async function HomePage() {
           {
             id: "christmas",
             href: "/christmas",
-            imageSrc: "/banners/banner-christmas-gifts.jpg",
+            imageSrc: "/banners/banner-christmas-gifts-2.jpg",
             imageAlt: "Spread Joy with Christmas Gifts. Send love and festive surprises to your loved ones.",
             width: 1024,
-            height: 436,
+            height: 341,
           },
           {
             id: "new-year",
@@ -134,10 +134,10 @@ export default async function HomePage() {
           {
             id: "valentines",
             href: "/valentines-day",
-            imageSrc: "/banners/banner-valentines-gifts.jpg",
+            imageSrc: "/banners/banner-valentines-gifts-2.jpg",
             imageAlt: "Celebrate Valentine's Week. All Valentine's Days in one place.",
             width: 1024,
-            height: 512,
+            height: 341,
           },
         ]}
       />
