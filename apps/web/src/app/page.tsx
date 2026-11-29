@@ -145,19 +145,19 @@ export default async function HomePage() {
         cards={[
           {
             href: "/christmas",
-            title: "Christmas Gifts to USA",
+            title: "Christmas",
             imageSrc: imageOf(christmasProduct),
             imageAlt: christmasProduct?.name ?? "Christmas gifts",
           },
           {
             href: "/new-year",
-            title: "New Year Gifts to USA",
+            title: "New Year",
             imageSrc: imageOf(newYearProduct),
             imageAlt: newYearProduct?.name ?? "New Year gifts",
           },
           {
             href: "/valentines-day",
-            title: "Valentine's Day Gifts to USA",
+            title: "Valentine's",
             imageSrc: imageOf(valentineProduct),
             imageAlt: valentineProduct?.name ?? "Valentine's Day gifts",
           },

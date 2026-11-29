@@ -19,11 +19,11 @@ export function CountryProductRow({
   return (
     <section className={tone === "white" ? "bg-white" : "bg-[#f6f3ee]"} aria-labelledby={id}>
       <div className="max-w-7xl mx-auto px-4 py-12 md:py-16">
-        <div className="mb-6 flex items-end justify-between gap-4">
+        <div className="mb-6 text-center">
           <h2 id={id} className="font-serif text-3xl text-[#183a68] sm:text-4xl">
             {heading}
           </h2>
-          <Link href={href} className="shrink-0 text-sm font-semibold text-[#183a68] hover:underline">
+          <Link href={href} className="mt-2 inline-block text-sm font-semibold text-[#183a68] hover:underline">
             View all
           </Link>
         </div>
