@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import type { Product } from "@hr-ecom/shared";
 import { isFastSelling } from "@hr-ecom/shared";
@@ -9,6 +10,7 @@ import { FastSellingBadge } from "@/components/FastSellingBadge";
 import { ProductImageRotator } from "@/components/ProductImageRotator";
 import { SoldOutStamp } from "@/components/SoldOutStamp";
 import { useCurrency } from "@/lib/currency-context";
+import { productHasListingImage } from "@/lib/product-listing";
 import { getDiscountPercent } from "@/lib/pricing";
 
 export function HomeProductCard({
@@ -19,9 +21,12 @@ export function HomeProductCard({
   showFastSellingBadge?: boolean;
 }) {
   const { format } = useCurrency();
+  const [visible, setVisible] = useState(() => productHasListingImage(product));
   const discount = getDiscountPercent(product.price, product.compareAtPrice);
   const soldOut = (product.inventory ?? 0) <= 0;
   const fastSelling = !soldOut && (showFastSellingBadge || isFastSelling(product));
+
+  if (!visible) return null;
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -41,6 +46,7 @@ export function HomeProductCard({
             alt={product.name}
             staggerKey={product.slug}
             className="absolute inset-0 h-full w-full"
+            onUnavailable={() => setVisible(false)}
           />
           {soldOut ? <SoldOutStamp /> : null}
         </Link>

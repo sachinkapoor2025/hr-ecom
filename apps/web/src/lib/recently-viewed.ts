@@ -1,5 +1,5 @@
 const STORAGE_KEY = "usarakhi-recently-viewed";
-const MAX_ITEMS = 12;
+const MAX_ITEMS = 5;
 
 function readSlugs(): string[] {
   if (typeof window === "undefined") return [];

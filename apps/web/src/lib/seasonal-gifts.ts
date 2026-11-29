@@ -140,7 +140,7 @@ export function categoryLinksFromProducts(products: Product[]): { href: string; 
  * Uses the API list (inventory already filtered) so bundled catalog JSON cannot
  * resurrect sold-out SKUs with stale stock counts.
  */
-export const loadSeasonalCatalog = cache(async (): Promise<Product[]> => {
+export const loadSeasonalCatalog = cache(async (includeSoldOut = false): Promise<Product[]> => {
   const groups = await Promise.all(
     SEASONAL_SOURCE_CATEGORIES.map((slug) => loadProducts({ category: slug }))
   );
@@ -148,7 +148,7 @@ export const loadSeasonalCatalog = cache(async (): Promise<Product[]> => {
   for (const group of groups) {
     for (const product of group) {
       if (product.published === false) continue;
-      if ((product.inventory ?? 0) <= 0) continue;
+      if (!includeSoldOut && (product.inventory ?? 0) <= 0) continue;
       if (isRakhiSeasonPaused(product) || isRakhiPrimaryProduct(product)) continue;
       if (!productHasManagedImages(product)) continue;
       if (bySlug.has(product.slug)) continue;

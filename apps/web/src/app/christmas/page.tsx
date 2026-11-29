@@ -3,9 +3,9 @@ import { SeasonalOccasionLanding, type SeasonalPageCopy } from "@/components/Sea
 import { categoryHref } from "@/lib/category-urls";
 import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
-import { isChocolateGift, isChristmasGift, isPantryGift, loadSeasonalCatalog } from "@/lib/seasonal-gifts";
+import { isChocolateGift, isPantryGift } from "@/lib/seasonal-gifts";
 import {
-  loadOrangeCountyOccasionProducts,
+  loadPicturedOrangeCountyOccasionProducts,
   orangeCountyOccasionSection,
 } from "@/lib/orange-county-occasion";
 
@@ -195,7 +195,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const products = (await loadSeasonalCatalog()).filter(isChristmasGift);
+  const products = loadPicturedOrangeCountyOccasionProducts();
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
     title: "Christmas Gifts to USA - Chocolates & Gift Hampers",
@@ -209,7 +209,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ChristmasPage() {
-  const seasonal = (await loadSeasonalCatalog()).filter(isChristmasGift);
-  const products = [...loadOrangeCountyOccasionProducts(), ...seasonal];
-  return <SeasonalOccasionLanding copy={copy} products={products} />;
+  return (
+    <SeasonalOccasionLanding copy={copy} products={loadPicturedOrangeCountyOccasionProducts()} />
+  );
 }

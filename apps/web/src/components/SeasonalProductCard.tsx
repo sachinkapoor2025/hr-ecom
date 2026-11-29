@@ -8,6 +8,7 @@ import { ProductImageRotator } from "@/components/ProductImageRotator";
 import { WishlistButton } from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
+import { productHasListingImage } from "@/lib/product-listing";
 import { getDiscountPercent } from "@/lib/pricing";
 
 export function SeasonalProductCard({
@@ -20,6 +21,7 @@ export function SeasonalProductCard({
   variant?: "grid" | "banner";
 }) {
   const { format } = useCurrency();
+  const [visible, setVisible] = useState(() => productHasListingImage(product));
   const { addItem, sessionReady, quantityFor } = useCart();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,6 +73,8 @@ export function SeasonalProductCard({
     </div>
   );
 
+  if (!visible) return null;
+
   if (variant === "banner") {
     return (
       <article className="grid grid-cols-1 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-4 rounded-2xl bg-white p-4 text-slate-900 shadow-xl">
@@ -81,6 +85,7 @@ export function SeasonalProductCard({
             staggerKey={product.slug}
             priority
             className="absolute inset-0 h-full w-full"
+            onUnavailable={() => setVisible(false)}
           />
         </Link>
         <div className="min-w-0 flex flex-col justify-center">
@@ -112,6 +117,7 @@ export function SeasonalProductCard({
             alt={imageAlt}
             staggerKey={product.slug}
             className="absolute inset-0 h-full w-full"
+            onUnavailable={() => setVisible(false)}
           />
         </Link>
       </div>

@@ -3,8 +3,11 @@
  * Source: scripts/tmp-tf-extract.json (from TF_Bouquet_Gourmet_Hamper_Cakes_with_Descriptions.xlsx).
  * Writes the same JSON for the importer, the storefront, and the API bundle.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "fs";
-import { dirname, join } from "path";
+import { execFileSync } from "child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { dirname, extname, join } from "path";
+import XLSX from "xlsx";
 
 const root = process.cwd();
 const extract = JSON.parse(readFileSync(join(root, "scripts/tmp-tf-extract.json"), "utf8"));
@@ -110,6 +113,88 @@ function descriptionFor(sku, includes, size, kind, shippingText) {
   return parts.filter(Boolean).join("\n\n");
 }
 
+const WORKBOOK =
+  process.env.OCCASION_XLSX ||
+  "c:/Users/dell/Downloads/TF_Bouquet_Gourmet_Hamper_Cakes_with_Descriptions.xlsx";
+
+/** Copy each embedded sheet photo next to its SKU so listing cards have a real image. */
+function attachWorkbookImages(products) {
+  if (!existsSync(WORKBOOK)) {
+    console.warn(`Workbook not found at ${WORKBOOK}; product images were left unchanged`);
+    return;
+  }
+  const dir = mkdtempSync(join(tmpdir(), "tf-xlsx-"));
+  try {
+    execFileSync(
+      "tar",
+      ["-xf", WORKBOOK, "-C", dir, "xl/drawings", "xl/media", "xl/worksheets/_rels"],
+      { stdio: "ignore" }
+    );
+    const wb = XLSX.readFile(WORKBOOK);
+    const sheets = [
+      ["Flowers", 1],
+      ["Hampers", 2],
+      ["Cake", 3],
+    ];
+    const mediaBySku = new Map();
+    for (const [name, sheetIndex] of sheets) {
+      const rels = readFileSync(join(dir, "xl/worksheets/_rels", `sheet${sheetIndex}.xml.rels`), "utf8");
+      const drawing = rels.match(/drawings\/(drawing\d+\.xml)/)?.[1];
+      if (!drawing) continue;
+      const drawingXml = readFileSync(join(dir, "xl/drawings", drawing), "utf8");
+      const relXml = readFileSync(join(dir, "xl/drawings/_rels", `${drawing}.rels`), "utf8");
+      const mediaByRid = {};
+      for (const match of relXml.matchAll(/Id="(rId\d+)"[^>]*Target="([^"]+)"/g)) {
+        mediaByRid[match[1]] = match[2].replace(/^\.\.\/media\//, "");
+      }
+      const mediaByRow = new Map();
+      for (const block of drawingXml.split(/<xdr:(?:one|two)CellAnchor>/).slice(1)) {
+        const row = Number(block.match(/<xdr:row>(\d+)<\/xdr:row>/)?.[1]);
+        const rid = block.match(/r:embed="(rId\d+)"/)?.[1];
+        if (Number.isFinite(row) && rid && mediaByRid[rid]) mediaByRow.set(row, mediaByRid[rid]);
+      }
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {
+        header: 1,
+        defval: "",
+        blankrows: true,
+        raw: false,
+      });
+      const header = rows.findIndex((row) => row.some((cell) => String(cell).trim() === "SKU"));
+      const skuCol = header >= 0 ? rows[header].findIndex((cell) => String(cell).trim() === "SKU") : -1;
+      rows.forEach((row, index) => {
+        const sku = String(skuCol >= 0 ? row[skuCol] : "").trim().toUpperCase();
+        const media = mediaByRow.get(index);
+        if (/^TF/.test(sku) && media) mediaBySku.set(sku, media);
+      });
+    }
+
+    const publicDir = join(root, "apps/web/public/occasion-products");
+    mkdirSync(publicDir, { recursive: true });
+    let attached = 0;
+    for (const product of products) {
+      const media = mediaBySku.get(product.sku);
+      if (!media) {
+        product.images = [];
+        continue;
+      }
+      const ext = extname(media).toLowerCase() || ".jpg";
+      const filename = `${product.sku}${ext}`;
+      copyFileSync(join(dir, "xl/media", basenameSafe(media)), join(publicDir, filename));
+      product.images = [`/occasion-products/${filename}`];
+      attached += 1;
+    }
+    const missing = products.filter((product) => product.images.length === 0).map((product) => product.sku);
+    console.log(`Attached images for ${attached}/${products.length}`);
+    if (missing.length) console.warn(`No image for: ${missing.join(", ")}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function basenameSafe(file) {
+  return file.split("/").pop();
+}
+
 function rowsOf(sheetName, kind, categorySlug) {
   const rows = extract[sheetName];
   const index = headerIndex(rows);
@@ -171,6 +256,8 @@ const products = [
   ...rowsOf("hampers", "hamper", "orange-county-hampers"),
   ...rowsOf("cakes", "cake", "orange-county-cakes"),
 ];
+
+attachWorkbookImages(products);
 
 const skus = products.map((p) => p.sku);
 if (new Set(skus).size !== skus.length) throw new Error("Duplicate SKU");

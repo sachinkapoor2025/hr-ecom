@@ -16,12 +16,6 @@ const copy: SeasonalPageCopy = {
   dateValue: "Tuesday, November 10, 2026",
   dateNote: "Standard delivery is 5 business days with free shipping",
   tone: "bhai-dooj",
-  bannerImage: {
-    src: "/banners/banner-bhai-dooj-gifts.jpg",
-    alt: "Bhai Dooj gift boxes for brothers in the USA",
-    width: 1024,
-    height: 639,
-  },
   intro: [
     "Bhai Dooj closes the Diwali days with a visit, a tilak, and a gift for a brother. When he lives in the United States, the same gesture can still arrive at his door.",
     "This page lists Bhai Dooj products only. Each box keeps its catalog name, photo, price, and included list. Rakhi collections and Diwali hampers stay on their own pages.",
@@ -90,7 +84,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const products = (await loadSeasonalCatalog()).filter(isBhaiDoojLandingGift);
+  const products = (await loadSeasonalCatalog(true)).filter(isBhaiDoojLandingGift);
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
     title: "Bhai Dooj Gifts to USA | Bhai Dooj Delivery",
@@ -104,6 +98,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BhaiDoojPage() {
-  const products = (await loadSeasonalCatalog()).filter(isBhaiDoojLandingGift);
+  const products = (await loadSeasonalCatalog(true)).filter(isBhaiDoojLandingGift);
   return <SeasonalOccasionLanding copy={copy} products={products} />;
 }

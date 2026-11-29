@@ -3,16 +3,23 @@
 import { useEffect, useState } from "react";
 import type { Product } from "@hr-ecom/shared";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { productHasListingImage } from "@/lib/product-listing";
 import { readRecentlyViewedSlugs } from "@/lib/recently-viewed";
+
+const RECENTLY_VIEWED_LIMIT = 5;
+
+function picturedProducts(products: Product[]): Product[] {
+  return products.filter(productHasListingImage).slice(0, RECENTLY_VIEWED_LIMIT);
+}
 
 export function RecentlyViewedSection({ fallback }: { fallback: Product[] }) {
   const [mode, setMode] = useState<"pending" | "history" | "fallback">("pending");
-  const [products, setProducts] = useState<Product[]>(fallback);
+  const [products, setProducts] = useState<Product[]>(() => picturedProducts(fallback));
 
   useEffect(() => {
     const slugs = readRecentlyViewedSlugs();
     if (slugs.length === 0) {
-      setProducts(fallback);
+      setProducts(picturedProducts(fallback));
       setMode("fallback");
       return;
     }
@@ -24,7 +31,9 @@ export function RecentlyViewedSection({ fallback }: { fallback: Product[] }) {
           const response = await fetch(`/api/storefront-product/${encodeURIComponent(slug)}`);
           if (!response.ok) return null;
           const data = (await response.json()) as { product?: Product };
-          return data.product?.published === false ? null : data.product ?? null;
+          const product = data.product;
+          if (!product || product.published === false || !productHasListingImage(product)) return null;
+          return product;
         } catch {
           return null;
         }
@@ -38,11 +47,11 @@ export function RecentlyViewedSection({ fallback }: { fallback: Product[] }) {
         return true;
       });
       if (history.length === 0) {
-        setProducts(fallback);
+        setProducts(picturedProducts(fallback));
         setMode("fallback");
         return;
       }
-      setProducts(history);
+      setProducts(history.slice(0, RECENTLY_VIEWED_LIMIT));
       setMode("history");
     });
 

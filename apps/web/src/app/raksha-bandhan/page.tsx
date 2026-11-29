@@ -13,10 +13,11 @@ import {
 } from "@/lib/content/raksha-bandhan";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
-import { pickHomeCategoryProducts } from "@/lib/home-category-products";
 import { loadProducts } from "@/lib/product-loader";
+import { productHasListingImage } from "@/lib/product-listing";
 import { faqJsonLd, pageMetadata, rakshaBandhanEventJsonLd } from "@/lib/seo";
 import { resolveImageUrl } from "@/lib/images";
+import { sortAvailableProductsFirst } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
   title: "Raksha Bandhan 2026 USA — Send Rakhi Online | August 28",
@@ -36,7 +37,10 @@ export default async function RakshaBandhanPage() {
   }
   const rakhiCategorySlugs = new Set<string>(homeCategoryOrder);
   const rakhiProducts = products.filter(
-    (product) => product.published !== false && rakhiCategorySlugs.has(product.categorySlug)
+    (product) =>
+      product.published !== false &&
+      productHasListingImage(product) &&
+      rakhiCategorySlugs.has(product.categorySlug)
   );
   const hero = {
     src: "/banners/banner-1-usa-rakhi-delivery.png",
@@ -230,7 +234,12 @@ export default async function RakshaBandhanPage() {
         </div>
         <div className="space-y-10">
           {homeCategoryOrder.map((slug) => {
-            const items = pickHomeCategoryProducts(rakhiProducts, slug);
+            const items = sortAvailableProductsFirst(
+              rakhiProducts.filter(
+                (product) =>
+                  product.categorySlug === slug || product.additionalCategorySlugs?.includes(slug)
+              )
+            );
             if (items.length === 0) return null;
             return (
               <div key={slug}>

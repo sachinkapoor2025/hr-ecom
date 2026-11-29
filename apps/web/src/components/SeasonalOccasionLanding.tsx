@@ -14,6 +14,7 @@ import {
 } from "@/lib/seasonal-gifts";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/seo";
 import { categoryHref } from "@/lib/category-urls";
+import { productHasListingImage } from "@/lib/product-listing";
 import { cityLinks, cityNavHref, site, valentinesWeek } from "@/lib/site";
 
 const FEATURED_CITY_SLUGS = ["california", "new-york", "texas", "florida", "new-jersey", "chicago"] as const;
@@ -132,7 +133,7 @@ export function SeasonalOccasionLanding({
   copy: SeasonalPageCopy;
   products: Product[];
 }) {
-  const groups = groupSeasonalProducts(products, copy.sections);
+  const groups = groupSeasonalProducts(products.filter(productHasListingImage), copy.sections);
   const visibleProducts = groups.flatMap((group) => group.products);
   const featured = visibleProducts[0];
   const categoryLinks = categoryLinksFromProducts(visibleProducts).filter((link) => {
@@ -289,7 +290,7 @@ export function SeasonalOccasionLanding({
         </nav>
       )}
 
-      {featured && (
+      {featured && copy.tone !== "diwali" && copy.tone !== "bhai-dooj" && (
         <section className="relative overflow-hidden bg-primary text-white" aria-label={copy.bannerHeading}>
           <div className="absolute inset-0 opacity-25">
             {featured.images?.[0] && (
