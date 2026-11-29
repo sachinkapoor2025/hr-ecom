@@ -4,11 +4,14 @@
  * Festival 2026 is last because those slugs are not in the older catalogs.
  */
 import { ensureOrangeCountyProductInDb } from "./orange-county-catalog";
+import { ensureOrangeCountyOccasionProductInDb } from "./orange-county-occasion-catalog";
 import { ensureUsarakhiCatalogProductInDb } from "./usarakhi-catalog";
 import { ensureMiniRakhiComboInDb } from "./mini-rakhi-combos";
 import { ensureFestivalProductInDb } from "./festival-catalog";
 
 export async function ensureProductInDb(slug: string): Promise<Record<string, unknown> | null> {
+  const fromOccasion = await ensureOrangeCountyOccasionProductInDb(slug);
+  if (fromOccasion) return fromOccasion;
   const fromOc = await ensureOrangeCountyProductInDb(slug);
   if (fromOc) return fromOc;
   const fromCombo = await ensureMiniRakhiComboInDb(slug);

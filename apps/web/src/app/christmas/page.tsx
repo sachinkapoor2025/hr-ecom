@@ -4,6 +4,10 @@ import { categoryHref } from "@/lib/category-urls";
 import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import { isChocolateGift, isChristmasGift, isPantryGift, loadSeasonalCatalog } from "@/lib/seasonal-gifts";
+import {
+  loadOrangeCountyOccasionProducts,
+  orangeCountyOccasionSection,
+} from "@/lib/orange-county-occasion";
 
 const copy: SeasonalPageCopy = {
   path: "/christmas",
@@ -29,6 +33,7 @@ const copy: SeasonalPageCopy = {
     { phrase: "New Year page", href: "/new-year" },
   ],
   sections: [
+    orangeCountyOccasionSection,
     {
       id: "chocolates",
       heading: "Christmas chocolates",
@@ -204,6 +209,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ChristmasPage() {
-  const products = (await loadSeasonalCatalog()).filter(isChristmasGift);
+  const seasonal = (await loadSeasonalCatalog()).filter(isChristmasGift);
+  const products = [...loadOrangeCountyOccasionProducts(), ...seasonal];
   return <SeasonalOccasionLanding copy={copy} products={products} />;
 }

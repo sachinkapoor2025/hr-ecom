@@ -4,6 +4,7 @@ import { isRakhiContentHidden, isRakhiSeasonPaused, textMentionsRakhi, type Prod
 import { siteUrl } from "@/lib/env";
 import { categoryHref } from "@/lib/category-urls";
 import { getCatalogProducts } from "@/lib/catalog-fallback";
+import { loadOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { categoryOrder } from "@/lib/site";
 import { listAllBlogPosts } from "@/lib/content/blog-posts";
 import { allCollectionSlugs } from "@/lib/collections";
@@ -12,6 +13,9 @@ import { allSeoLocationSlugs, locationPublicPath } from "@/lib/content/seo-data"
 function mergeProducts(apiProducts: Product[]): Product[] {
   const bySlug = new Map(apiProducts.map((p) => [p.slug, p]));
   for (const p of getCatalogProducts()) {
+    if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
+  }
+  for (const p of loadOrangeCountyOccasionProducts()) {
     if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
   }
   return [...bySlug.values()];

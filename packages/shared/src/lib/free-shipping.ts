@@ -9,6 +9,10 @@ import {
   isFlashComboProduct,
 } from "./flash-sale";
 import { cartLineUnitTotal } from "./product-addons";
+import {
+  orangeCountyOccasionFlatShippingUsd,
+  orangeCountyOccasionSku,
+} from "./orange-county-occasion-shipping";
 
 /**
  * UsaRakhi standard delivery: cart merchandise must reach this USD subtotal per vendor
@@ -170,6 +174,8 @@ type ShippingVendorSource = {
   vendorSlug?: string | null;
   image?: string | null;
   images?: string[] | null;
+  sku?: string | null;
+  productSlug?: string | null;
 };
 
 function looksLikeOrangeCountyImage(src: string | null | undefined): boolean {
@@ -190,6 +196,7 @@ export function shippingVendorKey(item: ShippingVendorSource): string {
     ...((item.images ?? []).filter(Boolean) as string[]),
   ];
   if (imgs.some(looksLikeOrangeCountyImage)) return VENDOR_ORANGE_COUNTY;
+  if (orangeCountyOccasionSku(item)) return VENDOR_ORANGE_COUNTY;
   return SHIPPING_VENDOR_USARAKHI;
 }
 
@@ -271,6 +278,27 @@ function alwaysFreeShippingQuote(
   };
 }
 
+function occasionFlatShippingQuote(
+  usd: number,
+  currency: ShopCurrency,
+  usdInrRate: number
+): FreeShippingQuote {
+  const charge = toCurrency(usd, currency, usdInrRate);
+  return {
+    charge,
+    qualifiesForFreeShipping: false,
+    amountAwayFromFreeShipping: 0,
+    amountAwayFromReducedShipping: 0,
+    aboveAmountInCurrency: 0,
+    thresholdInCurrency: 0,
+    reducedThresholdInCurrency: 0,
+    lowTierFeeInCurrency: charge,
+    midTierFeeInCurrency: 0,
+    tier: "low",
+    belowThresholdFeeInCurrency: charge,
+  };
+}
+
 function flashComboShippingQuote(
   currency: ShopCurrency,
   usdInrRate: number
@@ -305,6 +333,7 @@ export function quoteAddressShipmentShipping(input: {
     image?: string;
     images?: string[];
     productSlug?: string;
+    sku?: string;
     tags?: string[];
     freeStandardShipping?: boolean;
     addons?: Array<{ price: number; quantity: number }>;
@@ -321,6 +350,7 @@ export function quoteAddressShipmentShipping(input: {
       price: number;
       quantity: number;
       productSlug?: string;
+      sku?: string;
       tags?: string[];
       freeStandardShipping?: boolean;
       addons?: Array<{ price: number; quantity: number }>;
@@ -335,7 +365,9 @@ export function quoteAddressShipmentShipping(input: {
 
   const perVendor = [...byVendor.entries()].map(([vendorKey, vendorItems]) => {
     if (vendorKey === VENDOR_ORANGE_COUNTY) {
-      return alwaysFreeShippingQuote(input.currency, input.usdInrRate);
+      const occasionUsd = orangeCountyOccasionFlatShippingUsd(vendorItems);
+      if (occasionUsd <= 0) return alwaysFreeShippingQuote(input.currency, input.usdInrRate);
+      return occasionFlatShippingQuote(occasionUsd, input.currency, input.usdInrRate);
     }
 
     const flashOnly =

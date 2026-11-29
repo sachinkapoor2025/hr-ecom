@@ -29,6 +29,9 @@ import {
   anyVendorHasTracking,
   isMultiVendorOrder,
   STRIPE_PAYMENTS_ENABLED,
+  orangeCountyCakeQuantity,
+  orangeCountyOccasionFlatShippingUsd,
+  convertCurrencyAmount,
   resolveCheckoutShippingCharge,
   shippingOptionServiceCode,
   shippingOptionServiceName,
@@ -322,11 +325,24 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   });
   if ("error" in thresholdBuilt) return badRequest(thresholdBuilt.error);
 
+  const passThroughBase =
+    shippingSettings.customerShippingMode === "pass_through"
+      ? thresholdBuilt.shippingTotal +
+        (checkoutCurrency === "INR"
+          ? convertCurrencyAmount(
+              orangeCountyOccasionFlatShippingUsd(orderItems),
+              "USD",
+              "INR",
+              usdInrRate
+            )
+          : orangeCountyOccasionFlatShippingUsd(orderItems))
+      : thresholdBuilt.shippingTotal;
   const customerShippingCharge = resolveCheckoutShippingCharge({
     optionId: shippingOption,
-    standardCharge: thresholdBuilt.shippingTotal,
+    standardCharge: passThroughBase,
     currency: checkoutCurrency as "USD" | "INR",
     usdInrRate,
+    cakeQuantity: orangeCountyCakeQuantity(orderItems),
   });
 
   const built = buildOrderShipments({

@@ -206,6 +206,7 @@ export function ProductDetailClient({
             vendorSlug: product.vendorSlug,
             images: product.images,
             productSlug: product.slug,
+            sku: product.sku,
             freeStandardShipping: hasFreeStandardShipping,
             addons: addons.flatMap((a) => {
               const def = getProductAddon(a.id);

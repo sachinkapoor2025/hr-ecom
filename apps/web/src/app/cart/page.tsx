@@ -19,6 +19,7 @@ import {
   checkoutShippingOptionsForCart,
   expeditedOptionPriceInCurrency,
   quoteAddressShipmentShipping,
+  orangeCountyCakeQuantity,
   resolveCheckoutShippingCharge,
   shippingOptionServiceName,
   type CartItem,
@@ -141,17 +142,20 @@ export default function CartPage() {
       vendorSlug: item.vendorSlug,
       image: item.image,
       productSlug: item.productSlug,
+      sku: item.sku,
       freeStandardShipping: item.freeStandardShipping,
       addons: item.addons?.map((a) => ({ price: a.price, quantity: a.quantity })),
     })),
     currency,
     usdInrRate,
   }).totalCharge;
+  const cakeQuantity = orangeCountyCakeQuantity(items);
   const shippingCharge = resolveCheckoutShippingCharge({
     optionId: shippingOption,
     standardCharge: standardShippingCharge,
     currency,
     usdInrRate,
+    cakeQuantity,
   });
   const estimatedTotal = total + shippingCharge;
 
@@ -247,6 +251,7 @@ export default function CartPage() {
               name="last-minute-delivery-cart"
               multiVendor={multiVendor}
               orangeCountyOnly={orangeCountyOnly}
+              cakeQuantity={cakeQuantity}
             />
           </div>
 

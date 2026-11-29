@@ -206,6 +206,19 @@ function hamperIncludeLines(description: string): string[] {
 export function getProductIncludes(product: ProductLike): string[] {
   const { description, name, categorySlug, tags } = product;
 
+  if (
+    categorySlug === "orange-county-flowers" ||
+    categorySlug === "orange-county-hampers" ||
+    categorySlug === "orange-county-cakes"
+  ) {
+    return description
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith("•") || line.startsWith("-"))
+      .map((line) => line.replace(/^[•-]\s*/, "").trim())
+      .filter((line) => line.length > 0 && !/^shipping:/i.test(line));
+  }
+
   if (categorySlug === "rakhi-hampers") {
     return [...hamperIncludeLines(description), ...shippingIncludeLines()];
   }

@@ -17,6 +17,7 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "./catalog-fallback";
+import { getOrangeCountyOccasionProduct, isOrangeCountyOccasionProduct } from "./orange-county-occasion";
 import { shuffleForCity } from "./city-products";
 /**
  * Prefer last good API price over bundled catalog when the API blips.
@@ -85,6 +86,11 @@ export async function loadProduct(slug: string): Promise<Product | null> {
     const stale = memoryProduct(slug);
     if (stale) return stale;
 
+    const occasion = getOrangeCountyOccasionProduct(slug);
+    if (occasion && (isProductMissingError(err) || process.env.NODE_ENV !== "production")) {
+      return sanitizePublicProductCopy(occasion);
+    }
+
     const catalog = getCatalogProduct(slug);
     if (catalog && (allowCatalogFallback(catalog) || isProductMissingError(err))) {
       if (isRakhiSeasonPaused(catalog)) return null;
@@ -99,6 +105,14 @@ export async function loadProduct(slug: string): Promise<Product | null> {
   }
 }
 
+function isOrangeCountyOccasionCategory(category?: string): boolean {
+  return (
+    category === "orange-county-flowers" ||
+    category === "orange-county-hampers" ||
+    category === "orange-county-cakes"
+  );
+}
+
 /** Shared list loader — same API + cache policy as `loadProduct` (PDP). */
 export async function loadProducts(params?: {
   category?: string;
@@ -111,9 +125,13 @@ export async function loadProducts(params?: {
 
   try {
     const data = await api<{ products: Product[] }>(`/products${qs}`, FRESH_PRODUCT_FETCH);
-    return rememberProducts(
-      data.products.filter((product) => !isRakhiSeasonPaused(product)).map(withRecordedRakhiStock)
-    );
+    const listed = data.products
+      .filter((product) => !isRakhiSeasonPaused(product))
+      .map(withRecordedRakhiStock);
+    const visible = isOrangeCountyOccasionCategory(params?.category)
+      ? listed
+      : listed.filter((product) => !isOrangeCountyOccasionProduct(product));
+    return rememberProducts(visible);
   } catch {
     const catalog = params?.category
       ? getCatalogProductsByCategory(params.category)

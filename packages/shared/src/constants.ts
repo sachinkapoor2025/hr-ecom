@@ -152,6 +152,16 @@ export const ORANGE_COUNTY_PRODUCT_INVENTORY = 500;
  */
 export const VENDOR_ORANGE_COUNTY = "orange-county" as const;
 
+/** Tag for the Orange County flowers, hampers, and cakes catalog. */
+export const ORANGE_COUNTY_PRODUCT_TAG = "orange-county-product" as const;
+
+/** Categories for that catalog. Existing Rakhi hampers stay on rakhi-hampers. */
+export const ORANGE_COUNTY_OCCASION_CATEGORY_SLUGS = [
+  "orange-county-flowers",
+  "orange-county-hampers",
+  "orange-county-cakes",
+] as const;
+
 /** Default UsaRakhi fulfillment key (catalog lines without product.vendorSlug). */
 export const VENDOR_USARAKHI = "usarakhi" as const;
 

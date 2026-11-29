@@ -8,6 +8,10 @@ import {
   isNewYearPantryGift,
   loadSeasonalCatalog,
 } from "@/lib/seasonal-gifts";
+import {
+  loadOrangeCountyOccasionProducts,
+  orangeCountyOccasionSection,
+} from "@/lib/orange-county-occasion";
 
 const copy: SeasonalPageCopy = {
   path: "/new-year",
@@ -32,6 +36,7 @@ const copy: SeasonalPageCopy = {
     { phrase: "Christmas page", href: "/christmas" },
   ],
   sections: [
+    orangeCountyOccasionSection,
     {
       id: "chocolates",
       heading: "New Year chocolates",
@@ -209,8 +214,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewYearPage() {
-  const products = (await loadSeasonalCatalog()).filter(
+  const seasonal = (await loadSeasonalCatalog()).filter(
     (product) => isNewYearChocolateGift(product) || isNewYearPantryGift(product)
   );
+  const products = [...loadOrangeCountyOccasionProducts(), ...seasonal];
   return <SeasonalOccasionLanding copy={copy} products={products} />;
 }
