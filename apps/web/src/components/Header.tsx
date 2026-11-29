@@ -5,7 +5,15 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { categoryHref } from "@/lib/category-urls";
-import { navItems, cityLinks, cityNavHref, cityNavMenuLabel, rakhiSetsMenu } from "@/lib/site";
+import {
+  navItems,
+  cityLinks,
+  cityNavHref,
+  cityNavMenuLabel,
+  rakhiSetsMenu,
+  valentinesWeek,
+  valentinesWeekHref,
+} from "@/lib/site";
 import { SearchBar } from "@/components/SearchBar";
 import { SiteLogoLink } from "@/components/SiteLogo";
 
@@ -80,6 +88,69 @@ function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
                 }}
               >
                 {cityNavMenuLabel(c)}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ValentinesMenu({
+  active,
+  onNavigate,
+}: {
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const pinned = useRef(false);
+
+  return (
+    <div
+      className="relative shrink-0"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => {
+        if (pinned.current) return;
+        setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          if (pinned.current && open) {
+            pinned.current = false;
+            setOpen(false);
+            return;
+          }
+          pinned.current = true;
+          setOpen(true);
+        }}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-full px-1.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition xl:px-2.5 xl:text-sm ${
+          active || open ? "bg-white text-primary" : "text-white hover:bg-white/15"
+        }`}
+      >
+        Valentine's
+        <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 z-[100] pt-1.5">
+          <div className="min-w-[220px] rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
+            {valentinesWeek.map((day) => (
+              <Link
+                key={day.id}
+                href={valentinesWeekHref(day.id)}
+                className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-nav whitespace-nowrap"
+                onClick={() => {
+                  pinned.current = false;
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+              >
+                {day.label}
               </Link>
             ))}
           </div>
@@ -244,6 +315,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [citiesOpen, setCitiesOpen] = useState(false);
   const [rakhiSetsOpen, setRakhiSetsOpen] = useState(false);
+  const [valentinesOpen, setValentinesOpen] = useState(false);
 
   const isActive = (href: string, category?: string) => {
     if (href === "/") return pathname === "/" && !activeCategory;
@@ -262,12 +334,14 @@ export function Header() {
     setMenuOpen(false);
     setCitiesOpen(false);
     setRakhiSetsOpen(false);
+    setValentinesOpen(false);
   };
 
   useEffect(() => {
     setMenuOpen(false);
     setCitiesOpen(false);
     setRakhiSetsOpen(false);
+    setValentinesOpen(false);
   }, [pathname, activeCategory]);
 
   useEffect(() => {
@@ -375,6 +449,9 @@ export function Header() {
                   </span>
                 );
               }
+              if (item.href === "/valentines-day") {
+                return <ValentinesMenu key={item.href} active={active} />;
+              }
               return (
                 <Link key={item.href} href={item.href} className={linkClass}>
                   {item.label}
@@ -464,6 +541,39 @@ export function Header() {
                         )}
                       </div>
                       ) : null}
+                    </div>
+                  );
+                }
+                if (item.href === "/valentines-day") {
+                  return (
+                    <div key={item.href}>
+                      <button
+                        type="button"
+                        onClick={() => setValentinesOpen((v) => !v)}
+                        aria-expanded={valentinesOpen}
+                        className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold ${
+                          isActive(item.href) || valentinesOpen
+                            ? "bg-nav text-white"
+                            : "text-primary hover:bg-blue-50 hover:text-nav"
+                        }`}
+                      >
+                        Valentine's
+                        <span className={`text-xs transition-transform ${valentinesOpen ? "rotate-180" : ""}`}>▼</span>
+                      </button>
+                      {valentinesOpen && (
+                        <div className="mt-1 ml-2 border-l-2 border-slate-100 pl-2 space-y-1">
+                          {valentinesWeek.map((day) => (
+                            <Link
+                              key={day.id}
+                              href={valentinesWeekHref(day.id)}
+                              onClick={closeMenu}
+                              className="block rounded-lg px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-nav"
+                            >
+                              {day.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 }

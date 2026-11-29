@@ -41,6 +41,23 @@ export const rakhiSetsMenu: {
   items: [],
 };
 
+/** Valentine's week, in the same order as the homepage banner. */
+export const valentinesWeek = [
+  { label: "All Valentine's Days", id: "gifts" },
+  { label: "Rose Day", id: "rose-day" },
+  { label: "Propose Day", id: "propose-day" },
+  { label: "Chocolate Day", id: "chocolate-day" },
+  { label: "Teddy Day", id: "teddy-day" },
+  { label: "Promise Day", id: "promise-day" },
+  { label: "Hug Day", id: "hug-day" },
+  { label: "Kiss Day", id: "kiss-day" },
+  { label: "Valentine's Day", id: "valentines-day-gifts" },
+] as const;
+
+export function valentinesWeekHref(id: string): string {
+  return id === "gifts" ? "/valentines-day" : `/valentines-day#${id}`;
+}
+
 export const navItems = [
   { label: "Home", href: "/" },
   { label: "Christmas", href: "/christmas" },

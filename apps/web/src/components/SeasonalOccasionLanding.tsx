@@ -14,7 +14,7 @@ import {
 } from "@/lib/seasonal-gifts";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/seo";
 import { categoryHref } from "@/lib/category-urls";
-import { cityLinks, cityNavHref, site } from "@/lib/site";
+import { cityLinks, cityNavHref, site, valentinesWeek } from "@/lib/site";
 
 const FEATURED_CITY_SLUGS = ["california", "new-york", "texas", "florida", "new-jersey", "chicago"] as const;
 
@@ -270,6 +270,24 @@ export function SeasonalOccasionLanding({
           </div>
         )}
       </section>
+
+      {copy.tone === "valentine" && (
+        <nav aria-label="Valentine's week" className="max-w-7xl mx-auto px-4 py-8">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {valentinesWeek
+              .filter((day) => day.id !== "gifts")
+              .map((day) => (
+                <li
+                  key={day.id}
+                  id={day.id}
+                  className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)] rounded-2xl border border-[#eadfce] bg-[#fff7f8] px-4 py-5 text-center"
+                >
+                  <p className="font-semibold text-[#183a68]">{day.label}</p>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      )}
 
       {featured && (
         <section className="relative overflow-hidden bg-primary text-white" aria-label={copy.bannerHeading}>
