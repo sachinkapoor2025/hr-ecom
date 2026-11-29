@@ -43,12 +43,12 @@ export const rakhiSetsMenu: {
 
 export const navItems = [
   { label: "Home", href: "/" },
-  { label: "Rakhi", href: "/raksha-bandhan" },
-  { label: "Diwali", href: "/diwali" },
-  { label: "Bhai Dooj", href: "/bhai-dooj" },
   { label: "Christmas", href: "/christmas" },
   { label: "New Year", href: "/new-year" },
-  { label: "Valentine's Day", href: "/valentines-day" },
+  { label: "Valentine's", href: "/valentines-day" },
+  { label: "Bhai Dooj", href: "/bhai-dooj" },
+  { label: "Diwali", href: "/diwali" },
+  { label: "Rakhi", href: "/raksha-bandhan" },
 ] as const;
 
 /** Nav / footer location links. Optional `href` + `menuLabel` for country landings (not US city pages). */

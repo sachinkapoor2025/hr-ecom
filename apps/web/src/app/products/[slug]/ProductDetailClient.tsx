@@ -14,6 +14,7 @@ import { ProductReviewsPreview } from "@/components/ProductReviewsPreview";
 import { StickyAddToCartBar } from "@/components/StickyAddToCartBar";
 import { useSessionId, useDebouncedLeadCapture, useLeadCapture } from "@/lib/session";
 import { trackProductView } from "@/lib/track";
+import { rememberRecentlyViewed } from "@/lib/recently-viewed";
 import { useCurrency } from "@/lib/currency-context";
 import { getDiscountPercent } from "@/lib/pricing";
 import { LeadCaptureInput } from "@/components/LeadCaptureInput";
@@ -148,6 +149,7 @@ export function ProductDetailClient({
 
   useEffect(() => {
     trackProductView(product.slug);
+    rememberRecentlyViewed(product.slug);
     setProductUrl(window.location.href);
   }, [product.slug]);
 

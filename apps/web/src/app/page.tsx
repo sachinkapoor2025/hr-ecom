@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { categoryHref } from "@/lib/category-urls";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
+import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
+import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
+import { CountryProductRow } from "@/components/CountryProductRow";
+import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
 import { HomeHero } from "@/components/HomeHero";
 import { CategoryShopIcons } from "@/components/CategoryShopIcons";
 import { GoogleReviews } from "@/components/GoogleReviews";
@@ -26,13 +30,25 @@ import {
 } from "@/lib/catalog-fallback";
 import { pickHomeCategoryProducts } from "@/lib/home-category-products";
 import { loadProducts } from "@/lib/product-loader";
+import { resolveImageUrl } from "@/lib/images";
+import {
+  categorySlugsForCountry,
+  pickFallbackByCategory,
+  pickOneProductPerCategory,
+} from "@/lib/home-merchandising";
+import {
+  isChristmasGift,
+  isNewYearChocolateGift,
+  isNewYearPantryGift,
+  isValentineGift,
+} from "@/lib/seasonal-gifts";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
   title: "Send Rakhi to USA Online | Rakhi Delivery USA | UsaRakhi",
   description:
-    "Send rakhi to USA with domestic delivery — order from India with INR/UPI, or buy rakhi online USA. Designer rakhis, combos, hampers, and 5 business day nationwide shipping.",
+    "Send Christmas, New Year, Valentine's, and Rakhi gifts to the USA. Shop gifts from the UK and Canada, plus designer rakhis, with domestic delivery.",
   path: "/",
   absoluteTitle: true,
   keywords:
@@ -66,6 +82,33 @@ export default async function HomePage() {
     name: RAKHI_CATEGORY_LABELS[slug],
     products: pickHomeCategoryProducts(rakhiProducts, slug),
   }));
+  const published = products.filter((product) => product.published !== false);
+  const featuredGift = (match: (product: Product) => boolean, skip: Set<string>) =>
+    published.find(
+      (product) => match(product) && !skip.has(product.slug) && (product.inventory ?? 0) > 0 && product.images?.[0]
+    ) ??
+    published.find((product) => match(product) && !skip.has(product.slug) && product.images?.[0]);
+  const featuredSlugs = new Set<string>();
+  const christmasProduct = featuredGift(isChristmasGift, featuredSlugs);
+  if (christmasProduct) featuredSlugs.add(christmasProduct.slug);
+  const newYearProduct = featuredGift(
+    (product) => isNewYearChocolateGift(product) || isNewYearPantryGift(product),
+    featuredSlugs
+  );
+  if (newYearProduct) featuredSlugs.add(newYearProduct.slug);
+  const valentineProduct = featuredGift(isValentineGift, featuredSlugs);
+  const imageOf = (product: Product | undefined) =>
+    product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
+
+  const usedCountryProducts = new Set<string>();
+  const ukProducts = pickOneProductPerCategory(published, categorySlugsForCountry("uk"), usedCountryProducts);
+  const canadaProducts = pickOneProductPerCategory(
+    published,
+    categorySlugsForCountry("canada"),
+    usedCountryProducts
+  );
+  const recentlyViewedFallback = pickFallbackByCategory(published, new Set(usedCountryProducts));
+
   const googleReviews = await getGoogleReviews();
   const flashCombo = isFlashComboSaleActive()
     ? products.find((p) => p.slug === FLASH_COMBO_SALE_SLUG && p.published !== false) ??
@@ -80,6 +123,74 @@ export default async function HomePage() {
           (item): item is NonNullable<typeof item> => item != null
         )}
       />
+      <FestivalBannerCarousel
+        banners={[
+          {
+            id: "christmas",
+            href: "/christmas",
+            eyebrow: "Christmas",
+            title: "Christmas gifts to the USA",
+            description:
+              "Chocolates, dry fruits, and sweet boxes packed in the United States. Shop the Christmas collection.",
+            cta: "Shop Now",
+            imageSrc: imageOf(christmasProduct),
+            imageAlt: christmasProduct?.name ?? "Christmas gift",
+          },
+          {
+            id: "new-year",
+            href: "/new-year",
+            eyebrow: "New Year",
+            title: "New Year gifts to the USA",
+            description:
+              "Celebration boxes for the new year, with the same checkout and domestic delivery as the rest of the shop.",
+            cta: "Shop Now",
+            imageSrc: imageOf(newYearProduct),
+            imageAlt: newYearProduct?.name ?? "New Year gift",
+          },
+          {
+            id: "valentines",
+            href: "/valentines-day",
+            eyebrow: "Valentine's Day",
+            title: "Valentine's Day gifts to the USA",
+            description: "Chocolate gifts for Valentine's Day, ready to send to a United States address.",
+            cta: "Shop Now",
+            imageSrc: imageOf(valentineProduct),
+            imageAlt: valentineProduct?.name ?? "Valentine's Day gift",
+          },
+        ]}
+      />
+      <GiftsToUsaSection
+        cards={[
+          {
+            href: "/christmas",
+            title: "Christmas Gifts to USA",
+            imageSrc: imageOf(christmasProduct),
+            imageAlt: christmasProduct?.name ?? "Christmas gifts",
+          },
+          {
+            href: "/new-year",
+            title: "New Year Gifts to USA",
+            imageSrc: imageOf(newYearProduct),
+            imageAlt: newYearProduct?.name ?? "New Year gifts",
+          },
+          {
+            href: "/valentines-day",
+            title: "Valentine's Day Gifts to USA",
+            imageSrc: imageOf(valentineProduct),
+            imageAlt: valentineProduct?.name ?? "Valentine's Day gifts",
+          },
+        ]}
+      />
+      <CountryProductRow id="gifts-from-uk" heading="Gifts from UK" href="/gifts-from-uk" products={ukProducts} />
+      <CountryProductRow
+        id="gifts-from-canada"
+        heading="Gifts from Canada"
+        href="/gifts-from-canada"
+        products={canadaProducts}
+        tone="white"
+      />
+      <RecentlyViewedSection fallback={recentlyViewedFallback} />
+
       <HomeHero banners={getHomeBanners()} />
       <UsarakhiShareEmotionsBanner />
       <CategoryShopIcons />
@@ -87,6 +198,21 @@ export default async function HomePage() {
       <TrustStrip />
       <IndiaBuyerBanner />
       <FastSellingSection products={rakhiProducts} />
+      {rakhiProducts.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 py-8" aria-labelledby="best-selling-rakhis">
+          <h2 id="best-selling-rakhis" className="mb-5 font-serif text-3xl text-[#183a68]">
+            Best-selling Rakhis
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
+            {[...rakhiProducts]
+              .sort((a, b) => (b.unitsSold ?? 0) - (a.unitsSold ?? 0))
+              .slice(0, 5)
+              .map((product) => (
+                <HomeProductCard key={product.slug} product={product} />
+              ))}
+          </div>
+        </section>
+      )}
 
       {productsByCategory.map((section) =>
         section.products.length > 0 ? (

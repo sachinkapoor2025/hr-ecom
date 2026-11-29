@@ -24,7 +24,7 @@ export function HomeProductCard({
   const fastSelling = !soldOut && (showFastSellingBadge || isFastSelling(product));
 
   return (
-    <div className="border border-slate-200 rounded-xl overflow-hidden bg-white hover:shadow-md transition-shadow relative flex h-full flex-col">
+    <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
       <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-slate-50">
         <div className="absolute top-2 left-2 z-10 flex flex-col items-start gap-1 max-w-[70%] pointer-events-none">
           {discount !== null && !soldOut && (
