@@ -106,19 +106,43 @@ function ValentinesMenu({
 }) {
   const [open, setOpen] = useState(false);
   const pinned = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+
+  const placeMenu = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setMenuPos({ top: rect.bottom, left: rect.left });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    placeMenu();
+    window.addEventListener("resize", placeMenu);
+    window.addEventListener("scroll", placeMenu, true);
+    return () => {
+      window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("scroll", placeMenu, true);
+    };
+  }, [open]);
 
   return (
     <div
       className="relative shrink-0"
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={() => {
+        placeMenu();
+        setOpen(true);
+      }}
       onMouseLeave={() => {
         if (pinned.current) return;
         setOpen(false);
       }}
     >
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => {
+          placeMenu();
           if (pinned.current && open) {
             pinned.current = false;
             setOpen(false);
@@ -137,7 +161,7 @@ function ValentinesMenu({
         <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
       </button>
       {open && (
-        <div className="absolute top-full left-0 z-[100] pt-1.5">
+        <div className="fixed z-[100] pt-1.5" style={{ top: menuPos.top, left: menuPos.left }}>
           <div className="min-w-[220px] rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
             {valentinesWeek.map((day) => (
               <Link
@@ -168,16 +192,52 @@ function RakhiSetsMenu({
   onNavigate?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const pinned = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
+
+  const placeMenu = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setMenuPos({ top: rect.bottom, left: rect.left });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    placeMenu();
+    window.addEventListener("resize", placeMenu);
+    window.addEventListener("scroll", placeMenu, true);
+    return () => {
+      window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("scroll", placeMenu, true);
+    };
+  }, [open]);
 
   return (
     <div
       className="relative shrink-0"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => {
+        placeMenu();
+        setOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (pinned.current) return;
+        setOpen(false);
+      }}
     >
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          placeMenu();
+          if (pinned.current && open) {
+            pinned.current = false;
+            setOpen(false);
+            return;
+          }
+          pinned.current = true;
+          setOpen(true);
+        }}
         aria-expanded={open}
         aria-haspopup="true"
         className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-full px-1.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition xl:px-2.5 xl:text-sm ${
@@ -188,14 +248,15 @@ function RakhiSetsMenu({
         <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
       </button>
       {open && (
-        <div className="absolute top-full left-0 pt-1.5 z-[100]">
-          <div className="min-w-[200px] rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
+        <div className="fixed z-[100] pt-1.5" style={{ top: menuPos.top, left: menuPos.left }}>
+          <div className="min-w-[220px] rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
             {rakhiSetsMenu.items.map((item) => (
               <Link
                 key={item.category}
                 href={item.href}
                 className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-nav whitespace-nowrap"
                 onClick={() => {
+                  pinned.current = false;
                   setOpen(false);
                   onNavigate?.();
                 }}

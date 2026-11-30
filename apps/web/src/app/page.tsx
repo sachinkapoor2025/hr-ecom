@@ -4,7 +4,6 @@ import { categoryHref } from "@/lib/category-urls";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
 import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
-import { CountryProductRow } from "@/components/CountryProductRow";
 import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
 import { CategoryShopIcons } from "@/components/CategoryShopIcons";
 import { GoogleReviews } from "@/components/GoogleReviews";
@@ -26,11 +25,7 @@ import {
 } from "@/lib/catalog-fallback";
 import { loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
-import {
-  categorySlugsForCountry,
-  pickFallbackByCategory,
-  pickOneProductPerCategory,
-} from "@/lib/home-merchandising";
+import { pickFallbackByCategory } from "@/lib/home-merchandising";
 import {
   isChristmasGift,
   isNewYearChocolateGift,
@@ -91,14 +86,7 @@ export default async function HomePage() {
   const imageOf = (product: Product | undefined) =>
     product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
 
-  const usedCountryProducts = new Set<string>();
-  const ukProducts = pickOneProductPerCategory(published, categorySlugsForCountry("uk"), usedCountryProducts);
-  const canadaProducts = pickOneProductPerCategory(
-    published,
-    categorySlugsForCountry("canada"),
-    usedCountryProducts
-  );
-  const recentlyViewedFallback = pickFallbackByCategory(published, new Set(usedCountryProducts));
+  const recentlyViewedFallback = pickFallbackByCategory(published, new Set());
 
   const googleReviews = await getGoogleReviews();
   const flashCombo = isFlashComboSaleActive()
@@ -173,14 +161,6 @@ export default async function HomePage() {
           products={section.products}
         />
       ))}
-      <CountryProductRow id="gifts-from-uk" heading="Gifts from UK" href="/gifts-from-uk" products={ukProducts} />
-      <CountryProductRow
-        id="gifts-from-canada"
-        heading="Gifts from Canada"
-        href="/gifts-from-canada"
-        products={canadaProducts}
-        tone="white"
-      />
       <RecentlyViewedSection fallback={recentlyViewedFallback} />
 
       <CategoryShopIcons />
