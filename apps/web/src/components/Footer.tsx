@@ -158,7 +158,9 @@ export function Footer() {
             <p className="font-semibold text-primary mb-3 sm:mb-4">Shop</p>
             <ul className="space-y-2 text-slate-600">
               {SHOW_RAKHI_SEASON_FOOTER_LINKS &&
-                rakhiSetsMenu.items.map((n) => (
+                rakhiSetsMenu.items
+                  .filter((n) => !homeCategoryOrder.some((slug) => categoryHref(slug) === n.href))
+                  .map((n) => (
                   <li key={n.href}>
                     <Link href={n.href} className="hover:text-primary hover:underline">
                       {shopRakhiFooterLabel(n.label)}

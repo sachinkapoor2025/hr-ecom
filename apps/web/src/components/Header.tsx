@@ -180,7 +180,9 @@ function RakhiSetsMenu({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        className={`btn-nav gap-1 ${active || open ? "btn-nav-active" : ""}`}
+        className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-full px-1.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition xl:px-2.5 xl:text-sm ${
+          active || open ? "bg-white text-primary" : "text-white hover:bg-white/15"
+        }`}
       >
         {rakhiSetsMenu.label}
         <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
@@ -439,14 +441,14 @@ export function Header() {
               }`;
               if (item.href === "/") {
                 return (
-                  <span key={item.href} className="contents">
-                    <Link href={item.href} className={linkClass}>
-                      {item.label}
-                    </Link>
-                    {rakhiSetsMenu.items.length > 0 ? (
-                      <RakhiSetsMenu active={isRakhiSetsActive} />
-                    ) : null}
-                  </span>
+                  <Link key={item.href} href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                );
+              }
+              if (item.href === "/raksha-bandhan") {
+                return (
+                  <RakhiSetsMenu key={item.href} active={isRakhiSetsActive || active} />
                 );
               }
               if (item.href === "/valentines-day") {
@@ -491,56 +493,56 @@ export function Header() {
               {navItems.map((item) => {
                 if (item.href === "/") {
                   return (
-                    <div key={item.href} className="space-y-1">
-                      <Link
-                        href={item.href}
-                        onClick={closeMenu}
-                        className={`block rounded-lg px-4 py-3 text-sm font-semibold ${
-                          isActive(item.href)
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMenu}
+                      className={`block rounded-lg px-4 py-3 text-sm font-semibold ${
+                        isActive(item.href)
+                          ? "bg-nav text-white"
+                          : "text-primary hover:bg-blue-50 hover:text-nav"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                }
+                if (item.href === "/raksha-bandhan") {
+                  return (
+                    <div key={item.href}>
+                      <button
+                        type="button"
+                        onClick={() => setRakhiSetsOpen((v) => !v)}
+                        aria-expanded={rakhiSetsOpen}
+                        className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold ${
+                          isRakhiSetsActive || isActive(item.href) || rakhiSetsOpen
                             ? "bg-nav text-white"
                             : "text-primary hover:bg-blue-50 hover:text-nav"
                         }`}
                       >
-                        {item.label}
-                      </Link>
-                      {rakhiSetsMenu.items.length > 0 ? (
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setRakhiSetsOpen((v) => !v)}
-                          className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold ${
-                            isRakhiSetsActive || rakhiSetsOpen
-                              ? "bg-nav text-white"
-                              : "text-primary hover:bg-blue-50 hover:text-nav"
-                          }`}
-                        >
-                          {rakhiSetsMenu.label}
-                          <span
-                            className={`text-xs transition-transform ${rakhiSetsOpen ? "rotate-180" : ""}`}
-                          >
-                            ▼
-                          </span>
-                        </button>
-                        {rakhiSetsOpen && (
-                          <div className="mt-1 ml-2 border-l-2 border-slate-100 pl-2 space-y-1">
-                            {rakhiSetsMenu.items.map((setItem) => (
-                              <Link
-                                key={setItem.category}
-                                href={setItem.href}
-                                onClick={closeMenu}
-                                className={`block rounded-lg px-4 py-2.5 text-sm ${
-                                  isActive(setItem.href, setItem.category)
-                                    ? "bg-blue-50 text-nav font-semibold"
-                                    : "text-slate-700 hover:bg-blue-50 hover:text-nav"
-                                }`}
-                              >
-                                {setItem.label}
-                              </Link>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      ) : null}
+                        {rakhiSetsMenu.label}
+                        <span className={`text-xs transition-transform ${rakhiSetsOpen ? "rotate-180" : ""}`}>
+                          ▼
+                        </span>
+                      </button>
+                      {rakhiSetsOpen && (
+                        <div className="mt-1 ml-2 border-l-2 border-slate-100 pl-2 space-y-1">
+                          {rakhiSetsMenu.items.map((setItem) => (
+                            <Link
+                              key={setItem.category}
+                              href={setItem.href}
+                              onClick={closeMenu}
+                              className={`block rounded-lg px-4 py-2.5 text-sm ${
+                                isActive(setItem.href, setItem.category)
+                                  ? "bg-blue-50 text-nav font-semibold"
+                                  : "text-slate-700 hover:bg-blue-50 hover:text-nav"
+                              }`}
+                            >
+                              {setItem.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 }

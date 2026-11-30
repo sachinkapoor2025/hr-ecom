@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HomeProductCard } from "@/components/HomeProductCard";
+import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CityContentSection } from "@/components/CityContentSection";
 import { SeoLocationLanding } from "@/components/SeoLocationLanding";
@@ -19,11 +19,10 @@ import {
   isExpressMetro,
   secondaryCityIntro,
 } from "@/lib/content/city-delivery-tiers";
-import { loadLocationPageProducts } from "@/lib/product-loader";
+import { loadStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, serviceAreaJsonLd } from "@/lib/seo";
 import { buildLocationContent } from "@/components/SeoLocationLanding";
 import { site } from "@/lib/site";
-import type { Product } from "@hr-ecom/shared";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -175,15 +174,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+function LocationProductSections({ sections }: { sections: StorefrontSection[] }) {
+  if (sections.length === 0) {
+    return (
+      <p className="text-slate-500 mb-8">
+        <Link href="/products" className="text-nav hover:underline">
+          Browse gifts
+        </Link>
+      </p>
+    );
+  }
+  return (
+    <div className="mb-8">
+      {sections.map((section) => (
+        <HomeProductTypeSection
+          key={section.id}
+          id={`${section.id}`}
+          title={section.title}
+          href={section.href}
+          products={section.products}
+          embedded
+        />
+      ))}
+    </div>
+  );
+}
+
 export default async function SeoLocationPage({ params }: Props) {
   const { slug } = await params;
 
-  let cityProducts: Product[] = [];
+  let sections: StorefrontSection[] = [];
   try {
-    // Same festive catalog as the shop, so every card has a store CDN image.
-    cityProducts = await loadLocationPageProducts(slug);
+    sections = await loadStorefrontSections();
   } catch {
-    cityProducts = [];
+    sections = [];
   }
 
   // --- Express metros: individually maintained CityContentSection ---
@@ -212,11 +236,7 @@ export default async function SeoLocationPage({ params }: Props) {
           {cityContent.metaExtra ??
             `Diwali gift combos and Bhai Dooj gifts for ${cityContent.label}. Domestic USA shipping for sweets, chocolates, and dry fruit hampers.`}
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {cityProducts.map((p) => (
-            <HomeProductCard key={p.slug} product={p} />
-          ))}
-        </div>
+        <LocationProductSections sections={sections} />
         <CityContentSection content={cityContent} />
       </div>
     );
@@ -248,11 +268,7 @@ export default async function SeoLocationPage({ params }: Props) {
         <p className="text-slate-600 mb-8">
           {secondaryCityIntro(secondary.slug, secondary.name, secondary.state)}
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-          {cityProducts.map((p) => (
-            <HomeProductCard key={p.slug} product={p} />
-          ))}
-        </div>
+        <LocationProductSections sections={sections} />
         <SecondaryCityLanding city={secondary} />
       </div>
     );
@@ -294,18 +310,7 @@ export default async function SeoLocationPage({ params }: Props) {
         with {site.name}. Domestic USA shipping and secure checkout.
       </p>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-        {cityProducts.map((p) => (
-          <HomeProductCard key={p.slug} product={p} />
-        ))}
-      </div>
-      {cityProducts.length === 0 && (
-        <p className="text-slate-500 mt-4">
-          <Link href="/products" className="text-nav hover:underline">
-            Browse Diwali and Bhai Dooj gifts
-          </Link>
-        </p>
-      )}
+      <LocationProductSections sections={sections} />
 
       <SeoLocationLanding location={location} />
     </div>

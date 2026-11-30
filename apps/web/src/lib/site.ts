@@ -32,18 +32,24 @@ export const site = {
   accentColor: "#e11d48",
 } as const;
 
-/** Rakhi set dropdown is closed for the festival season. Header hides this when empty. */
+/** Header Rakhi menu. Category pages already exist; these links do not create new products. */
 export const rakhiSetsMenu: {
   label: string;
   items: readonly { label: string; href: string; category: string }[];
 } = {
-  label: "Rakhi Sets USA",
-  items: [],
+  label: "Rakhi",
+  items: [
+    { label: "All Rakhi", href: "/raksha-bandhan", category: "raksha-bandhan" },
+    { label: "Single Rakhi", href: categoryHref("single-rakhi"), category: "single-rakhi" },
+    { label: "Rakhi Hamper", href: categoryHref("rakhi-hampers"), category: "rakhi-hampers" },
+    { label: "Bhaiya Bhabhi Rakhi", href: categoryHref("bhaiya-bhabhi-rakhi"), category: "bhaiya-bhabhi-rakhi" },
+    { label: "Lumba Rakhi", href: categoryHref("lumba-rakhi"), category: "lumba-rakhi" },
+    { label: "Kids Rakhi", href: categoryHref("kids-rakhi"), category: "kids-rakhi" },
+  ],
 };
 
-/** Valentine's week, in the same order as the homepage banner. */
+/** Valentine's week. The main day keeps `/valentines-day`; the other days have their own pages. */
 export const valentinesWeek = [
-  { label: "All Valentine's Days", id: "gifts" },
   { label: "Rose Day", id: "rose-day" },
   { label: "Propose Day", id: "propose-day" },
   { label: "Chocolate Day", id: "chocolate-day" },
@@ -51,11 +57,12 @@ export const valentinesWeek = [
   { label: "Promise Day", id: "promise-day" },
   { label: "Hug Day", id: "hug-day" },
   { label: "Kiss Day", id: "kiss-day" },
-  { label: "Valentine's Day", id: "valentines-day-gifts" },
+  { label: "Valentine's Day", id: "valentines-day" },
 ] as const;
 
 export function valentinesWeekHref(id: string): string {
-  return id === "gifts" ? "/valentines-day" : `/valentines-day#${id}`;
+  if (id === "valentines-day" || id === "gifts" || id === "valentines-day-gifts") return "/valentines-day";
+  return `/valentines-day/${id}`;
 }
 
 export const navItems = [

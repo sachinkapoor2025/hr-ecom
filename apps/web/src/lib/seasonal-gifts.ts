@@ -5,7 +5,8 @@ import {
   type Product,
 } from "@hr-ecom/shared";
 import { categoryHref } from "@/lib/category-urls";
-import { loadProducts, productHasManagedImages } from "@/lib/product-loader";
+import { productHasListingImage } from "@/lib/product-listing";
+import { loadProducts } from "@/lib/product-loader";
 
 /** Festive categories that already exist on the storefront. Rakhi SKUs are not included. */
 export const SEASONAL_SOURCE_CATEGORIES = [
@@ -150,7 +151,7 @@ export const loadSeasonalCatalog = cache(async (includeSoldOut = false): Promise
       if (product.published === false) continue;
       if (!includeSoldOut && (product.inventory ?? 0) <= 0) continue;
       if (isRakhiSeasonPaused(product) || isRakhiPrimaryProduct(product)) continue;
-      if (!productHasManagedImages(product)) continue;
+      if (!productHasListingImage(product)) continue;
       if (bySlug.has(product.slug)) continue;
       bySlug.set(product.slug, product);
     }

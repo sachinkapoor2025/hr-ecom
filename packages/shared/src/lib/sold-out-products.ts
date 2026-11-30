@@ -1,4 +1,4 @@
-import { RAKHI_SEASON_PAUSED_TAG, VENDOR_ORANGE_COUNTY } from "../constants";
+import { RAKHI_RESTOCK_QUANTITY, RAKHI_SEASON_PAUSED_TAG, VENDOR_ORANGE_COUNTY } from "../constants";
 import { isRakhiContentHidden, isRakhiPrimaryProduct, stripRakhiSentences } from "./rakhi-visibility";
 
 /**
@@ -45,6 +45,47 @@ const FORCE_OUT_OF_STOCK = new Set<string>(FORCE_OUT_OF_STOCK_SLUGS);
 export function isForceOutOfStockSlug(slug: string | null | undefined): boolean {
   if (!slug) return false;
   return FORCE_OUT_OF_STOCK.has(slug.trim());
+}
+
+/** Festival rows zeroed in bulk. Rakhi identity is handled separately. */
+const INCORRECT_ZERO_CATEGORY_SLUGS = new Set([
+  "bhai-dooj",
+  "diwali",
+  "sweet-combos",
+  "dry-fruit-combos",
+  "chocolate-combos",
+  "pooja-sets",
+]);
+
+const INCORRECT_ZERO_PAUSE_TAGS = new Set<string>([
+  RAKHI_SEASON_PAUSED_TAG,
+  "usarakhi-oos-2026-08-24",
+]);
+
+/**
+ * Quantity to restore when a published product is at 0 only because of the
+ * season pause or a bulk zero. Force-sold-out SKUs and products that already
+ * have stock are left alone. There is no per-variation inventory on these rows.
+ */
+export function incorrectZeroRestockQuantity(product: {
+  slug?: string | null;
+  name?: string | null;
+  published?: boolean | null;
+  inventory?: number | null;
+  tags?: string[] | null;
+  categorySlug?: string | null;
+  additionalCategorySlugs?: string[] | null;
+}): number | null {
+  if (USARAKHI_STOREFRONT_PAUSED) return null;
+  if (product.published === false) return null;
+  if ((product.inventory ?? 0) > 0) return null;
+  const slug = product.slug?.trim();
+  if (!slug || isForceOutOfStockSlug(slug)) return null;
+  const paused = (product.tags ?? []).some((tag) => INCORRECT_ZERO_PAUSE_TAGS.has(tag));
+  const categories = [product.categorySlug, ...(product.additionalCategorySlugs ?? [])];
+  const festive = categories.some((category) => category && INCORRECT_ZERO_CATEGORY_SLUGS.has(category));
+  if (paused || festive || isRakhiPrimaryProduct(product)) return RAKHI_RESTOCK_QUANTITY;
+  return null;
 }
 
 export function isOrangeCountyVendorProduct(product: {

@@ -3,7 +3,10 @@ import { SeasonalOccasionLanding, type SeasonalPageCopy } from "@/components/Sea
 import { categoryHref } from "@/lib/category-urls";
 import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
-import { isBhaiDoojLandingGift, loadSeasonalCatalog } from "@/lib/seasonal-gifts";
+import { productHasListingImage } from "@/lib/product-listing";
+import { loadProducts } from "@/lib/product-loader";
+import { isBhaiDoojLandingGift } from "@/lib/seasonal-gifts";
+import type { Product } from "@hr-ecom/shared";
 
 const copy: SeasonalPageCopy = {
   path: "/bhai-dooj",
@@ -83,8 +86,15 @@ const copy: SeasonalPageCopy = {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+async function loadBhaiDoojProducts(): Promise<Product[]> {
+  const products = await loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]);
+  return products.filter(
+    (product) => product.published !== false && productHasListingImage(product) && isBhaiDoojLandingGift(product)
+  );
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const products = (await loadSeasonalCatalog(true)).filter(isBhaiDoojLandingGift);
+  const products = await loadBhaiDoojProducts();
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
     title: "Bhai Dooj Gifts to USA | Bhai Dooj Delivery",
@@ -98,6 +108,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BhaiDoojPage() {
-  const products = (await loadSeasonalCatalog(true)).filter(isBhaiDoojLandingGift);
+  const products = await loadBhaiDoojProducts();
   return <SeasonalOccasionLanding copy={copy} products={products} />;
 }

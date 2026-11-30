@@ -13,7 +13,7 @@ import {
 } from "@/lib/content/raksha-bandhan";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
-import { loadProducts } from "@/lib/product-loader";
+import { loadProductsByCategory } from "@/lib/product-loader";
 import { productHasListingImage } from "@/lib/product-listing";
 import { faqJsonLd, pageMetadata, rakshaBandhanEventJsonLd } from "@/lib/seo";
 import { resolveImageUrl } from "@/lib/images";
@@ -29,18 +29,15 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function RakshaBandhanPage() {
-  let products: Awaited<ReturnType<typeof loadProducts>> = [];
-  try {
-    products = await loadProducts();
-  } catch {
-    products = [];
-  }
-  const rakhiCategorySlugs = new Set<string>(homeCategoryOrder);
-  const rakhiProducts = products.filter(
-    (product) =>
-      product.published !== false &&
-      productHasListingImage(product) &&
-      rakhiCategorySlugs.has(product.categorySlug)
+  const rakhiGroups = await Promise.all(
+    homeCategoryOrder.map(async (slug) => {
+      try {
+        const products = await loadProductsByCategory(slug);
+        return products.filter((product) => product.published !== false && productHasListingImage(product));
+      } catch {
+        return [];
+      }
+    })
   );
   const hero = {
     src: "/banners/banner-1-usa-rakhi-delivery.png",
@@ -100,13 +97,8 @@ export default async function RakshaBandhanPage() {
           ))}
         </div>
         <div className="space-y-10">
-          {homeCategoryOrder.map((slug) => {
-            const items = sortAvailableProductsFirst(
-              rakhiProducts.filter(
-                (product) =>
-                  product.categorySlug === slug || product.additionalCategorySlugs?.includes(slug)
-              )
-            );
+          {homeCategoryOrder.map((slug, index) => {
+            const items = sortAvailableProductsFirst(rakhiGroups[index] ?? []);
             if (items.length === 0) return null;
             return (
               <div key={slug}>

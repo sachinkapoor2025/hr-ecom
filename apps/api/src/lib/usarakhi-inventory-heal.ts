@@ -3,8 +3,7 @@ import {
   RAKHI_RESTOCK_QUANTITY,
   RAKHI_SEASON_PAUSED_TAG,
   USARAKHI_STOREFRONT_PAUSED,
-  isForceOutOfStockSlug,
-  isRakhiPrimaryProduct,
+  incorrectZeroRestockQuantity,
   productKeys,
   type Product,
 } from "@hr-ecom/shared";
@@ -20,12 +19,7 @@ export function shouldHealUsarakhiInventory(
     "slug" | "name" | "tags" | "published" | "inventory" | "categorySlug" | "additionalCategorySlugs"
   >
 ): boolean {
-  if (USARAKHI_STOREFRONT_PAUSED) return false;
-  if (product.published === false) return false;
-  if ((product.inventory ?? 0) > 0) return false;
-  const slug = product.slug?.trim();
-  if (!slug || isForceOutOfStockSlug(slug)) return false;
-  return isRakhiPrimaryProduct(product);
+  return incorrectZeroRestockQuantity(product) != null;
 }
 
 function recordedInventory(_slug: string): number {

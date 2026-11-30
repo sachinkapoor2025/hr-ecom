@@ -8,24 +8,28 @@ export function HomeProductTypeSection({
   title,
   href,
   products,
+  embedded = false,
 }: {
   id: string;
   title: string;
   href?: string;
   products: Product[];
+  /** Drop the page container when the section sits inside another padded layout. */
+  embedded?: boolean;
 }) {
-  const visible = products.filter(
+  const pictured = products.filter(
     (product) => product.published !== false && productHasListingImage(product)
   );
+  const visible = pictured.slice(0, 5);
   if (visible.length === 0) return null;
 
   return (
-    <section id={id} className="max-w-7xl mx-auto px-4 py-8" aria-labelledby={`${id}-heading`}>
+    <section id={id} className={`${embedded ? "py-8" : "max-w-7xl mx-auto px-4 py-8"}`} aria-labelledby={`${id}-heading`}>
       <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 id={`${id}-heading`} className="font-serif text-3xl text-[#183a68]">
+        <h2 id={`${id}-heading`} className="font-serif text-2xl text-[#183a68] sm:text-3xl">
           {title}
         </h2>
-        {href ? (
+        {href && pictured.length > 5 ? (
           <Link href={href} className="shrink-0 text-sm font-semibold text-nav hover:underline">
             View all
           </Link>

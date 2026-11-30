@@ -3,7 +3,10 @@ import { SeasonalOccasionLanding, type SeasonalPageCopy } from "@/components/Sea
 import { categoryHref } from "@/lib/category-urls";
 import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
-import { isDiwaliLandingGift, loadSeasonalCatalog } from "@/lib/seasonal-gifts";
+import { productHasListingImage } from "@/lib/product-listing";
+import { loadProducts } from "@/lib/product-loader";
+import { isDiwaliLandingGift } from "@/lib/seasonal-gifts";
+import type { Product } from "@hr-ecom/shared";
 
 const copy: SeasonalPageCopy = {
   path: "/diwali",
@@ -83,8 +86,15 @@ const copy: SeasonalPageCopy = {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+async function loadDiwaliProducts(): Promise<Product[]> {
+  const products = await loadProducts({ category: "diwali" }).catch(() => [] as Product[]);
+  return products.filter(
+    (product) => product.published !== false && productHasListingImage(product) && isDiwaliLandingGift(product)
+  );
+}
+
 export async function generateMetadata(): Promise<Metadata> {
-  const products = (await loadSeasonalCatalog(true)).filter(isDiwaliLandingGift);
+  const products = await loadDiwaliProducts();
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
     title: "Diwali Gifts to USA | Diwali Hampers Online",
@@ -98,6 +108,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DiwaliPage() {
-  const products = (await loadSeasonalCatalog(true)).filter(isDiwaliLandingGift);
+  const products = await loadDiwaliProducts();
   return <SeasonalOccasionLanding copy={copy} products={products} />;
 }

@@ -1,10 +1,8 @@
 import type { Product } from "@hr-ecom/shared";
 import {
   getProductCdnBase,
-  isForceOutOfStockSlug,
+  incorrectZeroRestockQuantity,
   isRakhiSeasonPaused,
-  RAKHI_RESTOCK_QUANTITY,
-  RAKHI_SEASON_PAUSED_TAG,
   resolveProductImageUrl,
   sanitizePublicProductCopy,
   sortAvailableProductsFirst,
@@ -18,7 +16,6 @@ import {
   mergeProductsPreferExisting,
 } from "./catalog-fallback";
 import { getOrangeCountyOccasionProduct, isOrangeCountyOccasionProduct } from "./orange-county-occasion";
-import { shuffleForCity } from "./city-products";
 /**
  * Prefer last good API price over bundled catalog when the API blips.
  * Catalog JSON has historically diverged from DynamoDB (e.g. Om at $1.50 vs live $14.72)
@@ -29,19 +26,12 @@ const productMemoryCache = new Map<string, { product: Product; at: number }>();
 
 /** Same cache policy for listing + PDP — never serve a stale Next Data Cache price. */
 const FRESH_PRODUCT_FETCH = { revalidate: false as const };
-const PAUSE_TAGS = new Set<string>([RAKHI_SEASON_PAUSED_TAG, "usarakhi-oos-2026-08-24"]);
-const RAKHI_CATEGORY_SLUGS = new Set<string>(homeCategoryOrder);
 
-/** Rakhi rows zeroed by the season pause sell again at the restock quantity. Force-sold-out SKUs stay at 0. */
+/** Rows zeroed by the season pause or a bulk inventory clear sell again at the restock quantity. */
 function withRecordedRakhiStock(product: Product): Product {
-  if ((product.inventory ?? 0) > 0 || isForceOutOfStockSlug(product.slug)) return product;
-  const paused = (product.tags ?? []).some((tag) => PAUSE_TAGS.has(tag));
-  const rakhiCategory =
-    RAKHI_CATEGORY_SLUGS.has(product.categorySlug) ||
-    (product.additionalCategorySlugs ?? []).some((slug) => RAKHI_CATEGORY_SLUGS.has(slug));
-  const rakhiName = /\brakhis?\b/i.test(`${product.slug} ${product.name ?? ""}`.replace(/-/g, " "));
-  if (!paused && !rakhiCategory && !rakhiName) return product;
-  return { ...product, inventory: RAKHI_RESTOCK_QUANTITY };
+  const quantity = incorrectZeroRestockQuantity(product);
+  if (quantity == null) return product;
+  return { ...product, inventory: quantity };
 }
 
 function rememberProduct(product: Product): Product {
@@ -215,9 +205,16 @@ export function productHasManagedImages(product: { images?: string[] | null }): 
  * The full product scan also includes vendor SKUs whose image hosts return 403,
  * which rendered as empty cards on city pages.
  */
-export async function loadLocationPageProducts(citySlug: string): Promise<Product[]> {
-  const products = await loadVisibleStorefrontProducts();
-  return shuffleForCity(products.filter(productHasManagedImages), citySlug);
+export async function loadLocationPageProducts(_citySlug: string): Promise<Product[]> {
+  const { loadStorefrontSections } = await import("./storefront-sections");
+  const sections = await loadStorefrontSections();
+  const bySlug = new Map<string, Product>();
+  for (const section of sections) {
+    for (const product of section.products) {
+      if (!bySlug.has(product.slug)) bySlug.set(product.slug, product);
+    }
+  }
+  return [...bySlug.values()];
 }
 
 /** Prefer catalog slugs at build time — avoids CI/API rate-limit prerender failures. */

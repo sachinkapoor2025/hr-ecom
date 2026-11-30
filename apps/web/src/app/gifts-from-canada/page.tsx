@@ -6,6 +6,7 @@ import type { ProductSort } from "@/components/ProductSortBar";
 import { getCountryGiftPage } from "@/lib/content/country-gift-pages";
 import { getCountryRakhiPage } from "@/lib/content/country-rakhi-pages";
 import { loadLocationPageProducts, loadVisibleStorefrontProducts } from "@/lib/product-loader";
+import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { canonical, pageMetadata } from "@/lib/seo";
 
 const page = getCountryRakhiPage("canada");
@@ -44,13 +45,17 @@ interface Props {
 
 export default async function RakhiFromCanadaPage({ searchParams }: Props) {
   const sort = resolveSort((await searchParams).sort);
-  let products: Awaited<ReturnType<typeof loadLocationPageProducts>> = [];
+  let sections: Awaited<ReturnType<typeof loadStorefrontSections>> = [];
   try {
-    products = await loadLocationPageProducts("rakhi-from-canada");
-    if (products.length === 0) products = await loadVisibleStorefrontProducts();
+    sections = await loadStorefrontSections();
   } catch {
+    sections = [];
+  }
+  let products = sections.flatMap((section) => section.products);
+  if (products.length === 0) {
     try {
-      products = await loadVisibleStorefrontProducts();
+      products = await loadLocationPageProducts("rakhi-from-canada");
+      if (products.length === 0) products = await loadVisibleStorefrontProducts();
     } catch {
       products = [];
     }
@@ -60,5 +65,5 @@ export default async function RakhiFromCanadaPage({ searchParams }: Props) {
     return <CountryGiftLanding page={getCountryGiftPage("canada")} products={products} />;
   }
 
-  return <CountryRakhiLanding page={page} products={products} sort={sort} />;
+  return <CountryRakhiLanding page={page} products={products} sections={sections} sort={sort} />;
 }

@@ -17,7 +17,7 @@ import { TrustStrip } from "@/components/TrustStrip";
 import { IndiaBuyerBanner } from "@/components/IndiaBuyerBanner";
 import { WhyTrustUsSection } from "@/components/WhyTrustUsSection";
 import { JsonLd } from "@/components/JsonLd";
-import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
+import { site, homeCategoryOrder } from "@/lib/site";
 import { homeSeoContent } from "@/lib/content/home-seo";
 import {
   getCatalogProduct,
@@ -32,15 +32,12 @@ import {
   pickOneProductPerCategory,
 } from "@/lib/home-merchandising";
 import {
-  isBhaiDoojLandingGift,
   isChristmasGift,
-  isDiwaliLandingGift,
   isNewYearChocolateGift,
   isNewYearPantryGift,
   isValentineGift,
 } from "@/lib/seasonal-gifts";
-import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
-import { productHasListingImage } from "@/lib/product-listing";
+import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
 
@@ -71,27 +68,10 @@ export default async function HomePage() {
     products = mergeProductsPreferExisting(products, getCatalogProductsByCategory(slug));
   }
 
-  const rakhiCategorySlugs = new Set<string>(homeCategoryOrder);
-  const rakhiProducts = products.filter(
-    (product) =>
-      product.published !== false &&
-      productHasListingImage(product) &&
-      rakhiCategorySlugs.has(product.categorySlug)
-  );
-  const [diwaliListed, bhaiDoojListed] = await Promise.all([
-    loadProducts({ category: "diwali" }).catch(() => [] as Product[]),
-    loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]),
-  ]);
-  const diwaliProducts = diwaliListed.filter(
-    (product) => product.published !== false && productHasListingImage(product) && isDiwaliLandingGift(product)
-  );
-  const bhaiDoojProducts = bhaiDoojListed.filter(
-    (product) => product.published !== false && productHasListingImage(product) && isBhaiDoojLandingGift(product)
-  );
-  const newGifts = loadPicturedOrangeCountyOccasionProducts();
-  const flowerProducts = newGifts.filter((product) => product.categorySlug === "orange-county-flowers");
-  const hamperProducts = newGifts.filter((product) => product.categorySlug === "orange-county-hampers");
-  const cakeProducts = newGifts.filter((product) => product.categorySlug === "orange-county-cakes");
+  const sections = await loadStorefrontSections();
+  const rakhiProducts = sections
+    .filter((section) => homeCategoryOrder.some((slug) => section.id === `home-${slug}`))
+    .flatMap((section) => section.products);
 
   const published = products.filter((product) => product.published !== false);
   const featuredGift = (match: (product: Product) => boolean, skip: Set<string>) =>
@@ -184,21 +164,13 @@ export default async function HomePage() {
           },
         ]}
       />
-      <HomeProductTypeSection id="home-flowers" title="Flowers" href="/christmas" products={flowerProducts} />
-      <HomeProductTypeSection id="home-hampers" title="Gourmet hampers" href="/christmas" products={hamperProducts} />
-      <HomeProductTypeSection id="home-cakes" title="Cakes" href="/valentines-day" products={cakeProducts} />
-      <HomeProductTypeSection id="home-diwali" title="Diwali" href="/diwali" products={diwaliProducts} />
-      <HomeProductTypeSection id="home-bhai-dooj" title="Bhai Dooj" href="/bhai-dooj" products={bhaiDoojProducts} />
-      {homeCategoryOrder.map((slug) => (
+      {sections.map((section) => (
         <HomeProductTypeSection
-          key={slug}
-          id={`home-${slug}`}
-          title={RAKHI_CATEGORY_LABELS[slug]}
-          href={categoryHref(slug)}
-          products={rakhiProducts.filter(
-            (product) =>
-              product.categorySlug === slug || product.additionalCategorySlugs?.includes(slug)
-          )}
+          key={section.id}
+          id={section.id}
+          title={section.title}
+          href={section.href}
+          products={section.products}
         />
       ))}
       <CountryProductRow id="gifts-from-uk" heading="Gifts from UK" href="/gifts-from-uk" products={ukProducts} />
