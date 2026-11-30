@@ -82,3 +82,33 @@ export function orangeCountyCakeMethodUsd(optionId: string): number {
   if (optionId === "cake_saturday_next_day") return ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD;
   return 0;
 }
+
+function formatSheetUsd(amount: number): string {
+  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+}
+
+/** Customer-facing shipping line from the Orange County workbook. */
+export function orangeCountyOccasionShippingLabel(product: {
+  sku?: string | null;
+  slug?: string | null;
+  productSlug?: string | null;
+  categorySlug?: string | null;
+  tags?: string[] | null;
+}): string | null {
+  const sku = orangeCountyOccasionSku({
+    sku: product.sku,
+    productSlug: product.productSlug ?? product.slug,
+  });
+  if (!sku) return null;
+  if (isOrangeCountyFlowerSku(sku)) return `Shipping ${formatSheetUsd(ORANGE_COUNTY_FLOWER_SHIPPING_USD)}`;
+  if (isOrangeCountyHamperSku(sku)) {
+    const amount = ORANGE_COUNTY_HAMPER_SHIPPING_USD[sku];
+    if (amount == null) return null;
+    if (amount === 0) return "Shipping Free";
+    return `Shipping ${formatSheetUsd(amount)}`;
+  }
+  if (isOrangeCountyCakeSku(sku)) {
+    return `Shipping: Next Day ${formatSheetUsd(ORANGE_COUNTY_CAKE_NEXT_DAY_USD)}, 2nd Day ${formatSheetUsd(ORANGE_COUNTY_CAKE_SECOND_DAY_USD)}, Saturday Next Day ${formatSheetUsd(ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD)}`;
+  }
+  return null;
+}

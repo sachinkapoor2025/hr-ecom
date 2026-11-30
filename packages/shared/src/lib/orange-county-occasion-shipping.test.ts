@@ -5,7 +5,10 @@ import {
   checkoutShippingOptionsForCart,
   resolveCheckoutShippingCharge,
 } from "./expedited-shipping";
-import { orangeCountyOccasionFlatShippingUsd } from "./orange-county-occasion-shipping";
+import {
+  orangeCountyOccasionFlatShippingUsd,
+  orangeCountyOccasionShippingLabel,
+} from "./orange-county-occasion-shipping";
 
 describe("orange county occasion shipping", () => {
   it("charges $5 per flower and the hamper rate, and leaves Rakhi hampers free", () => {
@@ -26,6 +29,14 @@ describe("orange county occasion shipping", () => {
       ]),
       0
     );
+  });
+
+  it("labels shipping from the workbook", () => {
+    assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFFF2601" }), "Shipping $5");
+    assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFCC2608" }), "Shipping $15.84");
+    assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFWGC2616" }), "Shipping Free");
+    assert.match(orangeCountyOccasionShippingLabel({ sku: "TFBW26-2" }) ?? "", /Next Day \$22\.99/);
+    assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFPRD00312" }), null);
   });
 
   it("offers cake methods without Saturday 2nd Day and adds the method per cake", () => {

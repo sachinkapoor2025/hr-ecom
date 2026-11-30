@@ -9,7 +9,7 @@ import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
 import { CategoryShopIcons } from "@/components/CategoryShopIcons";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
-import { HomeProductCard } from "@/components/HomeProductCard";
+import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
 import { FastSellingSection } from "@/components/FastSellingSection";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
@@ -17,7 +17,7 @@ import { TrustStrip } from "@/components/TrustStrip";
 import { IndiaBuyerBanner } from "@/components/IndiaBuyerBanner";
 import { WhyTrustUsSection } from "@/components/WhyTrustUsSection";
 import { JsonLd } from "@/components/JsonLd";
-import { site, homeCategoryOrder } from "@/lib/site";
+import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 import { homeSeoContent } from "@/lib/content/home-seo";
 import {
   getCatalogProduct,
@@ -32,11 +32,15 @@ import {
   pickOneProductPerCategory,
 } from "@/lib/home-merchandising";
 import {
+  isBhaiDoojLandingGift,
   isChristmasGift,
+  isDiwaliLandingGift,
   isNewYearChocolateGift,
   isNewYearPantryGift,
   isValentineGift,
 } from "@/lib/seasonal-gifts";
+import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
+import { productHasListingImage } from "@/lib/product-listing";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
 
@@ -69,8 +73,25 @@ export default async function HomePage() {
 
   const rakhiCategorySlugs = new Set<string>(homeCategoryOrder);
   const rakhiProducts = products.filter(
-    (product) => product.published !== false && rakhiCategorySlugs.has(product.categorySlug)
+    (product) =>
+      product.published !== false &&
+      productHasListingImage(product) &&
+      rakhiCategorySlugs.has(product.categorySlug)
   );
+  const [diwaliListed, bhaiDoojListed] = await Promise.all([
+    loadProducts({ category: "diwali" }).catch(() => [] as Product[]),
+    loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]),
+  ]);
+  const diwaliProducts = diwaliListed.filter(
+    (product) => product.published !== false && productHasListingImage(product) && isDiwaliLandingGift(product)
+  );
+  const bhaiDoojProducts = bhaiDoojListed.filter(
+    (product) => product.published !== false && productHasListingImage(product) && isBhaiDoojLandingGift(product)
+  );
+  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const flowerProducts = newGifts.filter((product) => product.categorySlug === "orange-county-flowers");
+  const hamperProducts = newGifts.filter((product) => product.categorySlug === "orange-county-hampers");
+  const cakeProducts = newGifts.filter((product) => product.categorySlug === "orange-county-cakes");
 
   const published = products.filter((product) => product.published !== false);
   const featuredGift = (match: (product: Product) => boolean, skip: Set<string>) =>
@@ -163,6 +184,23 @@ export default async function HomePage() {
           },
         ]}
       />
+      <HomeProductTypeSection id="home-flowers" title="Flowers" href="/christmas" products={flowerProducts} />
+      <HomeProductTypeSection id="home-hampers" title="Gourmet hampers" href="/christmas" products={hamperProducts} />
+      <HomeProductTypeSection id="home-cakes" title="Cakes" href="/valentines-day" products={cakeProducts} />
+      <HomeProductTypeSection id="home-diwali" title="Diwali" href="/diwali" products={diwaliProducts} />
+      <HomeProductTypeSection id="home-bhai-dooj" title="Bhai Dooj" href="/bhai-dooj" products={bhaiDoojProducts} />
+      {homeCategoryOrder.map((slug) => (
+        <HomeProductTypeSection
+          key={slug}
+          id={`home-${slug}`}
+          title={RAKHI_CATEGORY_LABELS[slug]}
+          href={categoryHref(slug)}
+          products={rakhiProducts.filter(
+            (product) =>
+              product.categorySlug === slug || product.additionalCategorySlugs?.includes(slug)
+          )}
+        />
+      ))}
       <CountryProductRow id="gifts-from-uk" heading="Gifts from UK" href="/gifts-from-uk" products={ukProducts} />
       <CountryProductRow
         id="gifts-from-canada"
@@ -178,21 +216,6 @@ export default async function HomePage() {
       <TrustStrip />
       <IndiaBuyerBanner />
       <FastSellingSection products={rakhiProducts} />
-      {rakhiProducts.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-8" aria-labelledby="best-selling-rakhis">
-          <h2 id="best-selling-rakhis" className="mb-5 font-serif text-3xl text-[#183a68]">
-            Best-selling Rakhis
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
-            {[...rakhiProducts]
-              .sort((a, b) => (b.unitsSold ?? 0) - (a.unitsSold ?? 0))
-              .slice(0, 5)
-              .map((product) => (
-                <HomeProductCard key={product.slug} product={product} />
-              ))}
-          </div>
-        </section>
-      )}
 
       {products.length === 0 && (
         <p className="text-center text-slate-500 py-12">

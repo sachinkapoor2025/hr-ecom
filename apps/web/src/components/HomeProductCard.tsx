@@ -7,6 +7,7 @@ import { isFastSelling } from "@hr-ecom/shared";
 import { AddToCartControl } from "@/components/AddToCartControl";
 import { WishlistButton } from "@/components/WishlistButton";
 import { FastSellingBadge } from "@/components/FastSellingBadge";
+import { OccasionShippingNote } from "@/components/OccasionShippingNote";
 import { ProductImageRotator } from "@/components/ProductImageRotator";
 import { SoldOutStamp } from "@/components/SoldOutStamp";
 import { useCurrency } from "@/lib/currency-context";
@@ -72,6 +73,7 @@ export function HomeProductCard({
               </span>
             )}
           </div>
+          <OccasionShippingNote product={product} />
         </div>
       </Link>
       <div className="mt-auto px-3 pb-3">

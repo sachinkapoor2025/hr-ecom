@@ -233,6 +233,39 @@ export function SeasonalOccasionLanding({
         </div>
       </section>
 
+      <div id="gifts" className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]">
+        {groups.map((group) => (
+          <section
+            key={group.section.id}
+            id={group.section.id}
+            className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
+          >
+            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
+            <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
+              {group.products.map((product) => (
+                <SeasonalProductCard
+                  key={product.slug}
+                  product={product}
+                  imageAlt={`${product.name} — ${imageAltSuffix}`}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+        {groups.length === 0 && (
+          <section className="max-w-7xl mx-auto px-4 py-12">
+            <h2 className="text-2xl font-bold text-primary mb-3">Gift boxes</h2>
+            <p className="text-slate-600 mb-4">
+              Nothing in this group is in stock right now. Browse the live shop for gift boxes that can be ordered today.
+            </p>
+            <Link href="/products" className="text-nav font-semibold hover:underline">
+              Shop all gifts
+            </Link>
+          </section>
+        )}
+      </div>
+
       <section className="max-w-7xl mx-auto px-4 py-12">
         <div className="max-w-3xl space-y-4 text-slate-700 leading-relaxed">
           {copy.intro.map((paragraph) => (
@@ -318,39 +351,6 @@ export function SeasonalOccasionLanding({
           </div>
         </section>
       )}
-
-      <div id="gifts" className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]">
-        {groups.map((group) => (
-          <section
-            key={group.section.id}
-            id={group.section.id}
-            className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
-          >
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
-            <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
-              {group.products.map((product) => (
-                <SeasonalProductCard
-                  key={product.slug}
-                  product={product}
-                  imageAlt={`${product.name} — ${imageAltSuffix}`}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
-        {groups.length === 0 && (
-          <section className="max-w-7xl mx-auto px-4 py-12">
-            <h2 className="text-2xl font-bold text-primary mb-3">Gift boxes</h2>
-            <p className="text-slate-600 mb-4">
-              Nothing in this group is in stock right now. Browse the live shop for gift boxes that can be ordered today.
-            </p>
-            <Link href="/products" className="text-nav font-semibold hover:underline">
-              Shop all gifts
-            </Link>
-          </section>
-        )}
-      </div>
 
       {copy.stories?.map((story) => (
         <section key={story.id} id={story.id} className="max-w-7xl mx-auto px-4 py-12">

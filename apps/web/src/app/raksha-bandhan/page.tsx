@@ -86,6 +86,47 @@ export default async function RakshaBandhanPage() {
         </div>
       </section>
 
+      <section className="max-w-7xl mx-auto px-4 py-12">
+        <h2 className="text-2xl font-bold text-primary mb-6">Shop Rakhi by Category</h2>
+        <div className="grid sm:grid-cols-2 gap-3 mb-8">
+          {homeCategoryOrder.map((slug) => (
+            <Link
+              key={slug}
+              href={categoryHref(slug)}
+              className="p-5 border rounded-xl font-medium text-primary hover:border-nav hover:text-nav"
+            >
+              {RAKHI_CATEGORY_LABELS[slug]}
+            </Link>
+          ))}
+        </div>
+        <div className="space-y-10">
+          {homeCategoryOrder.map((slug) => {
+            const items = sortAvailableProductsFirst(
+              rakhiProducts.filter(
+                (product) =>
+                  product.categorySlug === slug || product.additionalCategorySlugs?.includes(slug)
+              )
+            );
+            if (items.length === 0) return null;
+            return (
+              <div key={slug}>
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="text-xl font-bold text-primary">{RAKHI_CATEGORY_LABELS[slug]}</h3>
+                  <Link href={categoryHref(slug)} className="text-nav font-semibold text-sm hover:underline">
+                    View All →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
+                  {items.map((product) => (
+                    <HomeProductCard key={product.slug} product={product} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
       {/* SEO intro */}
       <section className="max-w-7xl mx-auto px-4 py-12">
         <div className="space-y-4 text-slate-700 leading-relaxed">
@@ -215,53 +256,6 @@ export default async function RakshaBandhanPage() {
               Send rakhi to {c.label}
             </span>
           ))}
-        </div>
-      </section>
-
-      {/* Shop categories */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
-        <h2 className="text-2xl font-bold text-primary mb-6">Shop Rakhi by Category</h2>
-        <div className="grid sm:grid-cols-2 gap-3 mb-8">
-          {homeCategoryOrder.map((slug) => (
-            <Link
-              key={slug}
-              href={categoryHref(slug)}
-              className="p-5 border rounded-xl font-medium text-primary hover:border-nav hover:text-nav"
-            >
-              {RAKHI_CATEGORY_LABELS[slug]}
-            </Link>
-          ))}
-        </div>
-        <div className="space-y-10">
-          {homeCategoryOrder.map((slug) => {
-            const items = sortAvailableProductsFirst(
-              rakhiProducts.filter(
-                (product) =>
-                  product.categorySlug === slug || product.additionalCategorySlugs?.includes(slug)
-              )
-            );
-            if (items.length === 0) return null;
-            return (
-              <div key={slug}>
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="text-xl font-bold text-primary">{RAKHI_CATEGORY_LABELS[slug]}</h3>
-                  <Link href={categoryHref(slug)} className="text-nav font-semibold text-sm hover:underline">
-                    View All →
-                  </Link>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
-                  {items.map((product) => (
-                    <HomeProductCard key={product.slug} product={product} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap justify-center gap-4 text-sm">
-          <Link href="/shipping" className="text-nav font-semibold hover:underline">
-            Shipping & delivery →
-          </Link>
         </div>
       </section>
 

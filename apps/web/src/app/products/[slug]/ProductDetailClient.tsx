@@ -20,6 +20,7 @@ import { getDiscountPercent } from "@/lib/pricing";
 import { LeadCaptureInput } from "@/components/LeadCaptureInput";
 import { ExploreMoreSection } from "@/components/ExploreMoreSection";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { OccasionShippingNote } from "@/components/OccasionShippingNote";
 import { useCart } from "@/lib/cart-context";
 import { faqsForProduct } from "@/lib/content/product-faqs";
 import { testimonials } from "@/lib/site";
@@ -280,6 +281,7 @@ export function ProductDetailClient({
               <span className="text-sm font-semibold text-green-600">{discount}% OFF</span>
             )}
           </div>
+          <OccasionShippingNote product={product} className="mb-3 text-sm leading-snug text-slate-700" />
 
           <p className="text-slate-600 text-sm sm:text-base mb-3 leading-relaxed">{summary}</p>
           <ProductIncludesPreview product={product} />
