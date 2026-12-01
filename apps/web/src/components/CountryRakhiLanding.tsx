@@ -196,7 +196,6 @@ export function CountryRakhiLanding({
                 href={section.href}
                 products={section.products}
                 embedded
-                showAll={section.showAll}
               />
             ))}
           </div>

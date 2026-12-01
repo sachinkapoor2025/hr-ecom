@@ -19,7 +19,8 @@ import {
   isExpressMetro,
   secondaryCityIntro,
 } from "@/lib/content/city-delivery-tiers";
-import { loadLocationStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
+import { LocationOccasionCopy } from "@/components/LocationOccasionCopy";
+import { loadStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, serviceAreaJsonLd } from "@/lib/seo";
 import { buildLocationContent } from "@/components/SeoLocationLanding";
 import { site } from "@/lib/site";
@@ -194,7 +195,6 @@ function LocationProductSections({ sections }: { sections: StorefrontSection[] }
           href={section.href}
           products={section.products}
           embedded
-          showAll={section.showAll}
         />
       ))}
     </div>
@@ -206,7 +206,7 @@ export default async function SeoLocationPage({ params }: Props) {
 
   let sections: StorefrontSection[] = [];
   try {
-    sections = await loadLocationStorefrontSections();
+    sections = await loadStorefrontSections();
   } catch {
     sections = [];
   }
@@ -230,6 +230,7 @@ export default async function SeoLocationPage({ params }: Props) {
           ]}
         />
         <Breadcrumbs items={crumbs} />
+        <LocationOccasionCopy />
         <h1 className="text-3xl font-bold text-primary mb-2">
           Send Diwali and Bhai Dooj Gifts to {cityContent.label}, USA
         </h1>
@@ -263,6 +264,7 @@ export default async function SeoLocationPage({ params }: Props) {
           ]}
         />
         <Breadcrumbs items={crumbs} />
+        <LocationOccasionCopy />
         <h1 className="text-3xl font-bold text-primary mb-2">
           Send Diwali and Bhai Dooj Gifts to {place}
         </h1>
@@ -303,6 +305,7 @@ export default async function SeoLocationPage({ params }: Props) {
         ]}
       />
       <Breadcrumbs items={crumbs} />
+      <LocationOccasionCopy />
       <h1 className="text-3xl font-bold text-primary mb-2">
         Send Diwali and Bhai Dooj Gifts to {place}
       </h1>

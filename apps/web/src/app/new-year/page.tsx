@@ -9,7 +9,7 @@ import {
   orangeCountyOccasionSection,
 } from "@/lib/orange-county-occasion";
 
-const copy: SeasonalPageCopy = {
+export const newYearPageCopy: SeasonalPageCopy = {
   path: "/new-year",
   breadcrumb: "New Year",
   eyebrow: "New Year 2027",
@@ -209,6 +209,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewYearPage() {
   return (
-    <SeasonalOccasionLanding copy={copy} products={loadPicturedOrangeCountyOccasionProducts()} />
+    <SeasonalOccasionLanding copy={newYearPageCopy} products={loadPicturedOrangeCountyOccasionProducts()} />
   );
 }

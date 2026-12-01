@@ -9,7 +9,7 @@ import {
   orangeCountyOccasionSection,
 } from "@/lib/orange-county-occasion";
 
-const copy: SeasonalPageCopy = {
+export const valentinePageCopy: SeasonalPageCopy = {
   path: "/valentines-day",
   breadcrumb: "Valentine's Day",
   eyebrow: "Valentine's Day",
@@ -104,6 +104,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ValentinesDayPage() {
   return (
-    <SeasonalOccasionLanding copy={copy} products={loadPicturedOrangeCountyOccasionProducts()} />
+    <SeasonalOccasionLanding copy={valentinePageCopy} products={loadPicturedOrangeCountyOccasionProducts()} />
   );
 }

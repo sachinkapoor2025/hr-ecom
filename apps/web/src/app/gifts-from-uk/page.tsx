@@ -6,7 +6,7 @@ import type { ProductSort } from "@/components/ProductSortBar";
 import { getCountryGiftPage } from "@/lib/content/country-gift-pages";
 import { getCountryRakhiPage } from "@/lib/content/country-rakhi-pages";
 import { loadLocationPageProducts, loadVisibleStorefrontProducts } from "@/lib/product-loader";
-import { loadLocationStorefrontSections } from "@/lib/storefront-sections";
+import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { canonical, pageMetadata } from "@/lib/seo";
 
 const page = getCountryRakhiPage("uk");
@@ -45,9 +45,9 @@ interface Props {
 
 export default async function RakhiFromUkPage({ searchParams }: Props) {
   const sort = resolveSort((await searchParams).sort);
-  let sections: Awaited<ReturnType<typeof loadLocationStorefrontSections>> = [];
+  let sections: Awaited<ReturnType<typeof loadStorefrontSections>> = [];
   try {
-    sections = await loadLocationStorefrontSections();
+    sections = await loadStorefrontSections();
   } catch {
     sections = [];
   }

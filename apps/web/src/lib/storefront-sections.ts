@@ -11,8 +11,6 @@ export type StorefrontSection = {
   title: string;
   href: string;
   products: Product[];
-  /** Location pages show every product in the Christmas, New Year, and Valentine blocks. */
-  showAll?: boolean;
 };
 
 function pictured(products: Product[]): Product[] {
@@ -73,18 +71,4 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
   ];
 
   return sections.filter((section) => section.products.length > 0);
-}
-
-const LOCATION_LEAD_IDS = new Set(["home-flowers", "home-hampers", "home-cakes"]);
-
-/** City and country pages: Christmas, New Year, and Valentine's, then the older catalog. */
-export async function loadLocationStorefrontSections(): Promise<StorefrontSection[]> {
-  const sections = await loadStorefrontSections();
-  const gifts = loadPicturedOrangeCountyOccasionProducts();
-  const lead: StorefrontSection[] = [
-    { id: "location-christmas", title: "Christmas", href: "/christmas", products: gifts, showAll: true },
-    { id: "location-new-year", title: "New Year", href: "/new-year", products: gifts, showAll: true },
-    { id: "location-valentines", title: "Valentine's", href: "/valentines-day", products: gifts, showAll: true },
-  ].filter((section) => section.products.length > 0);
-  return [...lead, ...sections.filter((section) => !LOCATION_LEAD_IDS.has(section.id))];
 }

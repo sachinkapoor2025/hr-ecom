@@ -9,7 +9,6 @@ export function HomeProductTypeSection({
   href,
   products,
   embedded = false,
-  showAll = false,
 }: {
   id: string;
   title: string;
@@ -17,13 +16,11 @@ export function HomeProductTypeSection({
   products: Product[];
   /** Drop the page container when the section sits inside another padded layout. */
   embedded?: boolean;
-  /** Location occasion blocks list the full catalog instead of the homepage preview. */
-  showAll?: boolean;
 }) {
   const pictured = products.filter(
     (product) => product.published !== false && productHasListingImage(product)
   );
-  const visible = showAll ? pictured : pictured.slice(0, 5);
+  const visible = pictured.slice(0, 5);
   if (visible.length === 0) return null;
 
   return (
@@ -32,7 +29,7 @@ export function HomeProductTypeSection({
         <h2 id={`${id}-heading`} className="font-serif text-2xl text-[#183a68] sm:text-3xl">
           {title}
         </h2>
-        {href && !showAll && pictured.length > 5 ? (
+        {href && pictured.length > 5 ? (
           <Link href={href} className="shrink-0 text-sm font-semibold text-nav hover:underline">
             View all
           </Link>
