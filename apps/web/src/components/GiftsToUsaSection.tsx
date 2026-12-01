@@ -6,6 +6,7 @@ export type UsaGiftCard = {
   title: string;
   imageSrc?: string;
   imageAlt: string;
+  productName?: string;
 };
 
 export function GiftsToUsaSection({ cards }: { cards: readonly UsaGiftCard[] }) {
@@ -28,9 +29,18 @@ export function GiftsToUsaSection({ cards }: { cards: readonly UsaGiftCard[] }) 
                       className="object-contain p-6"
                       sizes="(min-width: 768px) 30vw, 100vw"
                     />
-                  ) : null}
+                  ) : (
+                    <span className="absolute inset-0 flex items-center justify-center bg-[#183a68] px-6 text-center font-serif text-4xl text-white">
+                      {card.title}
+                    </span>
+                  )}
                 </span>
-                <h3 className="px-5 py-4 text-center text-xl font-semibold leading-snug text-[#183a68]">{card.title}</h3>
+                <h3 className="px-5 pt-4 text-center text-xl font-semibold leading-snug text-[#183a68]">{card.title}</h3>
+                {card.productName ? (
+                  <p className="px-5 pb-4 text-center text-sm text-slate-600">{card.productName}</p>
+                ) : (
+                  <span className="block pb-4" />
+                )}
               </Link>
             </article>
           ))}

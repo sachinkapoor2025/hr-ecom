@@ -25,12 +25,7 @@ import {
 import { loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
 import { pickFallbackByCategory } from "@/lib/home-merchandising";
-import {
-  isChristmasGift,
-  isNewYearChocolateGift,
-  isNewYearPantryGift,
-  isValentineGift,
-} from "@/lib/seasonal-gifts";
+import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
@@ -68,20 +63,11 @@ export default async function HomePage() {
     .flatMap((section) => section.products);
 
   const published = products.filter((product) => product.published !== false);
-  const featuredGift = (match: (product: Product) => boolean, skip: Set<string>) =>
-    published.find(
-      (product) => match(product) && !skip.has(product.slug) && (product.inventory ?? 0) > 0 && product.images?.[0]
-    ) ??
-    published.find((product) => match(product) && !skip.has(product.slug) && product.images?.[0]);
-  const featuredSlugs = new Set<string>();
-  const christmasProduct = featuredGift(isChristmasGift, featuredSlugs);
-  if (christmasProduct) featuredSlugs.add(christmasProduct.slug);
-  const newYearProduct = featuredGift(
-    (product) => isNewYearChocolateGift(product) || isNewYearPantryGift(product),
-    featuredSlugs
-  );
-  if (newYearProduct) featuredSlugs.add(newYearProduct.slug);
-  const valentineProduct = featuredGift(isValentineGift, featuredSlugs);
+  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
+  const christmasGift = giftFor("orange-county-hampers");
+  const newYearGift = giftFor("orange-county-cakes");
+  const valentineGift = giftFor("orange-county-flowers");
   const imageOf = (product: Product | undefined) =>
     product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
 
@@ -134,20 +120,23 @@ export default async function HomePage() {
           {
             href: "/christmas",
             title: "Christmas",
-            imageSrc: imageOf(christmasProduct),
-            imageAlt: christmasProduct?.name ?? "Christmas gifts",
+            imageSrc: imageOf(christmasGift),
+            imageAlt: christmasGift?.name ?? "Christmas",
+            productName: christmasGift?.name,
           },
           {
             href: "/new-year",
             title: "New Year",
-            imageSrc: imageOf(newYearProduct),
-            imageAlt: newYearProduct?.name ?? "New Year gifts",
+            imageSrc: imageOf(newYearGift),
+            imageAlt: newYearGift?.name ?? "New Year",
+            productName: newYearGift?.name,
           },
           {
             href: "/valentines-day",
             title: "Valentine's",
-            imageSrc: imageOf(valentineProduct),
-            imageAlt: valentineProduct?.name ?? "Valentine's Day gifts",
+            imageSrc: imageOf(valentineGift),
+            imageAlt: valentineGift?.name ?? "Valentine's",
+            productName: valentineGift?.name,
           },
         ]}
       />
