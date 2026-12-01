@@ -1,6 +1,6 @@
 /**
- * Upsert Orange County flowers, hampers, and cakes.
- * Does not delete or rewrite unrelated products. Existing Rakhi hampers stay on rakhi-hampers.
+ * Insert Orange County flowers, hampers, and cakes that are missing from DynamoDB.
+ * Existing rows are skipped, so current prices, images, and stock are not overwritten.
  *
  *   DRY_RUN=1 npm run import:orange-county-occasion
  *   ENVIRONMENT=prod npm run import:orange-county-occasion
@@ -15,7 +15,6 @@ import {
   categoryKeys,
   metaDescription,
   productKeys,
-  resolveProductImagesForUpsert,
 } from "@hr-ecom/shared";
 
 const ENV = process.env.ENVIRONMENT ?? "prod";
@@ -148,14 +147,12 @@ async function main() {
       })
     );
     if (existing.Item) {
-      item.createdAt = existing.Item.createdAt ?? ts;
-      if (existing.Item.unitsSold != null) item.unitsSold = existing.Item.unitsSold;
-      const { images } = resolveProductImagesForUpsert(row.images ?? [], existing.Item.images as string[] | undefined);
-      item.images = images;
+      console.log(`skip existing ${row.slug}`);
+      continue;
     }
     await ddb.send(new PutCommand({ TableName: PRODUCTS_TABLE, Item: item }));
   }
-  console.log(DRY_RUN ? "Dry run only." : `Upserted ${rows.length} Orange County products.`);
+  console.log(DRY_RUN ? "Dry run only." : `Inserted missing Orange County products. Existing rows were left unchanged.`);
 }
 
 main().catch((err) => {
