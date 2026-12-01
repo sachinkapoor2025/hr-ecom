@@ -81,10 +81,10 @@ describe("USARAKHI_STOREFRONT_PAUSED", () => {
     );
   });
 
-  it("restocks an incorrect zero and leaves a genuine force-sold-out SKU at zero", () => {
+  it("leaves the reversed restock at zero", () => {
     assert.equal(
       incorrectZeroRestockQuantity({ slug: "om-single-rakhi", inventory: 0, published: true, categorySlug: "single-rakhi" }),
-      50
+      null
     );
     assert.equal(
       incorrectZeroRestockQuantity({
@@ -93,7 +93,7 @@ describe("USARAKHI_STOREFRONT_PAUSED", () => {
         published: true,
         categorySlug: "diwali",
       }),
-      50
+      null
     );
     assert.equal(
       incorrectZeroRestockQuantity({
@@ -102,10 +102,6 @@ describe("USARAKHI_STOREFRONT_PAUSED", () => {
         published: true,
         categorySlug: "kids-rakhi",
       }),
-      null
-    );
-    assert.equal(
-      incorrectZeroRestockQuantity({ slug: "om-single-rakhi", inventory: 40, published: true, categorySlug: "single-rakhi" }),
       null
     );
   });

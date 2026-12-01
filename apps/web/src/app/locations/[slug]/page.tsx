@@ -19,7 +19,7 @@ import {
   isExpressMetro,
   secondaryCityIntro,
 } from "@/lib/content/city-delivery-tiers";
-import { loadStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
+import { loadLocationStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, serviceAreaJsonLd } from "@/lib/seo";
 import { buildLocationContent } from "@/components/SeoLocationLanding";
 import { site } from "@/lib/site";
@@ -194,6 +194,7 @@ function LocationProductSections({ sections }: { sections: StorefrontSection[] }
           href={section.href}
           products={section.products}
           embedded
+          showAll={section.showAll}
         />
       ))}
     </div>
@@ -205,7 +206,7 @@ export default async function SeoLocationPage({ params }: Props) {
 
   let sections: StorefrontSection[] = [];
   try {
-    sections = await loadStorefrontSections();
+    sections = await loadLocationStorefrontSections();
   } catch {
     sections = [];
   }
