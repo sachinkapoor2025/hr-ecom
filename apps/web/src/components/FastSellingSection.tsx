@@ -6,11 +6,11 @@ import { categoryHref } from "@/lib/category-urls";
 
 type FastSellingSectionProps = {
   products: Product[];
-  /** Max cards to show (default 10). */
+  /** Max cards to show (default 5). */
   limit?: number;
 };
 
-export function FastSellingSection({ products, limit = 10 }: FastSellingSectionProps) {
+export function FastSellingSection({ products, limit = 5 }: FastSellingSectionProps) {
   const fastSelling = pickFastSellingHomeProducts(products, limit);
 
   if (fastSelling.length === 0) return null;
