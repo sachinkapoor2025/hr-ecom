@@ -8,6 +8,7 @@ import {
 } from "@hr-ecom/shared";
 import { docClient, PRODUCTS_TABLE, now } from "./db";
 import { notifyLowStock } from "./email";
+import { ensureProductInDb } from "./ensure-product";
 import { healUsarakhiInventoryIfNeeded } from "./usarakhi-inventory-heal";
 
 function aggregateQuantities(
@@ -31,8 +32,9 @@ export async function getProductInventory(slug: string): Promise<number | null> 
       Key: { PK: productKeys.pk(slug), SK: productKeys.sk() },
     })
   );
-  if (!result.Item) return null;
-  const healed = await healUsarakhiInventoryIfNeeded(result.Item as Product);
+  const item = result.Item ?? (await ensureProductInDb(slug));
+  if (!item) return null;
+  const healed = await healUsarakhiInventoryIfNeeded(item as Product);
   const inv = healed.inventory;
   return typeof inv === "number" ? inv : 0;
 }

@@ -90,7 +90,16 @@ export const checkoutSchema = z.object({
    * - standard — UsaRakhi $15 min (top-up below); Orange County always free
    * - three_day / two_day — historical orders only (not offered)
    */
-  shippingOption: z.enum(["standard", "three_day", "two_day"]).optional(),
+  shippingOption: z
+    .enum([
+      "standard",
+      "three_day",
+      "two_day",
+      "cake_next_day",
+      "cake_second_day",
+      "cake_saturday_next_day",
+    ])
+    .optional(),
   /** Customer override — must match a returned rate. */
   shippingServiceCode: z.string().optional(),
   shippingRateId: z.string().optional(),
@@ -248,7 +257,16 @@ export const orderSchema = z.object({
   shippingServiceName: z.string().optional(),
   shippingRateId: z.string().optional(),
   /** Customer-selected checkout speed (standard / three_day / two_day). */
-  shippingOption: z.enum(["standard", "three_day", "two_day"]).optional(),
+  shippingOption: z
+    .enum([
+      "standard",
+      "three_day",
+      "two_day",
+      "cake_next_day",
+      "cake_second_day",
+      "cake_saturday_next_day",
+    ])
+    .optional(),
   estimatedLabelCost: z.number().optional(),
   labelCost: z.number().optional(),
   labelPdfUrl: z.string().optional(),

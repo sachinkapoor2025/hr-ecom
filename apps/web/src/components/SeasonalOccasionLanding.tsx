@@ -13,7 +13,9 @@ import {
   type SeasonalSection,
 } from "@/lib/seasonal-gifts";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/seo";
-import { cityLinks, cityNavHref, site } from "@/lib/site";
+import { categoryHref } from "@/lib/category-urls";
+import { productHasListingImage } from "@/lib/product-listing";
+import { cityLinks, cityNavHref, site, valentinesWeek, valentinesWeekHref } from "@/lib/site";
 
 const FEATURED_CITY_SLUGS = ["california", "new-york", "texas", "florida", "new-jersey", "chicago"] as const;
 
@@ -35,7 +37,8 @@ export type SeasonalPageCopy = {
   dateLabel: string;
   dateValue: string;
   dateNote: string;
-  tone: "christmas" | "new-year";
+  tone: "christmas" | "new-year" | "diwali" | "valentine" | "bhai-dooj";
+  bannerImage?: { src: string; alt: string; width: number; height: number };
   intro: string[];
   introLinks: { phrase: string; href: string }[];
   sections: SeasonalSection[];
@@ -48,6 +51,26 @@ export type SeasonalPageCopy = {
 };
 
 function HeroDecor({ tone }: { tone: SeasonalPageCopy["tone"] }) {
+  if (tone === "valentine") {
+    return (
+      <svg className="pointer-events-none absolute -right-4 -top-6 h-40 w-40 text-rose-200/40" viewBox="0 0 120 120" aria-hidden>
+        <path
+          fill="currentColor"
+          d="M60 102s-36-22-36-48a20 20 0 0136-12 20 20 0 0136 12c0 26-36 48-36 48z"
+        />
+      </svg>
+    );
+  }
+  if (tone === "diwali" || tone === "bhai-dooj") {
+    return (
+      <svg className="pointer-events-none absolute -right-2 -top-4 h-40 w-36 text-amber-200/35" viewBox="0 0 120 140" aria-hidden>
+        <path fill="currentColor" d="M60 8c8 18 8 32 0 48-8-16-8-30 0-48z" />
+        <path fill="currentColor" d="M28 78h64l-8 36H36z" />
+        <circle cx="24" cy="28" r="3" fill="currentColor" />
+        <circle cx="96" cy="40" r="2.5" fill="currentColor" />
+      </svg>
+    );
+  }
   if (tone === "new-year") {
     return (
       <svg className="pointer-events-none absolute -right-6 -top-8 h-40 w-40 text-amber-200/30" viewBox="0 0 120 120" aria-hidden>
@@ -110,10 +133,14 @@ export function SeasonalOccasionLanding({
   copy: SeasonalPageCopy;
   products: Product[];
 }) {
-  const groups = groupSeasonalProducts(products, copy.sections);
+  const groups = groupSeasonalProducts(products.filter(productHasListingImage), copy.sections);
   const visibleProducts = groups.flatMap((group) => group.products);
   const featured = visibleProducts[0];
-  const categoryLinks = categoryLinksFromProducts(visibleProducts);
+  const categoryLinks = categoryLinksFromProducts(visibleProducts).filter((link) => {
+    if (copy.tone === "diwali") return link.href.includes("diwali");
+    if (copy.tone === "bhai-dooj") return link.href.includes("bhai-dooj");
+    return !link.href.includes("bhai-dooj") && !link.href.includes("diwali");
+  });
   const budget = createInlineLinkBudget(6);
   const cities = FEATURED_CITY_SLUGS.map((slug) => cityLinks.find((city) => city.slug === slug)).filter(
     (city): city is (typeof cityLinks)[number] => Boolean(city)
@@ -121,7 +148,14 @@ export function SeasonalOccasionLanding({
   const imageAltSuffix =
     copy.tone === "christmas"
       ? "Christmas gift box for USA delivery"
-      : "New Year gift box for USA delivery";
+      : copy.tone === "diwali"
+        ? "Diwali gift box for USA delivery"
+        : copy.tone === "bhai-dooj"
+          ? "Bhai Dooj gift box for USA delivery"
+        : copy.tone === "valentine"
+          ? "Valentine's Day chocolate gift for USA delivery"
+          : "New Year gift box for USA delivery";
+  const showBuyNow = copy.tone === "valentine";
 
   const jsonLd = [
     breadcrumbJsonLd([
@@ -145,6 +179,21 @@ export function SeasonalOccasionLanding({
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: copy.breadcrumb }]} />
       </div>
 
+      {copy.bannerImage ? (
+        <div className="bg-[#fffaf4] border-b border-slate-100">
+          <div className="max-w-7xl mx-auto px-4 py-4">
+            <Image
+              src={copy.bannerImage.src}
+              alt={copy.bannerImage.alt}
+              width={copy.bannerImage.width}
+              height={copy.bannerImage.height}
+              priority
+              className="h-auto w-full rounded-2xl border border-slate-100"
+            />
+          </div>
+        </div>
+      ) : null}
+
       <section className="relative overflow-hidden bg-primary text-white">
         <HeroDecor tone={copy.tone} />
         <div
@@ -153,7 +202,11 @@ export function SeasonalOccasionLanding({
             background:
               copy.tone === "christmas"
                 ? "radial-gradient(ellipse at 85% 0%, rgba(220,38,38,0.42), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(22,163,74,0.4), transparent 46%)"
-                : "radial-gradient(ellipse at 80% 10%, rgba(251,191,36,0.35), transparent 42%), radial-gradient(ellipse at 10% 90%, rgba(72,118,232,0.45), transparent 46%)",
+                : copy.tone === "valentine"
+                  ? "radial-gradient(ellipse at 85% 0%, rgba(225,29,72,0.45), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(251,113,133,0.35), transparent 46%)"
+                  : copy.tone === "diwali" || copy.tone === "bhai-dooj"
+                    ? "radial-gradient(ellipse at 85% 0%, rgba(245,158,11,0.45), transparent 48%), radial-gradient(ellipse at 0% 100%, rgba(234,88,12,0.35), transparent 46%)"
+                    : "radial-gradient(ellipse at 80% 10%, rgba(251,191,36,0.35), transparent 42%), radial-gradient(ellipse at 10% 90%, rgba(72,118,232,0.45), transparent 46%)",
           }}
           aria-hidden
         />
@@ -181,6 +234,40 @@ export function SeasonalOccasionLanding({
         </div>
       </section>
 
+      <div id="gifts" className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]">
+        {groups.map((group) => (
+          <section
+            key={group.section.id}
+            id={group.section.id}
+            className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
+          >
+            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
+            <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
+              {group.products.map((product) => (
+                <SeasonalProductCard
+                  key={product.slug}
+                  product={product}
+                  imageAlt={`${product.name} — ${imageAltSuffix}`}
+                  showBuyNow={showBuyNow}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+        {groups.length === 0 && (
+          <section className="max-w-7xl mx-auto px-4 py-12">
+            <h2 className="text-2xl font-bold text-primary mb-3">Gift boxes</h2>
+            <p className="text-slate-600 mb-4">
+              Nothing in this group is in stock right now. Browse the live shop for gift boxes that can be ordered today.
+            </p>
+            <Link href="/products" className="text-nav font-semibold hover:underline">
+              Shop all gifts
+            </Link>
+          </section>
+        )}
+      </div>
+
       <section className="max-w-7xl mx-auto px-4 py-12">
         <div className="max-w-3xl space-y-4 text-slate-700 leading-relaxed">
           {copy.intro.map((paragraph) => (
@@ -203,7 +290,13 @@ export function SeasonalOccasionLanding({
               ))}
               <li>
                 <Link
-                  href="/products"
+                  href={
+                    copy.tone === "diwali"
+                      ? categoryHref("diwali")
+                      : copy.tone === "bhai-dooj"
+                        ? categoryHref("bhai-dooj")
+                        : "/products"
+                  }
                   className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary hover:border-nav hover:text-nav"
                 >
                   All gifts
@@ -214,7 +307,25 @@ export function SeasonalOccasionLanding({
         )}
       </section>
 
-      {featured && (
+      {copy.tone === "valentine" && (
+        <nav aria-label="Valentine's week" className="max-w-7xl mx-auto px-4 py-8">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {valentinesWeek.map((day) => (
+                <li
+                  key={day.id}
+                  id={day.id}
+                  className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)] rounded-2xl border border-[#eadfce] bg-[#fff7f8] px-4 py-5 text-center"
+                >
+                  <Link href={valentinesWeekHref(day.id)} className="font-semibold text-[#183a68] hover:text-nav">
+                    {day.label}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </nav>
+      )}
+
+      {featured && copy.tone !== "diwali" && copy.tone !== "bhai-dooj" && (
         <section className="relative overflow-hidden bg-primary text-white" aria-label={copy.bannerHeading}>
           <div className="absolute inset-0 opacity-25">
             {featured.images?.[0] && (
@@ -238,43 +349,11 @@ export function SeasonalOccasionLanding({
               product={featured}
               variant="banner"
               imageAlt={`${featured.name} — ${imageAltSuffix}`}
+              showBuyNow={showBuyNow}
             />
           </div>
         </section>
       )}
-
-      <div id="gifts" className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]">
-        {groups.map((group) => (
-          <section
-            key={group.section.id}
-            id={group.section.id}
-            className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
-          >
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
-            <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
-              {group.products.map((product) => (
-                <SeasonalProductCard
-                  key={product.slug}
-                  product={product}
-                  imageAlt={`${product.name} — ${imageAltSuffix}`}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
-        {groups.length === 0 && (
-          <section className="max-w-7xl mx-auto px-4 py-12">
-            <h2 className="text-2xl font-bold text-primary mb-3">Gift boxes</h2>
-            <p className="text-slate-600 mb-4">
-              Nothing in this group is in stock right now. Browse the live shop for gift boxes that can be ordered today.
-            </p>
-            <Link href="/products" className="text-nav font-semibold hover:underline">
-              Shop all gifts
-            </Link>
-          </section>
-        )}
-      </div>
 
       {copy.stories?.map((story) => (
         <section key={story.id} id={story.id} className="max-w-7xl mx-auto px-4 py-12">
@@ -307,7 +386,9 @@ export function SeasonalOccasionLanding({
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               "Choose an in-stock gift box on this page. The photo, name, and price are the live catalog.",
-              "Use Add to cart to keep browsing, or Buy now to open checkout with that gift.",
+              showBuyNow
+                ? "Use Add to cart to keep browsing, or Buy now to open checkout with that gift."
+                : "Use Add to cart, then open the cart when you are ready to check out.",
               "Enter the US delivery address and pay with the same Razorpay or Stripe options used sitewide.",
               "We pack the order in the United States and ship it domestically. Standard delivery is 5 business days with free shipping.",
             ].map((step, index) => (

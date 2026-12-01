@@ -2,6 +2,7 @@
 
 import {
   checkoutShippingOptionsForCart,
+  expeditedOptionPriceInCurrency,
   USARAKHI_MIN_ORDER_USD,
   type CheckoutShippingOptionId,
   type ExpeditedShippingDef,
@@ -25,8 +26,10 @@ export type LastMinuteDeliveryTemplateProps = {
   name?: string;
   /** Cart mixes UsaRakhi + Orange County — shipping rules apply per vendor. */
   multiVendor?: boolean;
-  /** Cart is Orange County only — always free shipping. */
+  /** Cart is Orange County only — Rakhi hampers ship free. Flowers, hampers, and cakes use their own rates. */
   orangeCountyOnly?: boolean;
+  /** Cake units. Each cake adds the selected method price. */
+  cakeQuantity?: number;
 };
 
 /**
@@ -38,13 +41,21 @@ export function LastMinuteDeliveryTemplate({
   standardCharge,
   formatMoney,
   currency,
+  usdInrRate,
   className = "",
   options = checkoutShippingOptionsForCart(),
   name = "shippingOption",
   multiVendor = false,
   orangeCountyOnly = false,
+  cakeQuantity = 0,
 }: LastMinuteDeliveryTemplateProps) {
   const standard = options.find((o) => o.id === "standard");
+  const cakeChoices = options.filter((option) => option.id.startsWith("cake_"));
+  const optionCharge = (option: ExpeditedShippingDef) => {
+    if (option.id === "standard" || cakeQuantity <= 0) return standardCharge;
+    const unit = expeditedOptionPriceInCurrency(option.id, currency === "INR" ? "INR" : "USD", usdInrRate);
+    return standardCharge + unit * cakeQuantity;
+  };
 
   return (
     <section
@@ -60,9 +71,13 @@ export function LastMinuteDeliveryTemplate({
           Delivery
         </h2>
         <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-          {orangeCountyOnly
-            ? "Standard USA delivery · 5 business days · Free shipping on all Orange County products."
-            : "Standard USA delivery · 5 business days · Free Shipping."}
+          {cakeChoices.length
+            ? "Cake delivery: Next Day, 2nd Day, or Saturday Next Day. Saturday 2nd Day is not offered."
+            : orangeCountyOnly && standardCharge <= 0
+              ? "Standard USA delivery · 5 business days · Free shipping on all Orange County products."
+              : orangeCountyOnly
+                ? "Orange County flowers and hampers use the shipping amount on the product. Rakhi hampers stay free."
+                : "Standard USA delivery · 5 business days · Free Shipping."}
         </p>
         {multiVendor ? (
           <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-950 leading-snug">
@@ -114,6 +129,38 @@ export function LastMinuteDeliveryTemplate({
             </span>
           </label>
         ) : null}
+
+        {cakeChoices.map((option) => {
+          const charge = optionCharge(option);
+          return (
+            <label
+              key={option.id}
+              className={`mt-2 flex gap-3 rounded-lg border-2 px-3 py-3 cursor-pointer transition ${
+                value === option.id
+                  ? "border-nav bg-white ring-1 ring-nav/20 shadow-sm"
+                  : "border-slate-200 bg-white/80 hover:border-slate-300"
+              }`}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={option.id}
+                checked={value === option.id}
+                onChange={() => onChange(option.id)}
+                className="mt-1 h-4 w-4 border-slate-300 text-nav focus:ring-nav"
+              />
+              <span className="flex-1 min-w-0">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <span className="text-sm font-bold text-slate-900">{option.label}</span>
+                  <span className="text-sm font-bold tabular-nums text-primary">
+                    {formatMoney(charge, currency)}
+                  </span>
+                </span>
+                <span className="mt-1 block text-xs text-slate-500">{option.detail}</span>
+              </span>
+            </label>
+          );
+        })}
 
         <p className="mt-3 text-center text-[11px] sm:text-xs text-slate-500 leading-snug">
           Available for eligible addresses/orders only.

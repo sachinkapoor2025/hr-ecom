@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { site, categoryOrder } from "@/lib/site";
+import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
+import { categoryHref } from "@/lib/category-urls";
 import { homeCityLinks } from "@/lib/content/home-seo";
 import {
   rakshaBandhanShowcase,
@@ -10,9 +11,13 @@ import {
   rakshaBandhanFaqs,
   rakshaBandhanContent,
 } from "@/lib/content/raksha-bandhan";
+import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
+import { loadProductsByCategory } from "@/lib/product-loader";
+import { productHasListingImage } from "@/lib/product-listing";
 import { faqJsonLd, pageMetadata, rakshaBandhanEventJsonLd } from "@/lib/seo";
 import { resolveImageUrl } from "@/lib/images";
+import { sortAvailableProductsFirst } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
   title: "Raksha Bandhan 2026 USA — Send Rakhi Online | August 28",
@@ -23,11 +28,21 @@ export const metadata: Metadata = pageMetadata({
     "best website send rakhi USA, raksha bandhan 2026, rakhi delivery USA domestic shipping, send rakhi from India to USA, order rakhi August 5 2026, rakhi with chocolates USA, usarakhi",
 });
 
-export default function RakshaBandhanPage() {
+export default async function RakshaBandhanPage() {
+  const rakhiGroups = await Promise.all(
+    homeCategoryOrder.map(async (slug) => {
+      try {
+        const products = await loadProductsByCategory(slug);
+        return products.filter((product) => product.published !== false && productHasListingImage(product));
+      } catch {
+        return [];
+      }
+    })
+  );
   const hero = {
-    src: "https://d301af4ndyn9qx.cloudfront.net/uploads/orange-county/TFUSDW2620/TFUSDW2620_1.jpg",
-    alt: "Diwali gift hamper with toran, rangoli, besan laddoo, and almonds — USA delivery",
-    eyebrow: "DIWALI 2026",
+    src: "/banners/banner-1-usa-rakhi-delivery.png",
+    alt: "Send Rakhi to the USA — designer rakhis with domestic delivery",
+    eyebrow: "RAKSHA BANDHAN",
   };
   const content = rakshaBandhanContent;
 
@@ -65,6 +80,42 @@ export default function RakshaBandhanPage() {
               Read the 2026 Guide
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 py-12">
+        <h2 className="text-2xl font-bold text-primary mb-6">Shop Rakhi by Category</h2>
+        <div className="grid sm:grid-cols-2 gap-3 mb-8">
+          {homeCategoryOrder.map((slug) => (
+            <Link
+              key={slug}
+              href={categoryHref(slug)}
+              className="p-5 border rounded-xl font-medium text-primary hover:border-nav hover:text-nav"
+            >
+              {RAKHI_CATEGORY_LABELS[slug]}
+            </Link>
+          ))}
+        </div>
+        <div className="space-y-10">
+          {homeCategoryOrder.map((slug, index) => {
+            const items = sortAvailableProductsFirst(rakhiGroups[index] ?? []);
+            if (items.length === 0) return null;
+            return (
+              <div key={slug}>
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="text-xl font-bold text-primary">{RAKHI_CATEGORY_LABELS[slug]}</h3>
+                  <Link href={categoryHref(slug)} className="text-nav font-semibold text-sm hover:underline">
+                    View All →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
+                  {items.map((product) => (
+                    <HomeProductCard key={product.slug} product={product} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -197,26 +248,6 @@ export default function RakshaBandhanPage() {
               Send rakhi to {c.label}
             </span>
           ))}
-        </div>
-      </section>
-
-      {/* Shop categories */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
-        <h2 className="text-2xl font-bold text-primary mb-6">Shop Rakhi by Category</h2>
-        <div className="grid sm:grid-cols-2 gap-3 mb-8">
-          {categoryOrder.map((slug) => (
-            <div
-              key={slug}
-              className="p-5 border rounded-xl capitalize font-medium text-primary"
-            >
-              {slug.replace(/-/g, " ")}
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-wrap justify-center gap-4 text-sm">
-          <Link href="/shipping" className="text-nav font-semibold hover:underline">
-            Shipping & delivery →
-          </Link>
         </div>
       </section>
 

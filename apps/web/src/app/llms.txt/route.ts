@@ -2,6 +2,8 @@ import { festiveFallbackKeywordMeta, isRakhiContentHidden } from "@hr-ecom/share
 import {
   site,
   navItems,
+  homeCategoryOrder,
+  RAKHI_CATEGORY_LABELS,
   cityNavHref,
   cityNavMenuLabel,
   cityLinks,
@@ -62,9 +64,8 @@ ${festiveFallbackKeywordMeta()}
   }
   const categories = [
     ...rakhiSetsMenu.items.map((n) => `- ${n.label}: ${siteUrl}${n.href}`),
-    ...navItems
-      .filter((n): n is typeof n & { category: string } => "category" in n)
-      .map((n) => `- ${n.label}: ${siteUrl}${n.href}`),
+    ...homeCategoryOrder.map((slug) => `- ${RAKHI_CATEGORY_LABELS[slug]}: ${siteUrl}${categoryHref(slug)}`),
+    ...navItems.filter((n) => n.href !== "/").map((n) => `- ${n.label}: ${siteUrl}${n.href}`),
   ];
 
   const cities = [

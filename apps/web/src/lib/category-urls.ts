@@ -62,8 +62,9 @@ export function categoryRedirectRules(): {
       rules.push({ source: `${prefix}/${internal}`, destination: dest, statusCode: 301 });
       rules.push({ source: `${prefix}/${internal}/`, destination: dest, statusCode: 301 });
     }
-    // Legacy bare slug without -to-usa (e.g. /bhaiya-bhabhi-rakhi → /bhaiya-bhabhi-rakhi-to-usa)
-    if (internal !== pub) {
+    // Legacy bare slug without -to-usa (e.g. /bhaiya-bhabhi-rakhi → /bhaiya-bhabhi-rakhi-to-usa).
+    // /diwali and /bhai-dooj are festival landings; categories stay at the -to-usa URLs.
+    if (internal !== pub && internal !== "diwali" && internal !== "bhai-dooj") {
       rules.push({ source: `/${internal}`, destination: dest, statusCode: 301 });
       rules.push({ source: `/${internal}/`, destination: dest, statusCode: 301 });
     }

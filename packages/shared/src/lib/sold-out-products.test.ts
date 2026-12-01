@@ -5,6 +5,7 @@ import {
   FORCE_OUT_OF_STOCK_SLUGS,
   USARAKHI_STOREFRONT_PAUSED,
   prepareStorefrontProducts,
+  incorrectZeroRestockQuantity,
   isForceOutOfStockSlug,
   isUsarakhiStorefrontPaused,
   withForcedOutOfStockInventory,
@@ -77,6 +78,31 @@ describe("USARAKHI_STOREFRONT_PAUSED", () => {
         vendorSlug: VENDOR_ORANGE_COUNTY,
       }).inventory,
       40
+    );
+  });
+
+  it("leaves the reversed restock at zero", () => {
+    assert.equal(
+      incorrectZeroRestockQuantity({ slug: "om-single-rakhi", inventory: 0, published: true, categorySlug: "single-rakhi" }),
+      null
+    );
+    assert.equal(
+      incorrectZeroRestockQuantity({
+        slug: "diwali-metal-pooja-set-with-kaju-katli",
+        inventory: 0,
+        published: true,
+        categorySlug: "diwali",
+      }),
+      null
+    );
+    assert.equal(
+      incorrectZeroRestockQuantity({
+        slug: "kids-rakhi-with-hersheys-chocolates",
+        inventory: 0,
+        published: true,
+        categorySlug: "kids-rakhi",
+      }),
+      null
     );
   });
 

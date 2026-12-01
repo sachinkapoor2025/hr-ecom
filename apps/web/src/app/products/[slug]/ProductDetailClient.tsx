@@ -14,11 +14,13 @@ import { ProductReviewsPreview } from "@/components/ProductReviewsPreview";
 import { StickyAddToCartBar } from "@/components/StickyAddToCartBar";
 import { useSessionId, useDebouncedLeadCapture, useLeadCapture } from "@/lib/session";
 import { trackProductView } from "@/lib/track";
+import { rememberRecentlyViewed } from "@/lib/recently-viewed";
 import { useCurrency } from "@/lib/currency-context";
 import { getDiscountPercent } from "@/lib/pricing";
 import { LeadCaptureInput } from "@/components/LeadCaptureInput";
 import { ExploreMoreSection } from "@/components/ExploreMoreSection";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { OccasionShippingNote } from "@/components/OccasionShippingNote";
 import { useCart } from "@/lib/cart-context";
 import { faqsForProduct } from "@/lib/content/product-faqs";
 import { testimonials } from "@/lib/site";
@@ -148,6 +150,7 @@ export function ProductDetailClient({
 
   useEffect(() => {
     trackProductView(product.slug);
+    rememberRecentlyViewed(product.slug);
     setProductUrl(window.location.href);
   }, [product.slug]);
 
@@ -204,6 +207,7 @@ export function ProductDetailClient({
             vendorSlug: product.vendorSlug,
             images: product.images,
             productSlug: product.slug,
+            sku: product.sku,
             freeStandardShipping: hasFreeStandardShipping,
             addons: addons.flatMap((a) => {
               const def = getProductAddon(a.id);
@@ -277,6 +281,7 @@ export function ProductDetailClient({
               <span className="text-sm font-semibold text-green-600">{discount}% OFF</span>
             )}
           </div>
+          <OccasionShippingNote product={product} className="mb-3 text-sm leading-snug text-slate-700" />
 
           <p className="text-slate-600 text-sm sm:text-base mb-3 leading-relaxed">{summary}</p>
           <ProductIncludesPreview product={product} />

@@ -5,7 +5,8 @@ import {
   type Product,
 } from "@hr-ecom/shared";
 import { categoryHref } from "@/lib/category-urls";
-import { loadProducts, productHasManagedImages } from "@/lib/product-loader";
+import { productHasListingImage } from "@/lib/product-listing";
+import { loadProducts } from "@/lib/product-loader";
 
 /** Festive categories that already exist on the storefront. Rakhi SKUs are not included. */
 export const SEASONAL_SOURCE_CATEGORIES = [
@@ -77,6 +78,30 @@ export function isNewYearGift(product: Product): boolean {
   return isNewYearChocolateGift(product) || isNewYearPantryGift(product) || isNewYearFestiveGift(product);
 }
 
+function isBhaiDoojNamed(product: Product): boolean {
+  return product.categorySlug === "bhai-dooj" || /\bbhai\s*dooj\b/i.test(haystack(product));
+}
+
+/** Diwali landing: Diwali-named hampers and the Diwali category only. */
+export function isDiwaliLandingGift(product: Product): boolean {
+  if (product.categorySlug === "bhai-dooj") return false;
+  if (product.categorySlug !== "diwali" && /\bbhai\s*dooj\b/i.test(haystack(product))) return false;
+  return product.categorySlug === "diwali" || /\bdiwali\b/i.test(haystack(product));
+}
+
+/** Bhai Dooj landing: Bhai Dooj boxes only. */
+export function isBhaiDoojLandingGift(product: Product): boolean {
+  if (product.categorySlug === "diwali" || (/\bdiwali\b/i.test(haystack(product)) && product.categorySlug !== "bhai-dooj")) {
+    return false;
+  }
+  return isBhaiDoojNamed(product);
+}
+
+/** Valentine landing: in-stock chocolate boxes, without Diwali ritual sets. */
+export function isValentineGift(product: Product): boolean {
+  return isChocolateGift(product);
+}
+
 export type SeasonalSection = {
   id: string;
   heading: string;
@@ -116,7 +141,7 @@ export function categoryLinksFromProducts(products: Product[]): { href: string; 
  * Uses the API list (inventory already filtered) so bundled catalog JSON cannot
  * resurrect sold-out SKUs with stale stock counts.
  */
-export const loadSeasonalCatalog = cache(async (): Promise<Product[]> => {
+export const loadSeasonalCatalog = cache(async (includeSoldOut = false): Promise<Product[]> => {
   const groups = await Promise.all(
     SEASONAL_SOURCE_CATEGORIES.map((slug) => loadProducts({ category: slug }))
   );
@@ -124,9 +149,9 @@ export const loadSeasonalCatalog = cache(async (): Promise<Product[]> => {
   for (const group of groups) {
     for (const product of group) {
       if (product.published === false) continue;
-      if ((product.inventory ?? 0) <= 0) continue;
+      if (!includeSoldOut && (product.inventory ?? 0) <= 0) continue;
       if (isRakhiSeasonPaused(product) || isRakhiPrimaryProduct(product)) continue;
-      if (!productHasManagedImages(product)) continue;
+      if (!productHasListingImage(product)) continue;
       if (bySlug.has(product.slug)) continue;
       bySlug.set(product.slug, product);
     }

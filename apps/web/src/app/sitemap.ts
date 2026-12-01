@@ -4,7 +4,9 @@ import { isRakhiContentHidden, isRakhiSeasonPaused, textMentionsRakhi, type Prod
 import { siteUrl } from "@/lib/env";
 import { categoryHref } from "@/lib/category-urls";
 import { getCatalogProducts } from "@/lib/catalog-fallback";
+import { loadOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { categoryOrder } from "@/lib/site";
+import { valentineDayPages } from "@/lib/valentines-week";
 import { listAllBlogPosts } from "@/lib/content/blog-posts";
 import { allCollectionSlugs } from "@/lib/collections";
 import { allSeoLocationSlugs, locationPublicPath } from "@/lib/content/seo-data";
@@ -12,6 +14,9 @@ import { allSeoLocationSlugs, locationPublicPath } from "@/lib/content/seo-data"
 function mergeProducts(apiProducts: Product[]): Product[] {
   const bySlug = new Map(apiProducts.map((p) => [p.slug, p]));
   for (const p of getCatalogProducts()) {
+    if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
+  }
+  for (const p of loadOrangeCountyOccasionProducts()) {
     if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
   }
   return [...bySlug.values()];
@@ -27,7 +32,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/shipping`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/raksha-bandhan`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/diwali`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/bhai-dooj`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/christmas`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/valentines-day`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    ...valentineDayPages().map((day) => ({
+      url: `${siteUrl}${day.path}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     { url: `${siteUrl}/new-year`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     {
       url: `${siteUrl}/send-rakhi-from-india`,

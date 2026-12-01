@@ -1,6 +1,7 @@
 import type { Product } from "@hr-ecom/shared";
 import {
   getProductCdnBase,
+  incorrectZeroRestockQuantity,
   isRakhiSeasonPaused,
   resolveProductImageUrl,
   sanitizePublicProductCopy,
@@ -14,7 +15,7 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "./catalog-fallback";
-import { shuffleForCity } from "./city-products";
+import { getOrangeCountyOccasionProduct, isOrangeCountyOccasionProduct } from "./orange-county-occasion";
 /**
  * Prefer last good API price over bundled catalog when the API blips.
  * Catalog JSON has historically diverged from DynamoDB (e.g. Om at $1.50 vs live $14.72)
@@ -25,6 +26,13 @@ const productMemoryCache = new Map<string, { product: Product; at: number }>();
 
 /** Same cache policy for listing + PDP — never serve a stale Next Data Cache price. */
 const FRESH_PRODUCT_FETCH = { revalidate: false as const };
+
+/** Rows zeroed by the season pause or a bulk inventory clear sell again at the restock quantity. */
+function withRecordedRakhiStock(product: Product): Product {
+  const quantity = incorrectZeroRestockQuantity(product);
+  if (quantity == null) return product;
+  return { ...product, inventory: quantity };
+}
 
 function rememberProduct(product: Product): Product {
   const visible = sanitizePublicProductCopy(product);
@@ -62,11 +70,16 @@ function isProductMissingError(err: unknown): boolean {
 export async function loadProduct(slug: string): Promise<Product | null> {
   try {
     const data = await api<{ product: Product }>(`/products/${slug}`, FRESH_PRODUCT_FETCH);
-    if (isRakhiSeasonPaused(data.product) || (data.product.inventory ?? 0) <= 0) return null;
-    return rememberProduct(data.product);
+    if (isRakhiSeasonPaused(data.product)) return null;
+    return rememberProduct(withRecordedRakhiStock(data.product));
   } catch (err) {
     const stale = memoryProduct(slug);
     if (stale) return stale;
+
+    const occasion = getOrangeCountyOccasionProduct(slug);
+    if (occasion && (isProductMissingError(err) || process.env.NODE_ENV !== "production")) {
+      return sanitizePublicProductCopy(occasion);
+    }
 
     const catalog = getCatalogProduct(slug);
     if (catalog && (allowCatalogFallback(catalog) || isProductMissingError(err))) {
@@ -82,6 +95,14 @@ export async function loadProduct(slug: string): Promise<Product | null> {
   }
 }
 
+function isOrangeCountyOccasionCategory(category?: string): boolean {
+  return (
+    category === "orange-county-flowers" ||
+    category === "orange-county-hampers" ||
+    category === "orange-county-cakes"
+  );
+}
+
 /** Shared list loader — same API + cache policy as `loadProduct` (PDP). */
 export async function loadProducts(params?: {
   category?: string;
@@ -94,9 +115,13 @@ export async function loadProducts(params?: {
 
   try {
     const data = await api<{ products: Product[] }>(`/products${qs}`, FRESH_PRODUCT_FETCH);
-    return rememberProducts(
-      data.products.filter((product) => !isRakhiSeasonPaused(product) && (product.inventory ?? 0) > 0)
-    );
+    const listed = data.products
+      .filter((product) => !isRakhiSeasonPaused(product))
+      .map(withRecordedRakhiStock);
+    const visible = isOrangeCountyOccasionCategory(params?.category)
+      ? listed
+      : listed.filter((product) => !isOrangeCountyOccasionProduct(product));
+    return rememberProducts(visible);
   } catch {
     const catalog = params?.category
       ? getCatalogProductsByCategory(params.category)
@@ -180,9 +205,16 @@ export function productHasManagedImages(product: { images?: string[] | null }): 
  * The full product scan also includes vendor SKUs whose image hosts return 403,
  * which rendered as empty cards on city pages.
  */
-export async function loadLocationPageProducts(citySlug: string): Promise<Product[]> {
-  const products = await loadVisibleStorefrontProducts();
-  return shuffleForCity(products.filter(productHasManagedImages), citySlug);
+export async function loadLocationPageProducts(_citySlug: string): Promise<Product[]> {
+  const { loadStorefrontSections } = await import("./storefront-sections");
+  const sections = await loadStorefrontSections();
+  const bySlug = new Map<string, Product>();
+  for (const section of sections) {
+    for (const product of section.products) {
+      if (!bySlug.has(product.slug)) bySlug.set(product.slug, product);
+    }
+  }
+  return [...bySlug.values()];
 }
 
 /** Prefer catalog slugs at build time — avoids CI/API rate-limit prerender failures. */

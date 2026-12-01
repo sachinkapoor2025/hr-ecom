@@ -1,10 +1,9 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
-  DEFAULT_PRODUCT_INVENTORY,
+  RAKHI_RESTOCK_QUANTITY,
   RAKHI_SEASON_PAUSED_TAG,
   USARAKHI_STOREFRONT_PAUSED,
-  VENDOR_ORANGE_COUNTY,
-  isForceOutOfStockSlug,
+  incorrectZeroRestockQuantity,
   productKeys,
   type Product,
 } from "@hr-ecom/shared";
@@ -13,27 +12,28 @@ import { docClient, PRODUCTS_TABLE, now } from "./db";
 /** Tag added by scripts/oos-all-usarakhi-products.ts during the peak-season pause. */
 export const USARAKHI_OOS_PAUSE_TAG = "usarakhi-oos-2026-08-24";
 
-function isOrangeCounty(product: Pick<Product, "vendorSlug" | "images">): boolean {
-  if ((product.vendorSlug ?? "").trim() === VENDOR_ORANGE_COUNTY) return true;
-  return (product.images ?? []).some((src) => src.includes("/uploads/orange-county/"));
+/** Rakhi SKUs sitting at 0 get the restock quantity. Force-sold-out SKUs stay at 0. */
+export function shouldHealUsarakhiInventory(
+  product: Pick<
+    Product,
+    "slug" | "name" | "tags" | "published" | "inventory" | "categorySlug" | "additionalCategorySlugs"
+  >
+): boolean {
+  return incorrectZeroRestockQuantity(product) != null;
 }
 
-/** True for UsaRakhi SKUs zeroed by the bulk OOS script (tagged), not admin manual OOS. */
-export function shouldHealUsarakhiInventory(
-  product: Pick<Product, "slug" | "tags" | "vendorSlug" | "images" | "published">
-): boolean {
-  if (USARAKHI_STOREFRONT_PAUSED) return false;
-  if (product.published === false) return false;
-  if ((product.tags ?? []).includes(RAKHI_SEASON_PAUSED_TAG)) return false;
-  const slug = product.slug?.trim();
-  if (!slug || isOrangeCounty(product) || isForceOutOfStockSlug(slug)) return false;
-  return (product.tags ?? []).includes(USARAKHI_OOS_PAUSE_TAG);
+function recordedInventory(_slug: string): number {
+  return RAKHI_RESTOCK_QUANTITY;
 }
 
 export async function healUsarakhiInventoryIfNeeded(product: Product): Promise<Product> {
   if (!shouldHealUsarakhiInventory(product)) return product;
+  const inventory = recordedInventory(product.slug);
+  if (inventory == null) return product;
 
-  const nextTags = (product.tags ?? []).filter((t) => t !== USARAKHI_OOS_PAUSE_TAG);
+  const nextTags = (product.tags ?? []).filter(
+    (t) => t !== USARAKHI_OOS_PAUSE_TAG && t !== RAKHI_SEASON_PAUSED_TAG
+  );
   const ts = now();
 
   await docClient.send(
@@ -42,14 +42,14 @@ export async function healUsarakhiInventoryIfNeeded(product: Product): Promise<P
       Key: { PK: productKeys.pk(product.slug), SK: productKeys.sk() },
       UpdateExpression: "SET inventory = :inv, tags = :tags, updatedAt = :now",
       ExpressionAttributeValues: {
-        ":inv": DEFAULT_PRODUCT_INVENTORY,
+        ":inv": inventory,
         ":tags": nextTags,
         ":now": ts,
       },
     })
   );
 
-  return { ...product, inventory: DEFAULT_PRODUCT_INVENTORY, tags: nextTags, updatedAt: ts };
+  return { ...product, inventory, tags: nextTags, updatedAt: ts };
 }
 
 let bulkHealInFlight: Promise<void> | null = null;
@@ -58,7 +58,9 @@ let bulkHealInFlight: Promise<void> | null = null;
 export async function healAllPausedUsarakhiProducts(products: Product[]): Promise<Product[]> {
   if (USARAKHI_STOREFRONT_PAUSED) return products;
 
-  const toHeal = products.filter(shouldHealUsarakhiInventory);
+  const toHeal = products.filter(
+    (product) => shouldHealUsarakhiInventory(product) && recordedInventory(product.slug) != null
+  );
   if (toHeal.length === 0) return products;
 
   if (!bulkHealInFlight) {
@@ -75,14 +77,18 @@ export async function healAllPausedUsarakhiProducts(products: Product[]): Promis
 
   await bulkHealInFlight;
 
-  const healedSlugs = new Set(toHeal.map((p) => p.slug));
-  return products.map((product) =>
-    healedSlugs.has(product.slug)
-      ? {
-          ...product,
-          inventory: DEFAULT_PRODUCT_INVENTORY,
-          tags: (product.tags ?? []).filter((t) => t !== USARAKHI_OOS_PAUSE_TAG),
-        }
-      : product
+  const healed = new Map(
+    toHeal.map((product) => [product.slug, recordedInventory(product.slug) as number])
   );
+  return products.map((product) => {
+    const inventory = healed.get(product.slug);
+    if (inventory == null) return product;
+    return {
+      ...product,
+      inventory,
+      tags: (product.tags ?? []).filter(
+        (tag) => tag !== USARAKHI_OOS_PAUSE_TAG && tag !== RAKHI_SEASON_PAUSED_TAG
+      ),
+    };
+  });
 }

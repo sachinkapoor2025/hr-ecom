@@ -16,6 +16,8 @@ type VariantImgProps = {
   draggable?: boolean;
   imgRef?: Ref<HTMLImageElement>;
   onLoad?: () => void;
+  /** Fires when the sized variant and the original URL both fail to load. */
+  onFinalError?: () => void;
 };
 
 /** <img> that prefers a sized WebP sibling and falls back to the original URL. */
@@ -31,6 +33,7 @@ export function VariantImg({
   draggable = false,
   imgRef,
   onLoad,
+  onFinalError,
 }: VariantImgProps) {
   const original = resolveImageUrl(src);
   const preferred = productImageVariantUrl(original, variant);
@@ -41,8 +44,12 @@ export function VariantImg({
   }, [preferred]);
 
   const handleError = useCallback(() => {
-    if (current !== original) setCurrent(original);
-  }, [current, original]);
+    if (current !== original) {
+      setCurrent(original);
+      return;
+    }
+    onFinalError?.();
+  }, [current, original, onFinalError]);
 
   return (
     // eslint-disable-next-line @next/next/no-img-element

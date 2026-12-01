@@ -7,37 +7,37 @@ import { TrustBadges } from "@/components/TrustBadges";
 const highlights = [
   {
     icon: "🛒",
-    title: "Order Diwali and Bhai Dooj gifts online",
+    title: "Order Rakhi online",
     detail:
-      "Choose a ready-to-gift hamper, enter a US address, and check out on the site. Diwali combos and Bhai Dooj combos are listed separately so the box matches the occasion.",
+      "Choose a Single Rakhi, Bhaiya-Bhabhi set, combo, hamper, Kids Rakhi, or Lumba Rakhi, then enter a US address and check out on the site.",
   },
   {
     icon: "🇺🇸",
-    title: "Delivery information for USA addresses",
+    title: "Rakhi delivery across the USA",
     detail: `${deliveryClaims.standard}. Ships from within the USA with domestic fulfillment, so the parcel is not an international customs shipment.`,
   },
   {
     icon: "🎁",
     title: "Gift selection you can read before you buy",
     detail:
-      "Hampers list what is inside: sweets, dry fruits, chocolates, pooja sets, and Bhai Dooj cards where the product includes them.",
+      "Product pages list the rakhi and anything packed with it, including chocolates, sweets, dry fruits, and roli chawal when that listing includes them.",
   },
   {
     icon: "🔒",
     title: "Secure checkout",
-    detail: "Pay in USD or INR with Razorpay. Card numbers are not stored on UsaRakhi.",
+    detail: "Pay in USD or INR with Razorpay, including UPI, or with a USD card through Stripe. Card numbers are not stored on UsaRakhi.",
   },
   {
     icon: "💬",
     title: "Customer support",
     detail: `${site.whatsappDisplay} on WhatsApp and ${site.supportEmail} for order questions before and after delivery.`,
-    href: whatsappChatUrl("Hi UsaRakhi, I have a question about a Diwali or Bhai Dooj gift."),
+    href: whatsappChatUrl("Hi UsaRakhi, I have a question about sending Rakhi to the USA."),
     external: true,
   },
   {
     icon: "🚚",
     title: "Ships within the United States",
-    detail: `${deliveryClaims.dispatch}. The parcel to your family is a domestic US shipment.`,
+    detail: `${deliveryClaims.dispatch}. The parcel to your brother is a domestic US shipment.`,
   },
 ] as const;
 
@@ -46,16 +46,16 @@ export function WhyTrustUsSection() {
     <section className="bg-white border-y border-slate-100" aria-labelledby="why-trust-heading">
       <div className="max-w-7xl mx-auto px-4 py-12 md:py-14">
         <div className="mb-10 text-left">
-          <p className="text-xs font-bold uppercase tracking-widest text-nav mb-2">Diwali &amp; Bhai Dooj gifts</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-nav mb-2">Rakhi delivery in the USA</p>
           <h2 id="why-trust-heading" className="text-2xl md:text-3xl font-bold text-primary mb-3">
-            Why families trust UsaRakhi for Diwali and Bhai Dooj delivery in the USA
+            Why sisters trust UsaRakhi for Rakhi delivery in the USA
           </h2>
           <p className="text-slate-600 text-sm md:text-base leading-relaxed">
             {applyInlineLinks(
-              `Send Diwali gifts and Bhai Dooj gifts to people you love in the United States. ${site.name} lists festive hampers you can order online, with domestic shipping, secure checkout, and support if you need help with the address or the order.`,
+              `Send Rakhi to a brother in the United States. ${site.name} lists designer rakhis, combos, and hampers you can order online, with domestic shipping, secure checkout, and support if you need help with the address or the order.`,
               [
-                { phrase: "Diwali gifts", href: categoryHref("diwali") },
-                { phrase: "Bhai Dooj gifts", href: categoryHref("bhai-dooj") },
+                { phrase: "designer rakhis", href: categoryHref("single-rakhi") },
+                { phrase: "hampers", href: categoryHref("rakhi-hampers") },
               ]
             )}
           </p>
@@ -73,7 +73,7 @@ export function WhyTrustUsSection() {
                   {applyInlineLinks(
                     item.detail,
                     [
-                      { phrase: "pooja sets", href: categoryHref("pooja-sets") },
+                      { phrase: "roli chawal", href: categoryHref("single-rakhi") },
                       { phrase: "domestic fulfillment", href: "/shipping" },
                     ],
                     createInlineLinkBudget(1)

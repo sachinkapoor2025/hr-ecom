@@ -14,6 +14,11 @@ import {
 import { formatMoney, paginate, downloadCsv } from "@/lib/admin-utils";
 import { TableControls } from "@/components/admin/TableControls";
 import { compressProductImage } from "@/lib/compress-product-image";
+import occasionCatalog from "@/data/orange-county-occasion-products.json";
+
+function isOrangeCountyProduct(product: Product): boolean {
+  return (product.tags ?? []).includes("orange-county-product");
+}
 
 export default function AdminProductsPage() {
   const apiClient = useApiClient();
@@ -76,16 +81,30 @@ export default function AdminProductsPage() {
       .catch(() => setMissingDimsCount(0));
   }, [apiClient, products]);
 
+  const catalogProducts = useMemo(() => {
+    const bySlug = new Map(products.map((product) => [product.slug, product]));
+    for (const extra of (occasionCatalog as unknown as { products: Product[] }).products ?? []) {
+      if (!bySlug.has(extra.slug)) bySlug.set(extra.slug, extra);
+    }
+    return [...bySlug.values()].sort((a, b) => {
+      const ao = isOrangeCountyProduct(a) ? 0 : 1;
+      const bo = isOrangeCountyProduct(b) ? 0 : 1;
+      if (ao !== bo) return ao - bo;
+      return (a.name ?? "").localeCompare(b.name ?? "");
+    });
+  }, [products]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(
+    if (!q) return catalogProducts;
+    return catalogProducts.filter(
       (p) =>
         (p.name ?? "").toLowerCase().includes(q) ||
         (p.slug ?? "").includes(q) ||
-        p.sku?.toLowerCase().includes(q)
+        p.sku?.toLowerCase().includes(q) ||
+        (isOrangeCountyProduct(p) && "orange county product".includes(q))
     );
-  }, [products, search]);
+  }, [catalogProducts, search]);
 
   const { items: pageItems, totalPages, total } = paginate(filtered, page, pageSize);
 
@@ -604,6 +623,11 @@ export default function AdminProductsPage() {
                       <td className="py-3 px-4">
                         <div className="font-medium flex items-center gap-1.5 flex-wrap">
                           {p.name}
+                          {isOrangeCountyProduct(p) && (
+                            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-950">
+                              Orange County product
+                            </span>
+                          )}
                           {!productHasShippingDims(p) && (
                             <span
                               className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900"
@@ -657,7 +681,9 @@ export default function AdminProductsPage() {
                         </div>
                       </td>
                       <td className="py-3 px-4 text-xs">{p.sku ?? "—"}</td>
-                      <td className="py-3 px-4">{p.categorySlug}</td>
+                      <td className="py-3 px-4">
+                        {isOrangeCountyProduct(p) ? "Orange County product" : p.categorySlug}
+                      </td>
                       <td className="py-3 px-4">
                         {formatMoney(p.price, p.currency)}
                         {p.compareAtPrice && p.compareAtPrice > p.price && (

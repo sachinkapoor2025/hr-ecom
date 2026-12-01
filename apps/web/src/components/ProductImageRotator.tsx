@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { resolveImageUrl } from "@/lib/images";
 import { selectDisplayableProductImages, type SizedProductImage } from "@hr-ecom/shared";
 import { measureProductImageUrl } from "@/lib/measure-product-image";
@@ -21,12 +21,15 @@ export function ProductImageRotator({
   staggerKey = "",
   /** First image eager only for above-the-fold cards; listing grids should stay lazy. */
   priority = false,
+  /** Hide the product card when every photo is missing or fails to load. */
+  onUnavailable,
 }: {
   images: string[];
   alt: string;
   className?: string;
   staggerKey?: string;
   priority?: boolean;
+  onUnavailable?: () => void;
 }) {
   const resolved = useMemo(
     () => [...new Set(images.map(resolveImageUrl).filter(Boolean))],
@@ -37,6 +40,9 @@ export function ProductImageRotator({
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(true);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const onUnavailableRef = useRef(onUnavailable);
+  onUnavailableRef.current = onUnavailable;
 
   useEffect(() => {
     setUrls([]);
@@ -66,6 +72,19 @@ export function ProductImageRotator({
       cancelled = true;
     };
   }, [resolved]);
+
+  useEffect(() => {
+    setFailed(new Set());
+  }, [resolved]);
+
+  useEffect(() => {
+    if (resolved.length === 0) {
+      onUnavailableRef.current?.();
+      return;
+    }
+    const lead = (urls.length > 0 ? urls : resolved)[0];
+    if (lead && failed.has(lead)) onUnavailableRef.current?.();
+  }, [failed, resolved, urls]);
 
   useEffect(() => {
     if (!root || typeof IntersectionObserver === "undefined") return;
@@ -128,6 +147,14 @@ export function ProductImageRotator({
             loading={priority && i === 0 ? "eager" : "lazy"}
             width={640}
             height={640}
+            onFinalError={() =>
+              setFailed((current) => {
+                if (current.has(src)) return current;
+                const next = new Set(current);
+                next.add(src);
+                return next;
+              })
+            }
           />
         ) : null
       )}

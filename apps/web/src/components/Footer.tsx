@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { site, navItems, usCityLinks, cityNavHref, rakhiSetsMenu, whatsappChatUrl } from "@/lib/site";
+import {
+  site,
+  homeCategoryOrder,
+  RAKHI_CATEGORY_LABELS,
+  usCityLinks,
+  cityNavHref,
+  rakhiSetsMenu,
+  whatsappChatUrl,
+} from "@/lib/site";
+import { categoryHref } from "@/lib/category-urls";
 import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { SiteLogoLink } from "@/components/SiteLogo";
 import { trustFacts } from "@/lib/trust";
@@ -7,11 +16,8 @@ import { trustFacts } from "@/lib/trust";
 const FACEBOOK_URL = "https://www.facebook.com/usarakhi/";
 const INSTAGRAM_URL = "https://www.instagram.com/usarakhi/";
 
-/**
- * Temporary for the Diwali and Bhai Dooj season.
- * Set to true to show Raksha Bandhan footer links again. Pages, URLs, and content stay in place.
- */
-const SHOW_RAKHI_SEASON_FOOTER_LINKS = false;
+/** Rakhi category and guide links in the footer. Festival pages stay in the same Shop column. */
+const SHOW_RAKHI_SEASON_FOOTER_LINKS = true;
 
 /** Footer Shop Rakhi labels only — append "to USA" without changing shared nav/URLs. */
 function shopRakhiFooterLabel(label: string): string {
@@ -91,7 +97,7 @@ export function Footer() {
           <div className="col-span-2 lg:col-span-3 lg:pr-6">
             <SiteLogoLink size="desktop" className="mb-5" />
             <p className="text-slate-600 leading-relaxed mb-4 max-w-xs">
-              Diwali and Bhai Dooj gift hampers delivered across the United States.
+              Send Rakhi to the USA. Designer rakhis, combos, and hampers delivered across the United States.
             </p>
             <div className="space-y-2 text-slate-700">
               <p>
@@ -152,25 +158,40 @@ export function Footer() {
             <p className="font-semibold text-primary mb-3 sm:mb-4">Shop</p>
             <ul className="space-y-2 text-slate-600">
               {SHOW_RAKHI_SEASON_FOOTER_LINKS &&
-                rakhiSetsMenu.items.map((n) => (
+                rakhiSetsMenu.items
+                  .filter((n) => !homeCategoryOrder.some((slug) => categoryHref(slug) === n.href))
+                  .map((n) => (
                   <li key={n.href}>
                     <Link href={n.href} className="hover:text-primary hover:underline">
                       {shopRakhiFooterLabel(n.label)}
                     </Link>
                   </li>
                 ))}
-              {navItems
-                .filter((n) => "category" in n)
-                .map((n) => (
-                  <li key={n.href}>
-                    <Link href={n.href} className="hover:text-primary hover:underline">
-                      {shopRakhiFooterLabel(n.label)}
-                    </Link>
-                  </li>
-                ))}
+              {homeCategoryOrder.map((slug) => (
+                <li key={slug}>
+                  <Link href={categoryHref(slug)} className="hover:text-primary hover:underline">
+                    {shopRakhiFooterLabel(RAKHI_CATEGORY_LABELS[slug])}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/diwali" className="hover:text-primary hover:underline">
+                  Diwali
+                </Link>
+              </li>
+              <li>
+                <Link href="/bhai-dooj" className="hover:text-primary hover:underline">
+                  Bhai Dooj
+                </Link>
+              </li>
               <li>
                 <Link href="/christmas" className="hover:text-primary hover:underline">
                   Christmas Gifts
+                </Link>
+              </li>
+              <li>
+                <Link href="/valentines-day" className="hover:text-primary hover:underline">
+                  Valentine&apos;s Day
                 </Link>
               </li>
               <li>

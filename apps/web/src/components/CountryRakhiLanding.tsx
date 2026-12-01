@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { ProductSort } from "@/components/ProductSortBar";
 import { JsonLd } from "@/components/JsonLd";
@@ -7,6 +8,7 @@ import { categoryHref } from "@/lib/category-urls";
 import type { CountryRakhiPage } from "@/lib/content/country-rakhi-pages";
 import { site, whatsappChatUrl } from "@/lib/site";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo";
+import type { StorefrontSection } from "@/lib/storefront-sections";
 import type { Product } from "@hr-ecom/shared";
 
 const ACCENTS = {
@@ -34,10 +36,12 @@ export function CountryRakhiLanding({
   page,
   products,
   sort,
+  sections = [],
 }: {
   page: CountryRakhiPage;
   products: Product[];
   sort: ProductSort;
+  sections?: StorefrontSection[];
 }) {
   const accent = ACCENTS[page.id];
   const crumbs = [
@@ -182,7 +186,20 @@ export function CountryRakhiLanding({
           <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{page.productSectionHeading}</h2>
           <p className="text-slate-600 text-sm md:text-base">{page.productSectionIntro}</p>
         </div>
-        {products.length > 0 ? (
+        {sections.length > 0 ? (
+          <div>
+            {sections.map((section) => (
+              <HomeProductTypeSection
+                key={section.id}
+                id={section.id}
+                title={section.title}
+                href={section.href}
+                products={section.products}
+                embedded
+              />
+            ))}
+          </div>
+        ) : products.length > 0 ? (
           <ProductGrid products={products} sort={sort} showSort />
         ) : (
           <p className="text-center text-slate-500 py-12">

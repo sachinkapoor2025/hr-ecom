@@ -47,6 +47,22 @@ export function isForceOutOfStockSlug(slug: string | null | undefined): boolean 
   return FORCE_OUT_OF_STOCK.has(slug.trim());
 }
 
+/**
+ * The short restock to 50 was reversed. Products that were out of stock stay at 0.
+ * The argument is kept so cart and storefront callers do not need a new signature.
+ */
+export function incorrectZeroRestockQuantity(_product: {
+  slug?: string | null;
+  name?: string | null;
+  published?: boolean | null;
+  inventory?: number | null;
+  tags?: string[] | null;
+  categorySlug?: string | null;
+  additionalCategorySlugs?: string[] | null;
+}): number | null {
+  return null;
+}
+
 export function isOrangeCountyVendorProduct(product: {
   vendorSlug?: string | null;
   images?: string[] | null;

@@ -23,6 +23,7 @@ export type DeliveryUnit = {
   image?: string;
   /** Copied from cart — drives per-vendor free-shipping buckets. */
   vendorSlug?: string;
+  sku?: string;
   useSameAddress: boolean;
   address: ShippingAddress;
 };
@@ -48,6 +49,7 @@ export function expandCartToDeliveryUnits(
         price: unitPrice,
         image: item.image,
         vendorSlug: item.vendorSlug,
+        sku: item.sku,
         useSameAddress: prev?.useSameAddress ?? true,
         address: prev?.address ?? emptyShippingAddress(),
       });
@@ -163,6 +165,7 @@ export function quoteShippingFromDeliveryUnits(
       quantity: number;
       vendorSlug?: string;
       productSlug: string;
+      sku?: string;
       image?: string;
     }>
   >();
@@ -180,6 +183,7 @@ export function quoteShippingFromDeliveryUnits(
       quantity: 1,
       vendorSlug: unit.vendorSlug ?? (vendorKey === "orange-county" ? "orange-county" : undefined),
       productSlug: unit.productSlug,
+      sku: unit.sku,
       image: unit.image,
     });
     groups.set(groupKey, list);

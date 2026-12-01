@@ -2,39 +2,42 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { categoryHref } from "@/lib/category-urls";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
-import { HomeHero } from "@/components/HomeHero";
-import { CategoryShopIcons } from "@/components/CategoryShopIcons";
+import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
+import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
+import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
-import { HomeProductCard } from "@/components/HomeProductCard";
+import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
+import { FastSellingSection } from "@/components/FastSellingSection";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
 import { TrustStrip } from "@/components/TrustStrip";
-import { UsarakhiShareEmotionsBanner } from "@/components/UsarakhiShareEmotionsBanner";
 import { IndiaBuyerBanner } from "@/components/IndiaBuyerBanner";
 import { WhyTrustUsSection } from "@/components/WhyTrustUsSection";
-import { FestivalCustomerReviews } from "@/components/FestivalCustomerReviews";
 import { JsonLd } from "@/components/JsonLd";
 import { site, homeCategoryOrder } from "@/lib/site";
 import { homeSeoContent } from "@/lib/content/home-seo";
-import { getHomeBanners } from "@/lib/independence-day-hero";
 import {
   getCatalogProduct,
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "@/lib/catalog-fallback";
-import { pickHomeCategoryProducts } from "@/lib/home-category-products";
 import { loadProducts } from "@/lib/product-loader";
+import { resolveImageUrl } from "@/lib/images";
+import { pickFallbackByCategory } from "@/lib/home-merchandising";
+import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
+import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
-import { festiveFallbackKeywordMeta, FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
+import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Diwali & Bhai Dooj Gifts to USA | UsaRakhi",
+  title: "Send Rakhi to USA Online | Rakhi Delivery USA | UsaRakhi",
   description:
-    "Send Diwali and Bhai Dooj gifts to the USA with UsaRakhi. Shop Indian sweets, chocolates, dry fruits, festive hampers and puja gifts online.",
+    "Send Christmas, New Year, Valentine's, and Rakhi gifts to the USA. Shop gifts from the UK and Canada, plus designer rakhis, with domestic delivery.",
   path: "/",
   absoluteTitle: true,
-  keywords: festiveFallbackKeywordMeta(),
+  keywords:
+    "send rakhi to usa, rakhi delivery usa, buy rakhi online usa, send rakhi to usa from india, rakhi store usa, rakhi gifts to usa, single rakhi, bhaiya bhabhi rakhi, rakhi combos, rakhi hampers, kids rakhi, lumba rakhi",
 });
 
 /** Same as PDP: always render from live product API so listing prices cannot drift. */
@@ -54,28 +57,23 @@ export default async function HomePage() {
     products = mergeProductsPreferExisting(products, getCatalogProductsByCategory(slug));
   }
 
-  const homeCategoryDisplayNames: Record<(typeof homeCategoryOrder)[number], string> = {
-    "bhai-dooj": "Bhai Dooj Combo",
-    diwali: "Diwali Combo",
-    "sweet-combos": "Sweet Combos",
-    "dry-fruit-combos": "Dry Fruit Combos",
-    "chocolate-combos": "Chocolate Combos",
-    "pooja-sets": "Pooja Sets",
-  };
+  const sections = await loadStorefrontSections();
+  const rakhiProducts = sections
+    .filter((section) => homeCategoryOrder.some((slug) => section.id === `home-${slug}`))
+    .flatMap((section) => section.products);
 
-  // Home-only curated lists + order (does not change category/shop/search pages).
-  const productsByCategory = homeCategoryOrder.map((slug) => ({
-    slug,
-    name: homeCategoryDisplayNames[slug],
-    products: pickHomeCategoryProducts(products, slug),
-  }));
+  const published = products.filter((product) => product.published !== false);
+  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
+  const christmasGift = giftFor("orange-county-hampers");
+  const newYearGift = giftFor("orange-county-cakes");
+  const valentineGift = giftFor("orange-county-flowers");
+  const imageOf = (product: Product | undefined) =>
+    product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
+
+  const recentlyViewedFallback = pickFallbackByCategory(published, new Set());
+
   const googleReviews = await getGoogleReviews();
-  const faqLinkBudget = createInlineLinkBudget(3);
-  const faqLinks = [
-    { phrase: "traditional pooja gift sets", href: categoryHref("pooja-sets") },
-    { phrase: "Bhai Dooj gift collection", href: categoryHref("bhai-dooj") },
-    { phrase: "shipping policy", href: "/shipping" },
-  ];
   const flashCombo = isFlashComboSaleActive()
     ? products.find((p) => p.slug === FLASH_COMBO_SALE_SLUG && p.published !== false) ??
       getCatalogProduct(FLASH_COMBO_SALE_SLUG) ??
@@ -89,30 +87,74 @@ export default async function HomePage() {
           (item): item is NonNullable<typeof item> => item != null
         )}
       />
-      <HomeHero banners={getHomeBanners()} />
-      <UsarakhiShareEmotionsBanner />
-      <CategoryShopIcons />
+      <FestivalBannerCarousel
+        banners={[
+          {
+            id: "christmas",
+            href: "/christmas",
+            imageSrc: "/banners/banner-christmas-gifts-2.jpg",
+            imageAlt: "Spread Joy with Christmas Gifts. Send love and festive surprises to your loved ones.",
+            width: 1024,
+            height: 341,
+          },
+          {
+            id: "new-year",
+            href: "/new-year",
+            imageSrc: "/banners/banner-new-year-gifts.jpg",
+            imageAlt: "Happy New Year. Start the New Year with thoughtful gifts for your loved ones.",
+            width: 1024,
+            height: 341,
+          },
+          {
+            id: "valentines",
+            href: "/valentines-day",
+            imageSrc: "/banners/banner-valentines-gifts-2.jpg",
+            imageAlt: "Celebrate Valentine's Week. All Valentine's Days in one place.",
+            width: 1024,
+            height: 341,
+          },
+        ]}
+      />
+      <GiftsToUsaSection
+        cards={[
+          {
+            href: "/christmas",
+            title: "Christmas",
+            imageSrc: imageOf(christmasGift),
+            imageAlt: christmasGift?.name ?? "Christmas",
+            productName: christmasGift?.name,
+          },
+          {
+            href: "/new-year",
+            title: "New Year",
+            imageSrc: imageOf(newYearGift),
+            imageAlt: newYearGift?.name ?? "New Year",
+            productName: newYearGift?.name,
+          },
+          {
+            href: "/valentines-day",
+            title: "Valentine's",
+            imageSrc: imageOf(valentineGift),
+            imageAlt: valentineGift?.name ?? "Valentine's",
+            productName: valentineGift?.name,
+          },
+        ]}
+      />
+      {sections.map((section) => (
+        <HomeProductTypeSection
+          key={section.id}
+          id={section.id}
+          title={section.title}
+          href={section.href}
+          products={section.products}
+        />
+      ))}
+      <RecentlyViewedSection fallback={recentlyViewedFallback} />
+
       <FlashSaleSection product={flashCombo} />
       <TrustStrip />
       <IndiaBuyerBanner />
-
-      {productsByCategory.map((section) =>
-        section.products.length > 0 ? (
-          <section key={section.slug} className="max-w-7xl mx-auto px-4 py-8">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-xl md:text-2xl font-bold text-primary capitalize">{section.name}</h2>
-              <Link href={categoryHref(section.slug)} className="text-nav font-semibold text-sm hover:underline">
-                View All →
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
-              {section.products.map((p) => (
-                <HomeProductCard key={p.slug} product={p} />
-              ))}
-            </div>
-          </section>
-        ) : null
-      )}
+      <FastSellingSection products={rakhiProducts} />
 
       {products.length === 0 && (
         <p className="text-center text-slate-500 py-12">
@@ -121,58 +163,60 @@ export default async function HomePage() {
         </p>
       )}
 
-      <section className="max-w-7xl mx-auto px-4 py-10 text-left">
+      <section className="max-w-4xl mx-auto px-4 py-10 text-center">
         <h1 className="text-2xl md:text-3xl font-bold text-primary mb-4">
-          Diwali &amp; Bhai Dooj Gifts Delivered Across the USA
+          Send Rakhi to USA — Free Shipping | Premium Online Rakhi Delivery
         </h1>
         <p className="text-slate-600 leading-relaxed mb-4">
-          Celebrate the joy of Indian festivals with thoughtful{" "}
-          <strong>Diwali and Bhai Dooj gifts delivered across the USA</strong>.{" "}
           {applyInlineLinks(
-            `${site.name} offers festive gift hampers, traditional sweets, dry fruits, chocolates, and delicious sweet combos to make every celebration special. Surprise your brother, family, and friends in America with meaningful gifts that bring festive happiness closer.`,
+            `${site.name} helps sisters in India, the UK, Canada, Australia, and worldwide send rakhi to USA with reliable rakhi delivery USA across all 50 states. Shop designer rakhis — Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, a rakhi gift hamper, Kids Rakhi, and Lumba Rakhi — delivered in 5 business days with free shipping and roli chawal on most orders.`,
             [
-              { phrase: "festive gift hampers", href: "/products" },
-              { phrase: "chocolates", href: categoryHref("chocolate-combos") },
+              { phrase: "Single Rakhi", href: categoryHref("single-rakhi") },
+              { phrase: "rakhi gift hamper", href: categoryHref("rakhi-hampers") },
+              { phrase: "Kids Rakhi", href: categoryHref("kids-rakhi") },
             ],
-            createInlineLinkBudget(2)
+            createInlineLinkBudget(3)
           )}
         </p>
-        <div className="flex flex-wrap justify-start gap-x-3 gap-y-2 text-sm">
-          <Link href={categoryHref("sweet-combos")} className="text-nav font-bold hover:underline">
-            Shop Sweet Combos →
+        <div className="flex flex-wrap justify-center gap-3 text-sm">
+          <Link href="/raksha-bandhan" className="text-nav font-semibold hover:underline">
+            Raksha Bandhan 2026 →
           </Link>
-          <span className="text-slate-300" aria-hidden>
-            |
-          </span>
-          <Link href={categoryHref("dry-fruit-combos")} className="text-nav font-bold hover:underline">
-            Shop Dry Fruit Hampers →
+          <Link href="/send-rakhi-from-india" className="text-nav font-semibold hover:underline">
+            Order from India (INR/UPI) →
+          </Link>
+          <Link href="/blog/send-rakhi-to-usa-from-india" className="text-nav font-semibold hover:underline">
+            Send from India guide →
+          </Link>
+          <Link href={categoryHref("rakhi-hampers")} className="text-nav font-semibold hover:underline">
+            Rakhi Hampers →
+          </Link>
+          <Link href="/shipping" className="text-nav font-semibold hover:underline">
+            Shipping info →
           </Link>
         </div>
       </section>
 
       <WhyTrustUsSection />
 
-      <FestivalCustomerReviews reviews={googleReviews.reviews} />
-
       <GoogleReviews data={googleReviews} />
 
       <HomeSeoSection />
 
       <section className="max-w-7xl mx-auto px-4 py-12">
-        <h2 className="text-2xl font-bold text-primary mb-2">Frequently Asked Questions</h2>
-        <p className="text-sm text-slate-500 mb-6">
+        <h2 className="text-2xl font-bold text-primary text-center mb-2">More Questions?</h2>
+        <p className="text-center text-sm text-slate-500 mb-6">
           Quick answers below — or{" "}
           <Link href="/faq" className="text-nav hover:underline">
-            read our full FAQ page
+            see the full FAQ
           </Link>
+          .
         </p>
-        <div className="grid items-start md:grid-cols-2 gap-4">
-          {homeSeoContent.faqs.map((f) => (
-            <details key={f.q} className="border border-slate-200 rounded-xl p-5 bg-white">
-              <summary className="font-semibold text-primary cursor-pointer text-sm">{f.q}</summary>
-              <p className="text-slate-600 text-sm mt-2 leading-relaxed">
-                {applyInlineLinks(f.a, faqLinks, faqLinkBudget)}
-              </p>
+        <div className="grid md:grid-cols-2 gap-4">
+          {homeSeoContent.faqs.map((faq) => (
+            <details key={faq.q} className="border border-slate-200 rounded-xl p-5 bg-white">
+              <summary className="font-semibold text-primary cursor-pointer text-sm">{faq.q}</summary>
+              <p className="text-slate-600 text-sm mt-2 leading-relaxed">{faq.a}</p>
             </details>
           ))}
         </div>

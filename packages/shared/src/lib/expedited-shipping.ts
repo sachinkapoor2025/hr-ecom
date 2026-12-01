@@ -7,6 +7,15 @@ import { VENDOR_ORANGE_COUNTY } from "../constants";
 import { RAKSHA_BANDHAN_FESTIVAL_DATE } from "../schemas/shipping";
 import { addBusinessDays, formatDeliveryDate } from "./delivery";
 import { shippingVendorKey } from "./free-shipping";
+import {
+  orangeCountyCakeMethodUsd,
+  orangeCountyCakeQuantity,
+  orangeCountyOccasionSku,
+  isOrangeCountyCakeSku,
+  ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
+  ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
+  ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
+} from "./orange-county-occasion-shipping";
 
 /** Short customer-facing free-shipping label. */
 export const FREE_SHIPPING_MESSAGE = "Free Shipping";
@@ -29,7 +38,14 @@ export const EXPEDITED_TWO_DAY_SHIPPING_USD = 39;
  * - `standard` — UsaRakhi: $15 min merchandise (top-up shipping below); OC: always free; 5 business days
  * - `three_day` / `two_day` — historical orders only (not offered at checkout)
  */
-export const CHECKOUT_SHIPPING_OPTION_IDS = ["standard", "three_day", "two_day"] as const;
+export const CHECKOUT_SHIPPING_OPTION_IDS = [
+  "standard",
+  "three_day",
+  "two_day",
+  "cake_next_day",
+  "cake_second_day",
+  "cake_saturday_next_day",
+] as const;
 export type CheckoutShippingOptionId = (typeof CHECKOUT_SHIPPING_OPTION_IDS)[number];
 
 export type ExpeditedShippingDef = {
@@ -75,7 +91,40 @@ export const CHECKOUT_SHIPPING_OPTIONS: readonly ExpeditedShippingDef[] = [
   },
 ] as const;
 
-const BY_ID = new Map(CHECKOUT_SHIPPING_OPTIONS.map((o) => [o.id, o]));
+/** Orange County cakes. Saturday 2nd Day from the workbook is intentionally absent. */
+export const CAKE_CHECKOUT_SHIPPING_OPTIONS: readonly ExpeditedShippingDef[] = [
+  {
+    id: "cake_next_day",
+    label: "Next Day",
+    shortLabel: "Next Day",
+    priceUsd: ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
+    packingBusinessDays: 0,
+    transitBusinessDays: 1,
+    detail: "Next Day cake delivery",
+  },
+  {
+    id: "cake_second_day",
+    label: "2nd Day",
+    shortLabel: "2nd Day",
+    priceUsd: ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
+    packingBusinessDays: 0,
+    transitBusinessDays: 2,
+    detail: "2nd Day cake delivery",
+  },
+  {
+    id: "cake_saturday_next_day",
+    label: "Saturday Next Day",
+    shortLabel: "Saturday Next Day",
+    priceUsd: ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
+    packingBusinessDays: 0,
+    transitBusinessDays: 1,
+    detail: "Saturday Next Day cake delivery",
+  },
+];
+
+const BY_ID = new Map(
+  [...CHECKOUT_SHIPPING_OPTIONS, ...CAKE_CHECKOUT_SHIPPING_OPTIONS].map((o) => [o.id, o])
+);
 
 export const STANDARD_CHECKOUT_SHIPPING_OPTIONS = CHECKOUT_SHIPPING_OPTIONS.filter(
   (o) => o.id === "standard"
@@ -106,6 +155,9 @@ type ShippingCartItem = {
   vendorSlug?: string | null;
   image?: string | null;
   images?: string[] | null;
+  sku?: string | null;
+  productSlug?: string | null;
+  quantity?: number;
 };
 
 function vendorKeysForCart(items: ShippingCartItem[]): Set<string> {
@@ -134,15 +186,21 @@ export function cartRequiresPaidExpeditedShipping(_items: ShippingCartItem[]): b
 }
 
 export function checkoutShippingOptionsForCart(
-  _items?: ShippingCartItem[]
+  items?: ShippingCartItem[]
 ): readonly ExpeditedShippingDef[] {
-  return STANDARD_CHECKOUT_SHIPPING_OPTIONS;
+  const hasCake = (items ?? []).some((item) =>
+    isOrangeCountyCakeSku(orangeCountyOccasionSku(item))
+  );
+  return hasCake ? CAKE_CHECKOUT_SHIPPING_OPTIONS : STANDARD_CHECKOUT_SHIPPING_OPTIONS;
 }
 
 export function defaultCheckoutShippingOption(
-  _items?: ShippingCartItem[]
+  items?: ShippingCartItem[]
 ): CheckoutShippingOptionId {
-  return "standard";
+  const hasCake = (items ?? []).some((item) =>
+    isOrangeCountyCakeSku(orangeCountyOccasionSku(item))
+  );
+  return hasCake ? "cake_next_day" : "standard";
 }
 
 export function getCheckoutShippingOption(
@@ -248,7 +306,18 @@ export function resolveCheckoutShippingCharge(input: {
   standardCharge: number;
   currency: ShopCurrency;
   usdInrRate: number;
+  /** Cake units in the cart. Cake methods add their rate on top of standardCharge. */
+  cakeQuantity?: number;
 }): number {
+  const cakeUsd = orangeCountyCakeMethodUsd(input.optionId);
+  if (cakeUsd > 0) {
+    const qty = Math.max(0, input.cakeQuantity ?? 0);
+    const cakeCharge =
+      input.currency === "USD"
+        ? cakeUsd * qty
+        : convertCurrencyAmount(cakeUsd * qty, "USD", "INR", input.usdInrRate);
+    return roundForCurrency(input.standardCharge + cakeCharge, input.currency);
+  }
   if (input.optionId === "standard") {
     return roundForCurrency(input.standardCharge, input.currency);
   }
@@ -258,6 +327,9 @@ export function resolveCheckoutShippingCharge(input: {
 export function shippingOptionServiceName(optionId: CheckoutShippingOptionId): string {
   if (optionId === "three_day") return "3-Day Express Delivery";
   if (optionId === "two_day") return "2-Day Delivery";
+  if (optionId === "cake_next_day") return "Next Day";
+  if (optionId === "cake_second_day") return "2nd Day";
+  if (optionId === "cake_saturday_next_day") return "Saturday Next Day";
   return "Standard shipping";
 }
 

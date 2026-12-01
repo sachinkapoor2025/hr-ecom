@@ -1,135 +1,113 @@
+import { categoryHref } from "@/lib/category-urls";
 import { locationPublicPath } from "@/lib/content/seo-data";
 
-/** Homepage editorial copy for the Diwali and Bhai Dooj season. */
+/** SEO-rich homepage copy — Rakhi shopping and Rakhi delivery in the USA. */
 export const homeSeoContent = {
-  sections: [
-    {
-      heading: "Bhai Dooj Gifts for Your Brother in the USA",
-      paragraphs: [
-        "Bhai Dooj celebrates the bond between brothers and sisters. If your brother lives in the United States, a gift box can still carry that greeting: traditional sweets, chocolates, dry fruits, or a small pooja piece, packed as the product page describes. The listing name is the contents of that box.",
-        "Explore a variety of Bhai Dooj gift hampers featuring traditional Indian sweets, delicious chocolates, premium dry fruits, and festive treats. Whether your brother enjoys classic Indian mithai, sweet delicacies, or a combination of his favourite snacks, a carefully selected gift can make him feel special on this auspicious occasion.",
-        "If you are looking for meaningful Bhai Dooj gifts delivered in the USA, UsaRakhi makes it convenient to explore festive gift options online. Choose a suitable gift for your brother, celebrate your cherished memories, and express your love across the miles. Make this Bhai Dooj more memorable with a thoughtful surprise that brings a little taste of Indian festivities to his celebrations.",
-      ],
-    },
-    {
-      heading: "Diwali Gift Combos & Sweet Combos in the USA",
-      paragraphs: [
-        "Diwali gift combos and sweet combos are for sharing the festival of lights with family and friends in the USA. A hamper can hold traditional mithai, chocolate treats, dry fruits, or a pooja item together with food. You choose a finished box, not a custom assortment.",
-        "Discover a selection of Diwali gift combinations featuring traditional Indian mithai, chocolate treats, dry fruits, and other festive favourites. From sweet boxes for celebrating traditional customs to assorted gift hampers for sharing with loved ones, there are options for different preferences and gifting occasions.",
-        "Looking for Diwali sweets in the USA or a thoughtful festive present? Explore sweet combos that bring together the joy of Indian flavours and the spirit of celebration. Dry fruit gift boxes and assorted festive hampers are also thoughtful choices for family gatherings, corporate gifting, and Diwali surprises.",
-        "With UsaRakhi, you can browse Diwali gift options online and choose suitable festive treats for the people who matter most. Celebrate the festival of lights by sharing sweetness, warmth, and happiness with loved ones across America.",
-      ],
-    },
-    {
-      heading: "Send Diwali Gifts to Family & Friends Across America",
-      paragraphs: [
-        "Distance does not have to pause the festival. Diwali gifts for family and friends in the USA can be sweets, a dry fruit box, or a hamper, delivered to the address you enter at checkout.",
-        "Whether your family lives in New York, California, Texas, Florida, New Jersey, or another part of the United States, a festive gift is a meaningful way to remind them that they are always in your thoughts. Choose from traditional Indian sweets, delicious chocolate assortments, dry fruit gift boxes, and festive gift hampers to make their Diwali celebrations more joyful.",
-        "Diwali gifts are suitable for parents, siblings, relatives, friends, colleagues, and other special people in your life. Traditional sweet combos are ideal for sharing festive flavours, while dry fruit hampers offer a thoughtful gifting option for those who enjoy nuts and wholesome treats. You can also explore assorted gift combinations to find something appropriate for different recipients and occasions.",
-        "If you are searching for Diwali gift delivery across the USA, UsaRakhi offers a convenient online shopping experience to help you explore festive gifting options. Select a gift that matches your loved ones' preferences and celebrate the spirit of Diwali with meaningful surprises, delicious treats, and heartfelt wishes.",
-      ],
-    },
-    {
-      heading: "Explore Diwali Sweets, Dry Fruits & Festive Gift Hampers",
-      paragraphs: [
-        "Diwali gifting is about more than exchanging presents; it is about sharing happiness, prosperity, and the warmth of Indian traditions. Sweets and dry fruits have long been popular choices for festive gifting, making them suitable for family celebrations, friendly gatherings, and thoughtful surprises.",
-        "Explore Diwali gift hampers that feature a variety of festive treats. Traditional Indian sweets can add a familiar touch to the celebration, while chocolates bring a modern twist to festive gifting. Dry fruit combos featuring almonds, cashews, pistachios, and mixed nuts are another option for those who appreciate classic festive favourites.",
-        "For people who prefer variety, assorted sweet combos and festive hampers offer a convenient way to combine different treats in one gift. These options can be suitable for sending Diwali wishes to relatives, surprising friends, or sharing festive happiness with colleagues.",
-        "When choosing a Diwali gift, consider the recipient's taste, preferred treats, and the type of celebration. Whether you choose a box of traditional mithai, a dry fruit gift box, or a combination of sweets and chocolates, a thoughtful present can help make the festival more memorable.",
-        "Explore the available festive collections at UsaRakhi to find Diwali gifting options for your loved ones in the United States.",
-      ],
-    },
-    {
-      heading: "How to choose a Diwali or Bhai Dooj hamper",
-      paragraphs: [
-        "Start with the occasion. Bhai Dooj boxes are gifts for a brother and may include kaju katli, nuts, chocolate, kumkum, or a pooja piece. Diwali combos pair a pooja or decor item — a thali, toran, rangoli, or Shubh Labh — with sweets or dry fruits.",
-        "If the occasion is already set and you care more about the food, use the sweet, dry fruit, chocolate, or pooja collection. One box can appear in more than one collection because it is grouped by what is inside. The product page is the included list. Weights and piece counts are only what that listing states.",
-        "Enter the recipient’s full United States address, including city, state, and ZIP. Standard delivery is 5 business days. Diwali 2026 is 8 November and Bhai Dooj is 10 November, so order early enough for that window. Shipping rules, including Free Shipping and free shipping on Orange County products, are on the shipping page.",
-      ],
-    },
-    {
-      heading: "Make Diwali & Bhai Dooj Special with UsaRakhi",
-      paragraphs: [
-        "Whether you are shopping for Bhai Dooj gifts for your brother or Diwali gift combos for family and friends, UsaRakhi helps you explore festive gifting ideas in one convenient place. Choose meaningful gifts, share traditional Indian flavours, and keep your family connections strong across the miles.",
-        "Festivals bring people closer through traditions, love, and the joy of giving. Even when your loved ones live in another country, a thoughtful gift can help you celebrate together in spirit. From delicious Diwali sweet combos to dry fruit hampers and Bhai Dooj gifts for your brother, there are many ways to make these occasions memorable.",
-        "Explore the festive gift collections at UsaRakhi and find suitable options for celebrating your favourite traditions in the United States. Share sweetness, send heartfelt wishes, and make every celebration more meaningful with gifts chosen for the people you care about most.",
-      ],
-    },
-  ],
-  whyChoose: {
-    heading: "Why Choose UsaRakhi for Diwali & Bhai Dooj Gifts?",
-    lead: "UsaRakhi is a place to compare finished festive hampers for family in the United States. Orders ship from within America, so the gift is not an international parcel waiting in customs. Pay in USD or INR with Razorpay, including UPI.",
+  intro: {
+    heading: "Send Rakhi to USA Online — Trusted Rakhi Delivery USA for Raksha Bandhan",
+    paragraphs: [
+      "Raksha Bandhan celebrates the lifelong bond between brothers and sisters. When your brother lives in America, tying a rakhi in person is not always possible — but the emotion behind the festival does not have to wait. UsaRakhi is a dedicated rakhi store USA sisters trust to send rakhi to USA with premium designs, reliable domestic delivery, and thoughtful packaging that honors Indian tradition.",
+      "Whether you buy rakhi online USA from India, the United Kingdom, Canada, Australia, or anywhere else, we ship inside the United States to your brother's doorstep. Order rakhi to USA from India in minutes — sisters worldwide use our online rakhi store for rakhi delivery USA in 5 business days, with complimentary roli and chawal included on most rakhis for the tilak ceremony.",
+      "Shop designer rakhis across Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, rakhi gift hamper boxes with sweets and dry fruits, Kids Rakhi, and Lumba Rakhi — your one-stop rakhi shop USA for sending rakhi gifts to USA.",
+    ],
+  },
+  categories: {
+    heading: "Shop Rakhi by Category — Buy Rakhi Online USA",
+    intro:
+      "Browse curated collections for every sibling — from traditional single rakhis to chocolate combos and full Rakhi hamper gift boxes with sweets and dry fruits. Nationwide rakhi delivery USA on every order.",
+    links: [
+      {
+        label: "Single Rakhi to USA",
+        href: categoryHref("single-rakhi"),
+        text: "Buy designer rakhi, Om, pearl, silver, and traditional rakhis for your brother.",
+      },
+      {
+        label: "Bhaiya-Bhabhi Rakhi to USA",
+        href: categoryHref("bhaiya-bhabhi-rakhi"),
+        text: "Send a matching rakhi pair for Bhaiya and Bhabhi, with a Lumba rakhi.",
+      },
+      {
+        label: "Rakhi Combos to USA",
+        href: categoryHref("rakhi-combo"),
+        text: "Send rakhi with chocolates — Ferrero Rocher, Lindt, and Hershey's gift sets.",
+      },
+      {
+        label: "Rakhi Hampers to USA",
+        href: categoryHref("rakhi-hampers"),
+        text: "Premium gift boxes with rakhi, kaju katli, dry fruits, and festive sweets.",
+      },
+      {
+        label: "Kids Rakhi to USA",
+        href: categoryHref("kids-rakhi"),
+        text: "Cartoon and colorful rakhis made for little brothers.",
+      },
+      {
+        label: "Lumba Rakhi to USA",
+        href: categoryHref("lumba-rakhi"),
+        text: "Elegant bracelet-style Lumba rakhis for your sister-in-law.",
+      },
+    ],
+  },
+  delivery: {
+    heading: "Rakhi Delivery Across the USA — California Warehouse and Nationwide Shipping",
+    paragraphs: [
+      "We deliver rakhi across California, New York, Texas, Florida, New Jersey, Illinois, and every other US state. Domestic fulfillment means your brother receives his rakhi without international customs delays. Rakhi home delivery USA includes tracking on every order.",
+      "Standard USA delivery is 5 business days with free shipping. California metro areas — Los Angeles, San Jose, San Francisco, Irvine, and more — often ship faster from our US warehouse team.",
+    ],
+  },
+  howItWorks: {
+    heading: "How to Send Rakhi to Your Brother in the USA",
+    steps: [
+      "Choose a rakhi, combo, or hamper from the UsaRakhi shop and add it to your cart.",
+      "Enter your brother's US shipping address at checkout — send rakhi to USA from India or anywhere abroad.",
+      "Pay securely in USD or INR with Razorpay, including UPI, or with a USD card through Stripe.",
+      "We pack your order and deliver it within the United States in 5 business days.",
+      "Your brother receives a packed rakhi, ready for Raksha Bandhan.",
+    ],
+  },
+  tradition: {
+    heading: "The Meaning of Rakhi and Raksha Bandhan",
+    paragraphs: [
+      "On Raksha Bandhan, a sister ties a sacred thread (rakhi) on her brother's wrist as a symbol of love, protection, and blessings. The brother, in turn, promises to support and care for his sister. The ritual often includes applying roli and chawal on the forehead — which is why UsaRakhi includes these essentials with most orders.",
+      "Today, millions of Indian families live across continents. Send rakhi online USA to keep the tradition alive when siblings cannot meet in person. A thoughtfully chosen rakhi — whether simple, designer, or paired with chocolates — carries the same warmth as being there on the day of the festival.",
+    ],
+  },
+  whyUs: {
+    heading: "Why Sisters Choose UsaRakhi — USA Rakhi Shop Online",
     bullets: [
-      {
-        label: "Festive Gift Hampers:",
-        text: "Explore gift options suitable for Diwali celebrations, Bhai Dooj, and other special festive occasions.",
-      },
-      {
-        label: "Sweet Combos:",
-        text: "Discover traditional Indian mithai, chocolates, and assorted sweet combinations for sharing festive happiness.",
-      },
-      {
-        label: "Dry Fruit Gift Boxes:",
-        text: "Choose from available dry fruit gift options featuring popular favourites such as almonds, cashews, pistachios, and mixed nuts.",
-      },
-      {
-        label: "Convenient Online Ordering:",
-        text: "Browse festive gift collections online and select options that suit your gifting preferences.",
-      },
-      {
-        label: "Gifts for Loved Ones:",
-        text: "Find thoughtful gift ideas for brothers, sisters, parents, relatives, friends, and colleagues.",
-      },
-      {
-        label: "US Delivery Options:",
-        text: "Explore available delivery options for sending festive gifts to recipients across the United States.",
-      },
-      {
-        label: "Gifts for Every Celebration:",
-        text: "Discover suitable options for family gifting, festive gatherings, and thoughtful surprises during the Diwali season.",
-      },
+      "Domestic USA shipping — rakhi delivery from within America, without customs hassle for your brother",
+      "Order from India with INR / UPI (Razorpay) or pay in USD",
+      "Single Rakhi, Bhaiya-Bhabhi sets, Rakhi Combos, Hampers, Kids Rakhi, and Lumba Rakhi",
+      "Roli and chawal included on most orders",
+      "5 business day rakhi delivery USA to all 50 states, with free shipping",
+      "California warehouse for faster western US dispatch",
+      "Trusted rakhi website USA for sisters sending rakhi gifts to USA",
     ],
   },
   faqs: [
     {
-      q: "What gifts can I send for Diwali in the USA?",
-      a: "You can explore Diwali gift hampers, traditional Indian sweets, chocolates, dry fruits, pooja sets, and festive gift combos at UsaRakhi to celebrate with your loved ones across the USA.",
+      q: "How long does rakhi delivery take in the USA?",
+      a: "Standard USA delivery is 5 business days after dispatch to any of the 50 US states, with free shipping. California metro deliveries from our US warehouse are often faster.",
     },
     {
-      q: "Can I send Bhai Dooj gifts to my brother in the USA?",
-      a: "Yes, you can browse the Bhai Dooj gift collection at UsaRakhi and choose from available sweets, chocolates, dry fruits, and festive gift boxes for your brother in the United States.",
+      q: "Can I send rakhi from India to the USA?",
+      a: "Yes — buy rakhi to USA from India on UsaRakhi.com. Enter your brother's US address at checkout. We accept orders worldwide and ship domestically within America. Pay in INR with UPI or in USD.",
     },
     {
-      q: "Does UsaRakhi offer Diwali sweet combos in the USA?",
-      a: "UsaRakhi features festive gifting options, including sweet combos and gift hampers. Check the available products to find suitable Diwali sweets and treats for your family and friends.",
+      q: "When is Raksha Bandhan 2026?",
+      a: "Raksha Bandhan 2026 falls on Friday, August 28, 2026. A rakhi is a sign of love and does not have to wait for that date — you can order for delivery in the USA any time.",
     },
     {
-      q: "What are the best Bhai Dooj gifts for brothers?",
-      a: "Popular Bhai Dooj gift ideas include Indian sweets, chocolate boxes, dry fruit hampers, and traditional pooja gift sets. Choose a gift based on your brother's preferences and the products available.",
+      q: "Do rakhis include roli and chawal?",
+      a: "Most single rakhis and many combos include complimentary roli and chawal for the tilak ceremony.",
     },
     {
-      q: "Can I order Diwali gifts online for family in America?",
-      a: "Yes, you can browse the available Diwali gifts on UsaRakhi, select your preferred products, and enter the recipient's US delivery address during checkout.",
+      q: "Do you sell Rakhi hampers with sweets and dry fruits?",
+      a: "Yes. Shop the Rakhi Hamper collection for gift boxes with designer rakhis, sweets, and dry fruits — delivered domestically across the USA.",
     },
     {
-      q: "Does UsaRakhi deliver Diwali and Bhai Dooj gifts across the USA?",
-      a: "UsaRakhi offers festive gifts for customers sending presents within the United States. Check the shipping policy and delivery availability for your recipient's address before placing an order.",
-    },
-    {
-      q: "What types of Diwali gift combos are available?",
-      a: "Diwali gifting options may include traditional Indian sweets, chocolates, dry fruits, festive hampers, and pooja essentials. Browse the available collection to choose a suitable combo.",
-    },
-    {
-      q: "How can I order Bhai Dooj gifts online?",
-      a: "Visit the UsaRakhi Bhai Dooj collection, select your preferred gift, add it to your cart, and follow the checkout instructions to enter the recipient's delivery details.",
-    },
-    {
-      q: "When should I order for Diwali and Bhai Dooj 2026?",
-      a: "Diwali 2026 is 8 November and Bhai Dooj is 10 November. Standard USA delivery is 5 business days after dispatch, so place the order early enough for the gift to arrive before the celebration. The shipping page lists the suggested order-by dates.",
-    },
-    {
-      q: "How do I know what is inside a hamper?",
-      a: "The product name and the included list on that product page are the contents. UsaRakhi does not add sweets, nuts, chocolate, or pooja items that are not listed for that box.",
+      q: "What is the best rakhi to send to the USA?",
+      a: "Designer single rakhis, rakhi with chocolates, and Bhaiya-Bhabhi sets are popular choices. Browse Single Rakhi, Rakhi Combos, Rakhi Hampers, Kids Rakhi, Lumba Rakhi, and Bhaiya-Bhabhi Rakhi — each ships with domestic USA delivery.",
     },
   ],
   topCities: [

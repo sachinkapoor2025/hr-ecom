@@ -4,22 +4,27 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Product } from "@hr-ecom/shared";
 import { AddToCartControl } from "@/components/AddToCartControl";
+import { OccasionShippingNote } from "@/components/OccasionShippingNote";
 import { ProductImageRotator } from "@/components/ProductImageRotator";
 import { WishlistButton } from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
+import { productHasListingImage } from "@/lib/product-listing";
 import { getDiscountPercent } from "@/lib/pricing";
 
 export function SeasonalProductCard({
   product,
   imageAlt,
   variant = "grid",
+  showBuyNow = true,
 }: {
   product: Product;
   imageAlt: string;
   variant?: "grid" | "banner";
+  showBuyNow?: boolean;
 }) {
   const { format } = useCurrency();
+  const [visible, setVisible] = useState(() => productHasListingImage(product));
   const { addItem, sessionReady, quantityFor } = useCart();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,6 +58,7 @@ export function SeasonalProductCard({
       {discount !== null && !soldOut && (
         <span className="text-xs font-semibold text-green-600">{discount}% OFF</span>
       )}
+      <OccasionShippingNote product={product} className="basis-full text-xs leading-snug text-slate-600" />
     </div>
   );
 
@@ -60,16 +66,20 @@ export function SeasonalProductCard({
     <div className="mt-3 space-y-2">
       {error && <p className="text-xs text-red-600">{error}</p>}
       <AddToCartControl productSlug={product.slug} disabled={soldOut} />
-      <button
-        type="button"
-        onClick={() => void buyNow()}
-        disabled={soldOut || busy || !sessionReady}
-        className="w-full rounded-full bg-accent text-white font-semibold text-xs sm:text-sm px-3 py-2 sm:py-2.5 hover:opacity-90 disabled:opacity-50"
-      >
-        {soldOut ? "Sold out" : busy ? "Opening checkout..." : "Buy now"}
-      </button>
+      {showBuyNow ? (
+        <button
+          type="button"
+          onClick={() => void buyNow()}
+          disabled={soldOut || busy || !sessionReady}
+          className="w-full rounded-full bg-accent text-white font-semibold text-xs sm:text-sm px-3 py-2 sm:py-2.5 hover:opacity-90 disabled:opacity-50"
+        >
+          {soldOut ? "Sold out" : busy ? "Opening checkout..." : "Buy now"}
+        </button>
+      ) : null}
     </div>
   );
+
+  if (!visible) return null;
 
   if (variant === "banner") {
     return (
@@ -81,6 +91,7 @@ export function SeasonalProductCard({
             staggerKey={product.slug}
             priority
             className="absolute inset-0 h-full w-full"
+            onUnavailable={() => setVisible(false)}
           />
         </Link>
         <div className="min-w-0 flex flex-col justify-center">
@@ -112,6 +123,7 @@ export function SeasonalProductCard({
             alt={imageAlt}
             staggerKey={product.slug}
             className="absolute inset-0 h-full w-full"
+            onUnavailable={() => setVisible(false)}
           />
         </Link>
       </div>

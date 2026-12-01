@@ -44,24 +44,26 @@ export function StandardShippingMinimumNote({
         </p>
       ) : null}
       <p className={`font-semibold text-primary ${compact ? "text-xs sm:text-sm" : ""}`}>
-        {orangeCountyOnly
-          ? "Standard USA delivery · 5 business days · Free shipping on all Orange County products."
-          : USARAKHI_STANDARD_DELIVERY_DETAIL}
+        {orangeCountyOnly && topUpAmount > 0
+          ? `Shipping ${formatMoney(topUpAmount, currency)}`
+          : orangeCountyOnly
+            ? "Standard USA delivery · 5 business days · Free shipping on Orange County Rakhi hampers."
+            : USARAKHI_STANDARD_DELIVERY_DETAIL}
       </p>
       {topUpAmount > 0 ? (
         <p className={`mt-1.5 font-semibold text-emerald-800 ${compact ? "text-xs sm:text-sm" : ""}`}>
           {multiVendor
             ? `Shipping of ${formatMoney(topUpAmount, currency)} will be added unless you add more UsaRakhi products to reach $${USARAKHI_MIN_ORDER_USD}.`
             : orangeCountyOnly
-              ? "Orange County products include free standard shipping."
+              ? `Shipping of ${formatMoney(topUpAmount, currency)} is added for this Orange County product.`
               : `Add ${formatMoney(topUpAmount, currency)} more in products to get free standard shipping.`}
         </p>
       ) : (
         <p className={`mt-1.5 font-semibold text-emerald-700 ${compact ? "text-xs sm:text-sm" : ""}`}>
           {multiVendor
-            ? "UsaRakhi qualifies for free shipping. Orange County ships free."
+            ? "UsaRakhi qualifies for free shipping. Orange County Rakhi hampers ship free."
             : orangeCountyOnly
-              ? "Orange County products include free standard shipping."
+              ? "Orange County Rakhi hampers include free standard shipping."
               : "Your order qualifies for free standard shipping."}
         </p>
       )}

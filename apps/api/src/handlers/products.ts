@@ -14,6 +14,7 @@ import {
   resolveProductImagesForUpsert,
   withForcedOutOfStockInventory,
   prepareStorefrontProducts,
+  isOrangeCountyOccasionProduct,
   isRakhiSeasonPaused,
   sanitizePublicProductCopy,
   withUsarakhiStockShortageNote,
@@ -193,6 +194,14 @@ export async function listProducts(event: APIGatewayProxyEventV2) {
   // Category queries bypass scanAllProducts — heal any paused SKUs in this page too.
   if (items.some((p) => shouldHealUsarakhiInventory(p))) {
     items = await healAllPausedUsarakhiProducts(items);
+  }
+
+  const occasionCategory =
+    category === "orange-county-flowers" ||
+    category === "orange-county-hampers" ||
+    category === "orange-county-cakes";
+  if (!occasionCategory) {
+    items = items.filter((product) => !isOrangeCountyOccasionProduct(product));
   }
 
   items = prepareStorefrontProducts(items);

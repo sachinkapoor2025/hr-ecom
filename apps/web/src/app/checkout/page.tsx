@@ -50,6 +50,8 @@ import {
   cartHasCouponExcludedItems,
   isFlashComboProduct,
   STRIPE_PAYMENTS_ENABLED,
+  orangeCountyCakeQuantity,
+  orangeCountyOccasionFlatShippingUsd,
   resolveCheckoutShippingCharge,
   shippingOptionServiceName,
   expeditedArrivalLabel,
@@ -803,10 +805,14 @@ function CheckoutPageInner() {
         usdInrRate
       );
   /** Prefer per-delivery charge for free mode so shipping shows before address rates load. */
+  const occasionFlat = convert(
+    orangeCountyOccasionFlatShippingUsd(checkoutItems),
+    "USD"
+  );
   const standardShippingCharge = isRetry
     ? retryOrder!.shipping
     : shippingQuote.settingsMode === "pass_through"
-      ? shippingQuote.customerCharge
+      ? shippingQuote.customerCharge + occasionFlat
       : multiShippingQuote.totalCharge;
   const shippingCharge = isRetry
     ? retryOrder!.shipping
@@ -815,6 +821,7 @@ function CheckoutPageInner() {
         standardCharge: standardShippingCharge,
         currency: displayCurrency,
         usdInrRate,
+        cakeQuantity: orangeCountyCakeQuantity(checkoutItems),
       });
   const orderTotal = isRetry
     ? retryOrder!.total
@@ -858,6 +865,7 @@ function CheckoutPageInner() {
             name="last-minute-delivery-checkout"
             multiVendor={cartHasMultipleShippingVendors(checkoutItems)}
             orangeCountyOnly={cartIsOrangeCountyOnly(checkoutItems)}
+            cakeQuantity={orangeCountyCakeQuantity(checkoutItems)}
           />
         ) : null}
 
