@@ -5,7 +5,6 @@ import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
 import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
 import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
-import { CategoryShopIcons } from "@/components/CategoryShopIcons";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
@@ -163,7 +162,6 @@ export default async function HomePage() {
       ))}
       <RecentlyViewedSection fallback={recentlyViewedFallback} />
 
-      <CategoryShopIcons />
       <FlashSaleSection product={flashCombo} />
       <TrustStrip />
       <IndiaBuyerBanner />
