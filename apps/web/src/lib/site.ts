@@ -48,7 +48,7 @@ export const rakhiSetsMenu: {
   ],
 };
 
-/** Valentine's week. The main day keeps `/valentines-day`; the other days have their own pages. */
+/** Valentine's week days in the dropdown. Each day has its own page. */
 export const valentinesWeek = [
   { label: "Rose Day", id: "rose-day" },
   { label: "Propose Day", id: "propose-day" },
@@ -57,7 +57,6 @@ export const valentinesWeek = [
   { label: "Promise Day", id: "promise-day" },
   { label: "Hug Day", id: "hug-day" },
   { label: "Kiss Day", id: "kiss-day" },
-  { label: "Valentine's Day", id: "valentines-day" },
 ] as const;
 
 export function valentinesWeekHref(id: string): string {

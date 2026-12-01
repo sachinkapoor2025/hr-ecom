@@ -5,9 +5,7 @@ import { HomeProductCard } from "@/components/HomeProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
-import { productHasListingImage } from "@/lib/product-listing";
-import { loadProducts } from "@/lib/product-loader";
-import { breadcrumbJsonLd, itemListJsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd, pageMetadata } from "@/lib/seo";
 import { valentinesWeek, valentinesWeekHref } from "@/lib/site";
 import {
   getValentineDayPage,
@@ -24,13 +22,8 @@ export function generateStaticParams() {
   return valentineDayPages().map((day) => ({ day: day.id }));
 }
 
-async function loadDayProducts(day: ValentineDayPage): Promise<Product[]> {
-  const chocolates = await loadProducts({ category: "chocolate-combos" }).catch(() => [] as Product[]);
-  return productsForValentineDay(
-    day.id,
-    loadPicturedOrangeCountyOccasionProducts(),
-    chocolates.filter((product) => product.published !== false && productHasListingImage(product))
-  );
+function loadDayProducts(day: ValentineDayPage): Product[] {
+  return productsForValentineDay(day.id, loadPicturedOrangeCountyOccasionProducts());
 }
 
 export async function generateMetadata({
@@ -52,7 +45,7 @@ export async function generateMetadata({
 export default async function ValentineWeekDayPage({ params }: { params: Promise<{ day: string }> }) {
   const day = getValentineDayPage((await params).day);
   if (!day) notFound();
-  const products = await loadDayProducts(day);
+  const products = loadDayProducts(day);
   const crumbs = [
     { label: "Home", href: "/" },
     { label: "Valentine's Day", href: "/valentines-day" },
@@ -68,11 +61,17 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
             day.h1,
             products.map((product) => ({ name: product.name, path: `/products/${product.slug}` }))
           ),
+          faqJsonLd(day.faqs),
         ]}
       />
       <Breadcrumbs items={crumbs} />
-      <h1 className="text-3xl font-bold text-primary mb-3">{day.h1}</h1>
-      <p className="text-slate-600 mb-8 max-w-3xl">{day.intro}</p>
+      <p className="text-sm font-semibold uppercase tracking-wide text-nav">{day.dateLabel}</p>
+      <h1 className="mt-2 text-3xl font-bold text-primary mb-4">{day.h1}</h1>
+      <div className="mb-8 max-w-3xl space-y-3 text-slate-600">
+        {day.intro.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
       <nav aria-label="Valentine's week" className="mb-8">
         <ul className="flex gap-2 overflow-x-auto pb-2">
           {valentinesWeek.map((item) => (
@@ -91,6 +90,17 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
           ))}
         </ul>
       </nav>
+      {day.stories.map((story) => (
+        <section key={story.heading} className="mb-8 max-w-3xl">
+          <h2 className="text-xl font-semibold text-primary">{story.heading}</h2>
+          <div className="mt-3 space-y-3 text-slate-600">
+            {story.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      ))}
+      <h2 className="mb-4 text-xl font-semibold text-primary">Flowers, cakes, and hampers</h2>
       {products.length > 0 ? (
         <div className="grid grid-cols-2 items-stretch gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map((product) => (
@@ -106,6 +116,19 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
           .
         </p>
       )}
+      <section className="mt-12 max-w-3xl" aria-labelledby="day-faq-heading">
+        <h2 id="day-faq-heading" className="text-xl font-semibold text-primary">
+          Questions about {day.label}
+        </h2>
+        <dl className="mt-4 space-y-4">
+          {day.faqs.map((faq) => (
+            <div key={faq.q}>
+              <dt className="font-semibold text-primary">{faq.q}</dt>
+              <dd className="mt-1 text-slate-600">{faq.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 }
