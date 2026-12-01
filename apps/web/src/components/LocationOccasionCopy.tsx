@@ -1,7 +1,5 @@
-import { christmasPageCopy } from "@/app/christmas/page";
-import { newYearPageCopy } from "@/app/new-year/page";
-import { valentinePageCopy } from "@/app/valentines-day/page";
 import type { SeasonalPageCopy } from "@/components/SeasonalOccasionLanding";
+import { christmasPageCopy, newYearPageCopy, valentinePageCopy } from "@/lib/content/occasion-page-copy";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 
 function OccasionCopy({ copy }: { copy: SeasonalPageCopy }) {
