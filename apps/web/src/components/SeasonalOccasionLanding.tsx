@@ -155,6 +155,7 @@ export function SeasonalOccasionLanding({
         : copy.tone === "valentine"
           ? "Valentine's Day chocolate gift for USA delivery"
           : "New Year gift box for USA delivery";
+  const showBuyNow = copy.tone === "valentine";
 
   const jsonLd = [
     breadcrumbJsonLd([
@@ -248,6 +249,7 @@ export function SeasonalOccasionLanding({
                   key={product.slug}
                   product={product}
                   imageAlt={`${product.name} — ${imageAltSuffix}`}
+                  showBuyNow={showBuyNow}
                 />
               ))}
             </div>
@@ -347,6 +349,7 @@ export function SeasonalOccasionLanding({
               product={featured}
               variant="banner"
               imageAlt={`${featured.name} — ${imageAltSuffix}`}
+              showBuyNow={showBuyNow}
             />
           </div>
         </section>
@@ -383,7 +386,9 @@ export function SeasonalOccasionLanding({
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               "Choose an in-stock gift box on this page. The photo, name, and price are the live catalog.",
-              "Use Add to cart to keep browsing, or Buy now to open checkout with that gift.",
+              showBuyNow
+                ? "Use Add to cart to keep browsing, or Buy now to open checkout with that gift."
+                : "Use Add to cart, then open the cart when you are ready to check out.",
               "Enter the US delivery address and pay with the same Razorpay or Stripe options used sitewide.",
               "We pack the order in the United States and ship it domestically. Standard delivery is 5 business days with free shipping.",
             ].map((step, index) => (

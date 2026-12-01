@@ -16,10 +16,12 @@ export function SeasonalProductCard({
   product,
   imageAlt,
   variant = "grid",
+  showBuyNow = true,
 }: {
   product: Product;
   imageAlt: string;
   variant?: "grid" | "banner";
+  showBuyNow?: boolean;
 }) {
   const { format } = useCurrency();
   const [visible, setVisible] = useState(() => productHasListingImage(product));
@@ -64,14 +66,16 @@ export function SeasonalProductCard({
     <div className="mt-3 space-y-2">
       {error && <p className="text-xs text-red-600">{error}</p>}
       <AddToCartControl productSlug={product.slug} disabled={soldOut} />
-      <button
-        type="button"
-        onClick={() => void buyNow()}
-        disabled={soldOut || busy || !sessionReady}
-        className="w-full rounded-full bg-accent text-white font-semibold text-xs sm:text-sm px-3 py-2 sm:py-2.5 hover:opacity-90 disabled:opacity-50"
-      >
-        {soldOut ? "Sold out" : busy ? "Opening checkout..." : "Buy now"}
-      </button>
+      {showBuyNow ? (
+        <button
+          type="button"
+          onClick={() => void buyNow()}
+          disabled={soldOut || busy || !sessionReady}
+          className="w-full rounded-full bg-accent text-white font-semibold text-xs sm:text-sm px-3 py-2 sm:py-2.5 hover:opacity-90 disabled:opacity-50"
+        >
+          {soldOut ? "Sold out" : busy ? "Opening checkout..." : "Buy now"}
+        </button>
+      ) : null}
     </div>
   );
 

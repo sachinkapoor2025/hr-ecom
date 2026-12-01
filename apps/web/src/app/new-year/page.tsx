@@ -23,7 +23,7 @@ const copy: SeasonalPageCopy = {
   intro: [
     "Welcome the New Year 2027 by sharing happiness, love and warm wishes with the people who matter most. Even if your family and friends are miles away, you can make their celebrations special with thoughtful surprises. With UsaRakhi, you can send New Year gifts to USA from anywhere and make every New Year celebration more memorable.",
     "Explore chocolate combos, dry fruit combos, and sweet combos for your loved ones across the United States. Whether you want to surprise your parents, send warm wishes to your siblings, or make your partner feel special, product names stay as they are in the shop, and each page lists what is packed inside.",
-    "Make the beginning of 2027 unforgettable with gifts delivered to your loved ones in the USA. New Year’s Day is Friday, January 1, 2027. Add to cart and Buy now use the same checkout as the rest of UsaRakhi. If you need a box before the year turns, the Christmas page lists gifts for December 25.",
+    "Make the beginning of 2027 unforgettable with gifts delivered to your loved ones in the USA. New Year’s Day is Friday, January 1, 2027. Add to cart uses the same checkout as the rest of UsaRakhi. If you need a box before the year turns, the Christmas page lists gifts for December 25.",
   ],
   introLinks: [
     { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
@@ -50,7 +50,7 @@ const copy: SeasonalPageCopy = {
   ],
   bannerHeading: "Send a box before the year turns",
   bannerText:
-    "The featured New Year gift is in stock now. Buy now opens the standard checkout, with Razorpay for USD and INR and Stripe for USD cards.",
+    "The featured New Year gift is in stock now. Add to cart, then check out with Razorpay for USD and INR or Stripe for USD cards.",
   stories: [
     {
       id: "send-online",
@@ -103,7 +103,7 @@ const copy: SeasonalPageCopy = {
         },
         {
           title: "New Year gifts for boyfriend and girlfriend",
-          text: "Celebrate your relationship with chocolates or a hamper, and remind your partner how much they mean to you. Buy now opens checkout with that gift.",
+          text: "Celebrate your relationship with chocolates or a hamper, and remind your partner how much they mean to you. Add to cart, then check out with that gift.",
         },
         {
           title: "New Year gifts for friends",
@@ -135,7 +135,7 @@ const copy: SeasonalPageCopy = {
         },
         {
           title: "Convenient online ordering",
-          text: "Select your preferred gift and place your order online from home. Add to cart keeps browsing. Buy now opens checkout with that gift.",
+          text: "Select your preferred gift and place your order online from home. Add to cart keeps browsing until you check out.",
         },
         {
           title: "Surprise your loved ones",
@@ -176,7 +176,7 @@ const copy: SeasonalPageCopy = {
     },
     {
       q: "How can I surprise my family in USA on New Year?",
-      a: "Order an in-stock chocolate, dry fruit, sweet box, or hamper and use Buy now to open checkout. New Year’s Day is Friday, January 1, 2027. Order in mid-December so the parcel is not left against Christmas and New Year carrier holidays. We do not guarantee a specific arrival date.",
+      a: "Order an in-stock chocolate, dry fruit, sweet box, or hamper and use Add to cart. New Year’s Day is Friday, January 1, 2027. Order in mid-December so the parcel is not left against Christmas and New Year carrier holidays. We do not guarantee a specific arrival date.",
     },
     {
       q: "Can I send New Year gifts to different cities in the USA?",

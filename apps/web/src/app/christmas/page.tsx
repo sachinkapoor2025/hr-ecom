@@ -23,7 +23,7 @@ const copy: SeasonalPageCopy = {
   intro: [
     "Christmas is a wonderful time to celebrate love, togetherness and happiness with family and friends. Even when your loved ones are miles away, you can make them feel special with thoughtful surprises. With UsaRakhi, you can send Christmas gifts to USA from India or anywhere in the world and make the festive season more memorable.",
     "Explore chocolate combos, dry fruit combos, sweet combos, and gift hampers for your loved ones across the United States. Whether you want to surprise your parents, send Christmas wishes to your siblings, or make your partner feel special, every box on this page is in stock for domestic USA delivery. Names, photos, and prices match the product pages.",
-    "Celebrate Christmas 2026 by sharing happiness and making your loved ones feel closer, no matter how far away they are. Christmas Day is Friday, December 25. Use Add to cart or Buy now, and pay in USD or INR. The New Year page lists celebration boxes from this same catalog.",
+    "Celebrate Christmas 2026 by sharing happiness and making your loved ones feel closer, no matter how far away they are. Christmas Day is Friday, December 25. Use Add to cart, then check out and pay in USD or INR. The New Year page lists celebration boxes from this same catalog.",
   ],
   introLinks: [
     { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
@@ -136,7 +136,7 @@ const copy: SeasonalPageCopy = {
         },
         {
           title: "Convenient online ordering",
-          text: "Select your preferred gift and place your order online. Add to cart keeps browsing. Buy now opens checkout.",
+          text: "Select your preferred gift and place your order online. Add to cart keeps browsing until you check out.",
         },
         {
           title: "Surprise your loved ones",
@@ -181,7 +181,7 @@ const copy: SeasonalPageCopy = {
     },
     {
       q: "How can I surprise someone in USA on Christmas?",
-      a: "Choose an in-stock chocolate, dry fruit, or sweet box and use Buy now to open checkout. Add to cart if you want more than one box. Christmas Day 2026 is Friday, December 25. Ordering by mid-December leaves a clearer window. Carrier schedules around the holiday can still add a day, and we do not promise a guaranteed arrival date.",
+      a: "Choose an in-stock gift and use Add to cart. Open the cart when you want more than one gift or you are ready to check out. Christmas Day 2026 is Friday, December 25. Ordering by mid-December leaves a clearer window. Carrier schedules around the holiday can still add a day, and we do not promise a guaranteed arrival date.",
     },
   ],
   otherOccasion: {
