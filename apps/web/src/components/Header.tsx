@@ -13,6 +13,7 @@ import {
   rakhiSetsMenu,
   valentinesWeek,
   valentinesWeekHref,
+  whatsappChatUrl,
 } from "@/lib/site";
 import { SearchBar } from "@/components/SearchBar";
 import { SiteLogoLink } from "@/components/SiteLogo";
@@ -683,6 +684,27 @@ export function Header() {
                     ))}
                   </div>
                 )}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 px-1 pb-2">
+                <button
+                  type="button"
+                  className="rounded-lg bg-primary px-3 py-3 text-sm font-semibold text-white"
+                  onClick={() => {
+                    closeMenu();
+                    window.dispatchEvent(new Event("usarakhi-open-chat"));
+                  }}
+                >
+                  Chat
+                </button>
+                <a
+                  href={whatsappChatUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMenu}
+                  className="rounded-lg bg-[#25D366] px-3 py-3 text-center text-sm font-semibold text-white"
+                >
+                  WhatsApp
+                </a>
               </div>
             </nav>
           </aside>
