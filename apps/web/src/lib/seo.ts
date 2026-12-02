@@ -513,9 +513,7 @@ export function contactPageJsonLd() {
     "@type": "ContactPage",
     name: `Contact ${site.name}`,
     url: canonical("/contact"),
-    description: isRakhiContentHidden()
-      ? `Contact ${site.name} for Diwali and Bhai Dooj gift delivery and order help.`
-      : `Contact ${site.name} for Rakhi delivery support and Raksha Bandhan order help.`,
+    description: `Contact ${site.name} for flowers, cakes, hampers, and festive gift delivery in the USA.`,
     mainEntity: { "@id": `${siteUrl}/#organization` },
   };
 }

@@ -1,174 +1,184 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
-import { site, usCityLinks } from "@/lib/site";
+import { cityNavHref, site, usCityLinks } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, canonical } from "@/lib/seo";
-import { RAKHI_DELIVERY_MESSAGING, USARAKHI_MIN_ORDER_USD } from "@hr-ecom/shared";
-import { RakhiDeliveryBulletList } from "@/components/RakhiDeliveryBulletList";
+import {
+  ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
+  ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
+  ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
+  ORANGE_COUNTY_FLOWER_SHIPPING_USD,
+  ORANGE_COUNTY_HAMPER_SHIPPING_USD,
+  USARAKHI_MIN_ORDER_USD,
+} from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Diwali and Bhai Dooj Shipping & Delivery in the USA",
+  title: "Shipping Policy — Flowers, Cakes, and Gift Delivery in the USA",
   description:
-    "UsaRakhi ships Diwali and Bhai Dooj gifts inside the USA. Standard delivery is 5 business days, with free shipping.",
+    "UsaRakhi shipping policy for flowers, cakes, hampers, and festive gifts. See processing time, delivery estimates, and the shipping charge for each product type.",
   path: "/shipping",
 });
 
-const festivalDeliveryWindows = [
-  {
-    label: "Diwali 2026",
-    orderBy: "Before November 8, 2026",
-    notes: "Standard delivery is 5 business days after dispatch. Order early enough for sweets and hampers to arrive before Diwali.",
-  },
-  {
-    label: "Bhai Dooj 2026",
-    orderBy: "Before November 10, 2026",
-    notes: "Bhai Dooj gifts use the same domestic window. A 5-business-day shipment should be ordered ahead of the celebration.",
-  },
-  {
-    label: "Orange County products",
-    orderBy: "Order now",
-    notes: "Standard USA delivery, with free shipping on those products.",
-  },
+const hamperRates = [
+  { sku: "TFCC2608", name: "Festive Flavors Collection" },
+  { sku: "TFCC2609", name: "Festive Flavors & Gold" },
+  { sku: "TFWGC2616", name: "Happy Candy Box" },
+  { sku: "TFWGC2617", name: "The Ultimate Chocolate Treat" },
+  { sku: "TFWGC2619", name: "Gourmet Bliss Gift Basket" },
 ] as const;
 
-function festivalShippingJsonLd() {
+function money(amount: number): string {
+  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+}
+
+function shippingPolicyJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: "How to send Diwali and Bhai Dooj gifts to a US address",
+    "@type": "WebPage",
+    name: "Shipping policy",
     description:
-      "Order Diwali gift combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers for delivery in the United States.",
-    totalTime: "P5D",
-    step: [
-      {
-        "@type": "HowToStep",
-        position: 1,
-        name: "Choose a festive gift",
-        text: "Browse Diwali gift combos, Bhai Dooj gifts, sweet boxes, chocolate combos, dry fruit hampers, and pooja sets.",
-        url: canonical("/products"),
-      },
-      {
-        "@type": "HowToStep",
-        position: 2,
-        name: "Add the gift to your cart",
-        text: "Check the included list on the product page so you know which sweets, chocolates, dry fruits, or pooja items are packed.",
-      },
-      {
-        "@type": "HowToStep",
-        position: 3,
-        name: "Enter the US delivery address",
-        text: "At checkout, enter the recipient's full United States address, including city, state, and ZIP code.",
-        url: canonical("/shipping"),
-      },
-      {
-        "@type": "HowToStep",
-        position: 4,
-        name: "Pay securely",
-        text: "Pay with Razorpay in USD or INR. Card numbers are not stored on UsaRakhi.",
-      },
-      {
-        "@type": "HowToStep",
-        position: 5,
-        name: "Track the domestic shipment",
-        text: "UsaRakhi ships inside the United States. Standard delivery is 5 business days after dispatch.",
-      },
-    ],
+      "Processing time, delivery estimates, and shipping charges for UsaRakhi gifts delivered inside the United States.",
+    url: canonical("/shipping"),
   };
 }
 
 export default function ShippingPage() {
-  const budget = createInlineLinkBudget(3);
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
-      <JsonLd data={festivalShippingJsonLd()} />
-      <h1 className="text-3xl font-bold text-primary mb-6">Diwali and Bhai Dooj Shipping</h1>
+      <JsonLd data={shippingPolicyJsonLd()} />
+      <h1 className="text-3xl font-bold text-primary mb-6">Shipping Policy</h1>
       <div className="space-y-6 text-slate-700 leading-relaxed">
         <p>
-          {applyInlineLinks(
-            `${site.name} delivers Diwali gift combos and Bhai Dooj gifts to all 50 United States with domestic US fulfillment. Sweets, chocolates, dry fruit hampers, and pooja sets ship inside America, so the recipient is not waiting on international customs.`,
-            [
-              { phrase: "Diwali gift combos", href: "/diwali-to-usa" },
-              { phrase: "Bhai Dooj gifts", href: "/bhai-dooj-to-usa" },
-              { phrase: "dry fruit hampers", href: "/dry-fruit-combos-to-usa" },
-            ],
-            budget
-          )}
+          {site.name} ships flowers, cakes, gourmet hampers, and festive gifts to all 50 United States. Orders are
+          packed in the United States and sent as domestic parcels. Family ordering from India or anywhere else
+          enters a US delivery address at checkout.
         </p>
-        <h2 className="text-xl font-bold text-primary">Shipping options</h2>
-        <p className="text-sm font-semibold text-slate-900">
-          {RAKHI_DELIVERY_MESSAGING.lastMinuteNote}
+
+        <h2 className="text-xl font-bold text-primary">Processing time</h2>
+        <p>
+          Most orders are prepared on the same business day or the next business day. Weekends are not processing
+          days. The estimated arrival date at checkout includes this packing time plus the transit time for the
+          method you select.
         </p>
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-slate-800">
-          <RakhiDeliveryBulletList
-            items={RAKHI_DELIVERY_MESSAGING.shippingBullets}
-            highlightFirst
-          />
-        </div>
-        <h2 className="text-xl font-bold text-primary">Shipping rates</h2>
+
+        <h2 className="text-xl font-bold text-primary">Delivery estimates</h2>
+        <p>
+          The same standard estimate applies in every US state and city, including California, New York, Texas,
+          Florida, and New Jersey. A rural route, a missing apartment number, or a carrier delay can add time. We
+          do not guarantee a specific calendar date.
+        </p>
         <ul className="list-disc list-inside space-y-2">
           <li>
-            <strong>Standard USA delivery</strong> — 5 business days.{" "}
-            <strong>Free Shipping</strong>. Carts
-            below ${USARAKHI_MIN_ORDER_USD} pay the remaining amount as shipping.
+            <strong>Flowers, hampers, and other gifts</strong> — about 5 business days in transit after the order
+            leaves our team.
           </li>
           <li>
-            <strong>Orange County products</strong> — free shipping on all of those products.
-          </li>
-          <li>
-            <strong>Mixed carts</strong> (Orange County and UsaRakhi in the same order) — shipping is
-            calculated separately. UsaRakhi needs a ${USARAKHI_MIN_ORDER_USD}{" "}
-            minimum; Orange County ships free.
+            <strong>Cakes</strong> — the delivery method you choose at checkout: Next Day, 2nd Day, or Saturday
+            Next Day. Saturday 2nd Day is not offered.
           </li>
         </ul>
-        <h2 className="text-xl font-bold text-primary">Diwali and Bhai Dooj 2026 delivery timing</h2>
+
+        <h2 className="text-xl font-bold text-primary">Shipping charges</h2>
         <p>
-          Diwali 2026 is <strong>November 8</strong>, and Bhai Dooj is <strong>November 10</strong>. Standard
-          delivery is 5 business days after dispatch, so place the order early enough for the celebration.
+          Free shipping is shown only when it applies. The product page, cart, and checkout use these same rates.
+          A cart with more than one type of gift adds each applicable charge.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm border border-slate-200 rounded-lg">
             <thead>
               <tr className="bg-slate-50">
-                <th className="text-left p-3 border-b">Window</th>
-                <th className="text-left p-3 border-b">Order by</th>
-                <th className="text-left p-3 border-b">Notes</th>
+                <th className="text-left p-3 border-b">Product</th>
+                <th className="text-left p-3 border-b">Shipping charge</th>
+                <th className="text-left p-3 border-b">Delivery</th>
               </tr>
             </thead>
             <tbody>
-              {festivalDeliveryWindows.map((d) => (
-                <tr key={d.label} className="border-b border-slate-100">
-                  <td className="p-3 font-medium">{d.label}</td>
-                  <td className="p-3">{d.orderBy}</td>
-                  <td className="p-3">{d.notes}</td>
-                </tr>
-              ))}
+              <tr className="border-b border-slate-100">
+                <td className="p-3 font-medium">UsaRakhi gifts</td>
+                <td className="p-3">
+                  Free at {money(USARAKHI_MIN_ORDER_USD)} or more. Below that, the difference is added as shipping.
+                </td>
+                <td className="p-3">5 business days in transit</td>
+              </tr>
+              <tr className="border-b border-slate-100">
+                <td className="p-3 font-medium">Flowers and bouquets</td>
+                <td className="p-3">{money(ORANGE_COUNTY_FLOWER_SHIPPING_USD)} per arrangement</td>
+                <td className="p-3">5 business days in transit</td>
+              </tr>
+              {hamperRates.map((hamper) => {
+                const amount = ORANGE_COUNTY_HAMPER_SHIPPING_USD[hamper.sku] ?? 0;
+                return (
+                  <tr key={hamper.sku} className="border-b border-slate-100">
+                    <td className="p-3 font-medium">{hamper.name}</td>
+                    <td className="p-3">{amount === 0 ? "Free shipping" : `${money(amount)} per hamper`}</td>
+                    <td className="p-3">5 business days in transit</td>
+                  </tr>
+                );
+              })}
+              <tr>
+                <td className="p-3 font-medium">Cakes</td>
+                <td className="p-3">
+                  Chosen at checkout, per cake: Next Day {money(ORANGE_COUNTY_CAKE_NEXT_DAY_USD)}, 2nd Day{" "}
+                  {money(ORANGE_COUNTY_CAKE_SECOND_DAY_USD)}, Saturday Next Day{" "}
+                  {money(ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD)}.
+                </td>
+                <td className="p-3">The cake method you select</td>
+              </tr>
             </tbody>
           </table>
         </div>
-        <h2 className="text-xl font-bold text-primary">Ordering from outside the USA</h2>
         <p>
-          Family in India, the United Kingdom, Canada, Australia, and worldwide can order on {site.domain}. Enter the
-          recipient&apos;s <strong>US delivery address</strong> at checkout. We pack and ship the gift inside the
-          United States.
+          Cake delivery is a separate charge. It is added on top of any flower or hamper shipping in the same
+          order, and it is not covered by the UsaRakhi {money(USARAKHI_MIN_ORDER_USD)} free-shipping rule.
         </p>
-        <h2 className="text-xl font-bold text-primary">Packaging</h2>
+
+        <h2 className="text-xl font-bold text-primary">Holiday and peak-season delays</h2>
         <p>
-          Diwali and Bhai Dooj gifts are packed so they are ready to give. A box may include traditional
-          sweets, chocolates, dry fruits, or pooja items. The product page lists exactly what is inside.
+          Christmas, New Year, and Valentine&apos;s week are busy for carriers. A winter storm or a holiday
+          closure can move an arrival past the usual estimate. Order several business days before the date that
+          matters. Christmas Day is December 25, New Year&apos;s Day is January 1, and Valentine&apos;s Day is
+          February 14.
         </p>
-        <h2 className="text-xl font-bold text-primary">Cities we deliver to</h2>
-        <p>Popular destinations for Diwali and Bhai Dooj gifts include:</p>
+
+        <h2 className="text-xl font-bold text-primary">Order tracking</h2>
+        <p>
+          After the parcel is handed to the carrier, tracking is sent to the email used at checkout. You can also
+          open{" "}
+          <Link href="/account" className="text-nav font-semibold hover:underline">
+            My Account
+          </Link>{" "}
+          with that email. If a tracking update is unclear,{" "}
+          <Link href="/contact" className="text-nav font-semibold hover:underline">
+            contact us
+          </Link>{" "}
+          with the order number.
+        </p>
+
+        <h2 className="text-xl font-bold text-primary">Where we deliver</h2>
+        <p>Delivery is to United States addresses only. Popular destinations include:</p>
         <ul className="flex flex-wrap gap-2">
-          {usCityLinks.map((c) => (
-            <li key={c.slug} className="text-sm text-slate-700">
-              {c.label}
+          {usCityLinks.map((city) => (
+            <li key={city.slug}>
+              <Link href={cityNavHref(city)} className="text-sm text-nav hover:underline">
+                {city.label}
+              </Link>
             </li>
           ))}
         </ul>
-        <p className="pt-4">
-          Need help? <Link href="/contact" className="text-nav hover:underline">Contact us</Link> or read our{" "}
-          <Link href="/faq" className="text-nav hover:underline">FAQ</Link>.
+        <p>
+          Shop{" "}
+          <Link href="/valentines-day" className="text-nav font-semibold hover:underline">
+            Valentine&apos;s gifts
+          </Link>
+          ,{" "}
+          <Link href="/christmas" className="text-nav font-semibold hover:underline">
+            Christmas gifts
+          </Link>
+          , or{" "}
+          <Link href="/new-year" className="text-nav font-semibold hover:underline">
+            New Year gifts
+          </Link>
+          .
         </p>
       </div>
     </div>

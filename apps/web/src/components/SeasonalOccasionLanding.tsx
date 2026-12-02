@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@hr-ecom/shared";
+import { ORANGE_COUNTY_FLOWER_SHIPPING_USD, type Product } from "@hr-ecom/shared";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { SeasonalProductCard } from "@/components/SeasonalProductCard";
@@ -153,7 +153,7 @@ export function SeasonalOccasionLanding({
         : copy.tone === "bhai-dooj"
           ? "Bhai Dooj gift box for USA delivery"
         : copy.tone === "valentine"
-          ? "Valentine's Day chocolate gift for USA delivery"
+          ? "Valentine's Day gift for USA delivery"
           : "New Year gift box for USA delivery";
   const showBuyNow = copy.tone === "valentine";
 
@@ -222,13 +222,17 @@ export function SeasonalOccasionLanding({
             </div>
             <div className="flex flex-wrap gap-3">
               <a href="#gifts" className="px-6 py-3 bg-accent text-white font-semibold rounded-lg hover:opacity-90">
-                Shop gift boxes
+                {copy.tone === "valentine" ? "Shop Valentine's gifts" : "Shop gift boxes"}
               </a>
               <Link href="/shipping" className="px-6 py-3 bg-white text-primary font-semibold rounded-lg hover:bg-white/90">
                 Shipping details
               </Link>
             </div>
-            <p className="mt-5 text-sm text-white/80">{deliveryClaims.standard}</p>
+            <p className="mt-5 text-sm text-white/80">
+              {copy.tone === "valentine"
+                ? `Flower shipping is $${ORANGE_COUNTY_FLOWER_SHIPPING_USD}. Some hampers ship free. Cakes have a separate delivery charge at checkout.`
+                : deliveryClaims.standard}
+            </p>
           </div>
           <HeroCollage products={visibleProducts} occasion={copy.breadcrumb} />
         </div>
@@ -390,7 +394,7 @@ export function SeasonalOccasionLanding({
                 ? "Use Add to cart to keep browsing, or Buy now to open checkout with that gift."
                 : "Use Add to cart, then open the cart when you are ready to check out.",
               "Enter the US delivery address and pay with the same Razorpay or Stripe options used sitewide.",
-              "We pack the order in the United States and ship it domestically. Standard delivery is 5 business days with free shipping.",
+              "We pack the order in the United States and ship it domestically. The shipping charge is confirmed at checkout. Cakes have their own delivery charge.",
             ].map((step, index) => (
               <li key={step} className="rounded-xl bg-white border border-slate-200 p-4">
                 <p className="text-nav font-bold mb-2">0{index + 1}</p>

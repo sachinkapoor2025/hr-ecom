@@ -8,7 +8,7 @@ import { useCart } from "@/lib/cart-context";
 import { useAuth, useApiClient } from "@/lib/auth-context";
 import { useCurrency, type DisplayCurrency } from "@/lib/currency-context";
 import { useSessionId, useDebouncedLeadCapture, useLeadCapture } from "@/lib/session";
-import { trackCheckoutStart, trackPurchase } from "@/lib/track";
+import { trackCheckoutStart, trackPurchase, trackAddPaymentInfo } from "@/lib/track";
 import { getAttributionSnapshotForCheckout } from "@/lib/attribution-store";
 import Script from "next/script";
 import {
@@ -342,8 +342,8 @@ function CheckoutPageInner() {
       const lineCurrency = (item.currency ?? "USD") as DisplayCurrency;
       return sum + convert(cartLineUnitTotal(item) * item.quantity, lineCurrency);
     }, 0);
-    trackCheckoutStart(value);
-  }, [cart, convert]);
+    trackCheckoutStart(value, displayCurrency);
+  }, [cart, convert, displayCurrency]);
 
   useEffect(() => {
     if (addressPrefilled.current || !sessionId) return;
@@ -1041,8 +1041,12 @@ function CheckoutPageInner() {
               {!isRetry ? (
                 <p className="text-[11px] text-slate-500 leading-snug">
                   {cartHasMultipleShippingVendors(checkoutItems)
-                    ? "Standard USA delivery · 5 business days. UsaRakhi: Free Shipping. Orange County: free shipping on all products."
-                    : "Standard USA delivery · 5 business days · Free Shipping."}
+                    ? "Shipping is calculated separately. UsaRakhi orders of $15 or more ship free. Flowers, paid hampers, and cakes add the charge shown on the product. Cake delivery is the method selected above."
+                    : orangeCountyCakeQuantity(checkoutItems) > 0
+                      ? "Cake delivery is charged separately for the method you select. It is not included in free shipping."
+                      : shippingCharge > 0
+                        ? "This shipping charge matches the flower or hamper rate. Free shipping applies only where the product says shipping is free."
+                        : "Standard USA delivery · 5 business days. This order qualifies for free shipping."}
                 </p>
               ) : null}
               <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
@@ -1082,6 +1086,7 @@ function CheckoutPageInner() {
                   setStripeCheckout(null);
                   setRazorpayPayment(null);
                   setError("");
+                  trackAddPaymentInfo(orderTotal, displayCurrency, method);
                 }}
                 checkoutCurrency={displayCurrency}
               />

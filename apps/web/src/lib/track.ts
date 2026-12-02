@@ -210,20 +210,85 @@ export function beginPageTiming(path?: string): void {
   pageEnteredAt = Date.now();
 }
 
+const recentGa4 = new Map<string, number>();
+
+function ga4Once(key: string, windowMs = 2000): boolean {
+  const at = Date.now();
+  const previous = recentGa4.get(key);
+  if (previous && at - previous < windowMs) return false;
+  recentGa4.set(key, at);
+  return true;
+}
+
+type Ga4Item = {
+  item_id: string;
+  item_name?: string;
+  price?: number;
+  quantity?: number;
+};
+
+function pushGa4Event(
+  name: string,
+  params: Record<string, unknown>,
+  dedupeKey?: string
+): void {
+  if (typeof window === "undefined") return;
+  if (dedupeKey && !ga4Once(dedupeKey)) return;
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ ecommerce: null });
+    window.dataLayer.push({ event: name, ecommerce: params });
+    window.gtag?.("event", name, params);
+  } catch {
+    /* analytics must never break UX */
+  }
+}
+
+function purchaseAlreadySent(orderId: string): boolean {
+  const key = `ga4-purchase:${orderId}`;
+  try {
+    if (sessionStorage.getItem(key)) return true;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 export const trackPageView = (path?: string) => {
   getClientMetadata();
   track({ type: EVENT_TYPES.PAGE_VIEW, path, immediate: true });
   beginPageTiming(path);
 };
-export const trackProductView = (productSlug: string) =>
-  track({ type: EVENT_TYPES.PRODUCT_VIEW, productSlug });
+
+export function trackProductView(product: {
+  slug: string;
+  name?: string;
+  price?: number;
+  currency?: string;
+}): void {
+  track({ type: EVENT_TYPES.PRODUCT_VIEW, productSlug: product.slug });
+  const currency = product.currency === "INR" ? "INR" : "USD";
+  pushGa4Event(
+    "view_item",
+    {
+      currency,
+      value: product.price,
+      items: [{ item_id: product.slug, item_name: product.name, price: product.price, quantity: 1 }],
+    },
+    `view_item:${product.slug}`
+  );
+}
+
 export const trackSearch = (query: string, resultCount: number) =>
   track({ type: EVENT_TYPES.SEARCH, query, resultCount });
+
 export const trackCartAdd = (
   productSlug: string,
   value?: number,
-  contact?: { name?: string; email?: string; phone?: string }
-) =>
+  contact?: { name?: string; email?: string; phone?: string },
+  item?: Ga4Item
+) => {
   track({
     type: EVENT_TYPES.CART_ADD,
     productSlug,
@@ -235,10 +300,40 @@ export const trackCartAdd = (
     },
     immediate: true,
   });
+  pushGa4Event(
+    "add_to_cart",
+    {
+      currency: "USD",
+      value,
+      items: [item ?? { item_id: productSlug, price: value, quantity: 1 }],
+    },
+    `add_to_cart:${productSlug}:${value ?? 0}`
+  );
+};
+
 export const trackCartRemove = (productSlug: string) =>
   track({ type: EVENT_TYPES.CART_REMOVE, productSlug });
-export const trackCheckoutStart = (value?: number) =>
+
+export const trackCheckoutStart = (value?: number, currency?: string) => {
   track({ type: EVENT_TYPES.CHECKOUT_START, value, immediate: true });
+  pushGa4Event(
+    "begin_checkout",
+    { currency: currency === "INR" ? "INR" : "USD", value },
+    "begin_checkout"
+  );
+};
+
+export function trackAddPaymentInfo(value: number | undefined, currency: string, paymentType: string): void {
+  pushGa4Event(
+    "add_payment_info",
+    {
+      currency: currency === "INR" ? "INR" : "USD",
+      value,
+      payment_type: paymentType,
+    },
+    `add_payment_info:${paymentType}`
+  );
+}
 
 declare global {
   interface Window {
@@ -250,45 +345,38 @@ declare global {
   }
 }
 
-/** Fire purchase to GTM, GA4, Meta Pixel, and Bing UET (when loaded). */
-function pushPurchaseToAdPixels(value: number, metadata?: Record<string, string>): void {
+/** Fire purchase once per order to GA4, Google Ads, Meta, and Bing. */
+function pushPurchaseToAdPixels(
+  value: number,
+  metadata?: Record<string, string>,
+  items?: Ga4Item[]
+): void {
   if (typeof window === "undefined") return;
+  const transactionId = metadata?.orderId;
 
   const currency = metadata?.currency === "INR" ? "INR" : "USD";
-  const transactionId = metadata?.orderId;
-  const payload = { value, currency, transaction_id: transactionId };
+  const payload = {
+    value,
+    currency,
+    transaction_id: transactionId,
+    items,
+  };
 
+  pushGa4Event("purchase", payload);
   try {
-    window.dataLayer?.push({
-      event: "purchase",
-      ecommerce: {
-        transaction_id: transactionId,
-        value,
-        currency,
-      },
+    window.gtag?.("event", "conversion_event_purchase_2", {
+      value,
+      currency,
+      transaction_id: transactionId,
     });
   } catch {
-    /* analytics must never break UX */
-  }
-
-  try {
-    window.gtag?.("event", "purchase", payload);
-  } catch {
     /* ignore */
   }
-
-  try {
-    window.gtag?.("event", "conversion_event_purchase_2", payload);
-  } catch {
-    /* ignore */
-  }
-
   try {
     window.fbq?.("track", "Purchase", { value, currency });
   } catch {
     /* ignore */
   }
-
   try {
     window.uetq?.push("event", "purchase", { revenue_value: value, currency });
   } catch {
@@ -296,9 +384,14 @@ function pushPurchaseToAdPixels(value: number, metadata?: Record<string, string>
   }
 }
 
-export const trackPurchase = (value?: number, metadata?: Record<string, string>) => {
+export const trackPurchase = (
+  value?: number,
+  metadata?: Record<string, string>,
+  items?: Ga4Item[]
+) => {
+  if (metadata?.orderId && purchaseAlreadySent(metadata.orderId)) return;
   if (typeof value === "number" && Number.isFinite(value)) {
-    pushPurchaseToAdPixels(value, metadata);
+    pushPurchaseToAdPixels(value, metadata, items);
   }
   track({ type: EVENT_TYPES.PURCHASE, value, metadata, immediate: true });
 };

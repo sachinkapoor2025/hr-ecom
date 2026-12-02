@@ -40,14 +40,14 @@ export function StandardShippingMinimumNote({
         >
           You selected products from different vendors — shipping is calculated separately.
           UsaRakhi needs a ${USARAKHI_MIN_ORDER_USD} minimum (remaining amount is added as
-          shipping). Orange County products always ship free.
+          shipping). Flowers, paid hampers, and cakes keep the charge shown on the product.
         </p>
       ) : null}
       <p className={`font-semibold text-primary ${compact ? "text-xs sm:text-sm" : ""}`}>
         {orangeCountyOnly && topUpAmount > 0
           ? `Shipping ${formatMoney(topUpAmount, currency)}`
           : orangeCountyOnly
-            ? "Standard USA delivery · 5 business days · Free shipping on Orange County Rakhi hampers."
+            ? "Standard USA delivery · 5 business days."
             : USARAKHI_STANDARD_DELIVERY_DETAIL}
       </p>
       {topUpAmount > 0 ? (
@@ -61,9 +61,9 @@ export function StandardShippingMinimumNote({
       ) : (
         <p className={`mt-1.5 font-semibold text-emerald-700 ${compact ? "text-xs sm:text-sm" : ""}`}>
           {multiVendor
-            ? "UsaRakhi qualifies for free shipping. Orange County Rakhi hampers ship free."
+            ? "UsaRakhi qualifies for free shipping. Other products use the shipping shown on each product."
             : orangeCountyOnly
-              ? "Orange County Rakhi hampers include free standard shipping."
+              ? "Shipping is free on this order."
               : "Your order qualifies for free standard shipping."}
         </p>
       )}

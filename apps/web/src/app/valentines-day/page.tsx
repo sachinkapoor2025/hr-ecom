@@ -12,12 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const products = loadPicturedOrangeCountyOccasionProducts();
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
-    title: "Valentine's Day Gifts to USA | Chocolate Delivery",
+    title: "Valentine's Day Gifts to USA | Flowers, Cakes, and Hampers",
     description:
-      "Send Valentine's Day chocolates to the USA. Shop in-stock chocolate boxes with domestic delivery from UsaRakhi.",
+      "Send Valentine's Day flowers, bouquets, cakes, and gift hampers to the USA. Chocolate treats are in the hamper section. Domestic delivery from UsaRakhi.",
     path: "/valentines-day",
     keywords:
-      "Valentine's Day gifts to USA, send Valentine chocolates to USA, Valentine gift delivery USA, chocolate gifts USA, UsaRakhi",
+      "Valentine's Day gifts to USA, Valentine flowers USA, Valentine cakes USA, Valentine hampers, send Valentine gifts to USA, UsaRakhi",
     ...(ogImage ? { ogImage } : {}),
   });
 }

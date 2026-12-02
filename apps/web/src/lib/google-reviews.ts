@@ -47,7 +47,6 @@ function fallbackReviews(): GoogleReviewsPayload {
       rating: t.rating,
       text: t.text,
       dateLabel: t.timeAgo,
-      profilePhotoUrl: t.image,
       fromGoogle: false,
     }));
   return {
@@ -120,7 +119,6 @@ export async function getGoogleReviews(): Promise<GoogleReviewsPayload> {
         rating: Math.min(5, Math.max(1, Math.round(r.rating ?? 5))),
         text: r.text?.trim() || "",
         dateLabel: formatReviewDate(r.time, r.relative_time_description),
-        profilePhotoUrl: r.profile_photo_url,
         fromGoogle: true,
       }));
 

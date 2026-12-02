@@ -140,15 +140,15 @@ export const ORANGE_COUNTY_CHECKOUT_SHIPPING_OPTIONS = STANDARD_CHECKOUT_SHIPPIN
 export const RAKHI_LAST_MINUTE_GUARANTEE = USARAKHI_STANDARD_DELIVERY_DETAIL;
 
 export const ORANGE_COUNTY_SHIPPING_BULLETS = [
-  "Standard USA delivery",
-  "5 business days",
-  "Free shipping on all Orange County products",
+  "Standard USA delivery to all 50 states",
+  "5 business days in transit for flowers, hampers, and other gifts",
+  "Cakes use a separate delivery charge chosen at checkout",
 ] as const;
 
 export const MIXED_VENDOR_SHIPPING_BULLETS = [
   "Shipping is calculated separately for each vendor",
-  "UsaRakhi: Free Shipping",
-  "Orange County: free shipping on all products",
+  "UsaRakhi: free standard shipping on orders of $15 or more",
+  "Flowers, paid hampers, and cakes use the charge shown on the product",
 ] as const;
 
 type ShippingCartItem = {

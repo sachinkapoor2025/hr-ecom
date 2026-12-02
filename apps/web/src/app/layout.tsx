@@ -10,7 +10,6 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { TrackingProvider } from "@/components/TrackingProvider";
 import { JsonLd } from "@/components/JsonLd";
-import { PricesDroppedStrip } from "@/components/PricesDroppedStrip";
 import { ClientDeferredWidgets } from "@/components/ClientDeferredWidgets";
 import { AnalyticsScripts, GoogleAnalytics } from "@/components/AnalyticsScripts";
 import { publicSiteDescription, site } from "@/lib/site";
@@ -123,7 +122,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <WishlistProvider>
             <CurrencyProvider>
             <TrackingProvider />
-            <PricesDroppedStrip />
             <HeaderShell />
             <main className="flex-1">{children}</main>
             <FooterShell />

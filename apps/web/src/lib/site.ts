@@ -334,7 +334,7 @@ export const festivalFaqs = [
   },
   {
     q: "How long does USA delivery take?",
-    a: "Standard USA delivery is 5 business days to all 50 US states, with free shipping. Orange County products ship free. Mixed carts are calculated separately.",
+    a: "Standard delivery is 5 business days in transit to all 50 US states. UsaRakhi gifts ship free at $15 or more. Flowers, some hampers, and cakes have their own shipping charge, and cakes use a separate delivery method at checkout. The shipping page lists each rate.",
   },
   {
     q: "Can I order from India for a US address?",

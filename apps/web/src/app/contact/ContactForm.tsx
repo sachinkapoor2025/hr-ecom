@@ -1,6 +1,6 @@
 "use client";
 
-import { EMAIL_ADDRESS_MESSAGE, isRakhiContentHidden, isValidEmailAddress } from "@hr-ecom/shared";
+import { EMAIL_ADDRESS_MESSAGE, isValidEmailAddress } from "@hr-ecom/shared";
 import { useState } from "react";
 import Link from "next/link";
 import { site, whatsappChatUrl } from "@/lib/site";
@@ -68,9 +68,9 @@ export function ContactForm() {
     <div className="max-w-3xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold text-primary mb-6">Contact Us</h1>
       <p className="text-slate-600 mb-8">
-        {isRakhiContentHidden()
-          ? "Have a question about a Diwali or Bhai Dooj gift, or about delivery in the USA? Our team can help before and after your order."
-          : "Have questions about your Rakhi order or delivery to the USA? Our team is here to help you before, during, and after Raksha Bandhan."}
+        Questions about a flower arrangement, cake, hamper, or a Christmas, New Year, or Valentine&apos;s gift?
+        Email {site.supportEmail}, message us on WhatsApp, or send the form below. We reply to the email address
+        you enter.
       </p>
       <div className="grid md:grid-cols-3 gap-6 mb-10">
         <div className="border border-slate-200 rounded-xl p-6">
@@ -92,7 +92,13 @@ export function ContactForm() {
         </div>
         <div className="border border-slate-200 rounded-xl p-6">
           <h2 className="font-bold text-primary mb-2">Delivery</h2>
-          <p className="text-slate-600 text-sm">5–7 business days across all 50 US states. Same-day dispatch on most orders.</p>
+          <p className="text-slate-600 text-sm">
+            Standard gifts travel about 5 business days inside the United States. Flowers, hampers, and cakes show
+            their own shipping.{" "}
+            <Link href="/shipping" className="text-nav hover:underline">
+              Shipping policy
+            </Link>
+          </p>
         </div>
       </div>
 

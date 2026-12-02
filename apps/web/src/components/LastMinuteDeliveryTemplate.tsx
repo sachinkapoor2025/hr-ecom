@@ -74,16 +74,16 @@ export function LastMinuteDeliveryTemplate({
           {cakeChoices.length
             ? "Cake delivery: Next Day, 2nd Day, or Saturday Next Day. Saturday 2nd Day is not offered."
             : orangeCountyOnly && standardCharge <= 0
-              ? "Standard USA delivery · 5 business days · Free shipping on all Orange County products."
+              ? "Standard USA delivery · 5 business days. Shipping is free on this order."
               : orangeCountyOnly
-                ? "Orange County flowers and hampers use the shipping amount on the product. Rakhi hampers stay free."
-                : "Standard USA delivery · 5 business days · Free Shipping."}
+                ? "Flower and hamper shipping is the amount shown on the product. Free shipping applies only when that amount is zero."
+                : "Standard USA delivery · 5 business days. Free shipping applies on UsaRakhi orders of $15 or more."}
         </p>
         {multiVendor ? (
           <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-950 leading-snug">
             You selected products from different vendors — shipping is calculated separately.
-            UsaRakhi needs a ${USARAKHI_MIN_ORDER_USD} minimum; Orange County products always ship
-            free.
+            UsaRakhi needs a ${USARAKHI_MIN_ORDER_USD} minimum. Flowers, paid hampers, and cakes
+            keep their own shipping charge.
           </p>
         ) : null}
       </header>

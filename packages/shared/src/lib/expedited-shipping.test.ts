@@ -111,9 +111,9 @@ describe("expedited-shipping", () => {
     );
     assert.equal(defaultCheckoutShippingOption(ocItems), "standard");
     assert.deepEqual([...shippingBulletsForCart(ocItems)], [
-      "Standard USA delivery",
-      "5 business days",
-      "Free shipping on all Orange County products",
+      "Standard USA delivery to all 50 states",
+      "5 business days in transit for flowers, hampers, and other gifts",
+      "Cakes use a separate delivery charge chosen at checkout",
     ]);
 
     const mixed = [{ vendorSlug: "orange-county" }, {}];

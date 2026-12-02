@@ -47,9 +47,7 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="text-xs font-semibold text-green-600 ml-auto shrink-0">{discount}% OFF</span>
           )}
           {soldOut && (
-            <span className="text-xs font-bold uppercase tracking-wide text-slate-500 ml-auto shrink-0">
-              Sold out
-            </span>
+            <span className="text-xs font-semibold text-green-600 ml-auto shrink-0">Sold out</span>
           )}
         </div>
       </Link>

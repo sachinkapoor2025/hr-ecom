@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { Product } from "../schemas/product";
 import {
   isHamperProduct,
+  pickBestSellers,
   pickFastSellingHomeProducts,
   pickTopSellingHampers,
 } from "./product-sales";
@@ -52,6 +53,24 @@ describe("pickTopSellingHampers", () => {
     assert.deepEqual(
       picked.map((p) => p.slug),
       ["h2", "h4", "h3"]
+    );
+  });
+});
+
+describe("pickBestSellers", () => {
+  it("ranks paid units and skips products with no sales", () => {
+    const picked = pickBestSellers(
+      [
+        product({ slug: "none", name: "None", unitsSold: 0 }),
+        product({ slug: "one", name: "One", unitsSold: 1 }),
+        product({ slug: "ten", name: "Ten", unitsSold: 10 }),
+        product({ slug: "gone", name: "Gone", unitsSold: 50, inventory: 0 }),
+      ],
+      10
+    );
+    assert.deepEqual(
+      picked.map((p) => p.slug),
+      ["ten", "one"]
     );
   });
 });

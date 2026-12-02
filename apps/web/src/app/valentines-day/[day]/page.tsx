@@ -13,6 +13,12 @@ import {
   valentineDayPages,
   type ValentineDayPage,
 } from "@/lib/valentines-week";
+import {
+  ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
+  ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
+  ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
+  ORANGE_COUNTY_FLOWER_SHIPPING_USD,
+} from "@hr-ecom/shared";
 import type { Product } from "@hr-ecom/shared";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +77,23 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
         {day.intro.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        <p>
+          Flower shipping is ${ORANGE_COUNTY_FLOWER_SHIPPING_USD} per arrangement. Hamper shipping is on each
+          product, and some hampers ship free. Cakes are charged separately at checkout: Next Day $
+          {ORANGE_COUNTY_CAKE_NEXT_DAY_USD}, 2nd Day ${ORANGE_COUNTY_CAKE_SECOND_DAY_USD}, or Saturday Next Day $
+          {ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD}.{" "}
+          <Link href="/shipping" className="font-semibold text-nav hover:underline">
+            Shipping policy
+          </Link>
+          {" · "}
+          <Link href="/valentines-day" className="font-semibold text-nav hover:underline">
+            All Valentine&apos;s gifts
+          </Link>
+          {" · "}
+          <Link href="/contact" className="font-semibold text-nav hover:underline">
+            Contact
+          </Link>
+        </p>
       </div>
       <nav aria-label="Valentine's week" className="mb-8">
         <ul className="flex gap-2 overflow-x-auto pb-2">

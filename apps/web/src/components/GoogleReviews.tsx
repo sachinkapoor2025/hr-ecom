@@ -62,45 +62,21 @@ function avatarTone(name: string): string {
 
 function ReviewCard({ review }: { review: GoogleReview }) {
   const [expanded, setExpanded] = useState(false);
-  const [photoFailed, setPhotoFailed] = useState(false);
   const needsTruncate = review.text.length > PREVIEW_CHARS;
   const shown =
     !needsTruncate || expanded ? review.text : `${review.text.slice(0, PREVIEW_CHARS).trimEnd()}…`;
   const initial = (review.authorName.trim().charAt(0) || "?").toUpperCase();
-  const portrait = Boolean(review.profilePhotoUrl) && !review.fromGoogle && !photoFailed;
 
   return (
     <article className="flex w-[min(100%,20.5rem)] shrink-0 snap-start flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:w-full">
-      {portrait ? (
-        <div className="relative mx-auto mb-4 aspect-[2/3] w-full max-w-[220px] overflow-hidden rounded-[999px] bg-slate-100">
-          <img
-            src={review.profilePhotoUrl}
-            alt={`${review.authorName} customer review`}
-            className="h-full w-full object-cover"
-            onError={() => setPhotoFailed(true)}
-          />
-        </div>
-      ) : null}
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {portrait ? null : review.profilePhotoUrl && !photoFailed ? (
-            <img
-              src={review.profilePhotoUrl}
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 shrink-0 rounded-full object-cover"
-              referrerPolicy="no-referrer"
-              onError={() => setPhotoFailed(true)}
-            />
-          ) : (
-            <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white ${avatarTone(review.authorName)}`}
-              aria-hidden
-            >
-              {initial}
-            </div>
-          )}
+          <div
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white ${avatarTone(review.authorName)}`}
+            aria-hidden
+          >
+            {initial}
+          </div>
           <div className="min-w-0">
             <p className="truncate font-semibold text-slate-900">{review.authorName}</p>
             {review.dateLabel ? <p className="text-sm text-slate-400">{review.dateLabel}</p> : null}

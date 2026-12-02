@@ -86,7 +86,12 @@ function OrderDetailInner({ orderId }: { orderId: string }) {
       orderId: order.orderId,
       provider: order.paymentProvider ?? "unknown",
       currency: order.currency,
-    });
+    }, order.items?.map((item) => ({
+      item_id: item.productSlug,
+      item_name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+    })));
   }, [order, isDev]);
 
   if (loading) {

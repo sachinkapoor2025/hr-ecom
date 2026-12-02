@@ -21,6 +21,7 @@ import { LeadCaptureInput } from "@/components/LeadCaptureInput";
 import { ExploreMoreSection } from "@/components/ExploreMoreSection";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { OccasionShippingNote } from "@/components/OccasionShippingNote";
+import { DeliveryZipEstimate } from "@/components/DeliveryZipEstimate";
 import { useCart } from "@/lib/cart-context";
 import { faqsForProduct } from "@/lib/content/product-faqs";
 import { testimonials } from "@/lib/site";
@@ -149,7 +150,12 @@ export function ProductDetailClient({
   }, [product.slug]);
 
   useEffect(() => {
-    trackProductView(product.slug);
+    trackProductView({
+      slug: product.slug,
+      name: product.name,
+      price: product.price,
+      currency: product.currency,
+    });
     rememberRecentlyViewed(product.slug);
     setProductUrl(window.location.href);
   }, [product.slug]);
@@ -277,11 +283,15 @@ export function ProductDetailClient({
                 includes +{format(addonsUsdTotal, "USD")} add-ons
               </span>
             ) : null}
-            {discount !== null && (
+            {discount !== null && product.inventory > 0 && (
               <span className="text-sm font-semibold text-green-600">{discount}% OFF</span>
+            )}
+            {product.inventory <= 0 && (
+              <span className="text-sm font-semibold text-green-600">Sold out</span>
             )}
           </div>
           <OccasionShippingNote product={product} className="mb-3 text-sm leading-snug text-slate-700" />
+          <DeliveryZipEstimate />
 
           <p className="text-slate-600 text-sm sm:text-base mb-3 leading-relaxed">{summary}</p>
           <ProductIncludesPreview product={product} />

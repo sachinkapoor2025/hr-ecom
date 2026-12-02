@@ -4,11 +4,11 @@ import { categoryHref } from "@/lib/category-urls";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
 import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
-import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
-import { FastSellingSection } from "@/components/FastSellingSection";
+import { BestSellersSection } from "@/components/BestSellersSection";
+import { HomeOccasionShortcuts } from "@/components/HomeOccasionShortcuts";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
 import { TrustStrip } from "@/components/TrustStrip";
@@ -24,7 +24,6 @@ import {
 } from "@/lib/catalog-fallback";
 import { loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
-import { pickFallbackByCategory } from "@/lib/home-merchandising";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
@@ -39,6 +38,12 @@ export const metadata: Metadata = pageMetadata({
   keywords:
     "send rakhi to usa, rakhi delivery usa, buy rakhi online usa, send rakhi to usa from india, rakhi store usa, rakhi gifts to usa, single rakhi, bhaiya bhabhi rakhi, rakhi combos, rakhi hampers, kids rakhi, lumba rakhi",
 });
+
+/** Homepage product headings. Location pages keep the shorter catalog names. */
+function homeSectionTitle(title: string): string {
+  if (title === "Gourmet hampers") return "Hampers to USA";
+  return title.endsWith(" to USA") ? title : `${title} to USA`;
+}
 
 /** Same as PDP: always render from live product API so listing prices cannot drift. */
 export const dynamic = "force-dynamic";
@@ -58,9 +63,6 @@ export default async function HomePage() {
   }
 
   const sections = await loadStorefrontSections();
-  const rakhiProducts = sections
-    .filter((section) => homeCategoryOrder.some((slug) => section.id === `home-${slug}`))
-    .flatMap((section) => section.products);
 
   const published = products.filter((product) => product.published !== false);
   const newGifts = loadPicturedOrangeCountyOccasionProducts();
@@ -70,8 +72,6 @@ export default async function HomePage() {
   const valentineGift = giftFor("orange-county-flowers");
   const imageOf = (product: Product | undefined) =>
     product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
-
-  const recentlyViewedFallback = pickFallbackByCategory(published, new Set());
 
   const googleReviews = await getGoogleReviews();
   const flashCombo = isFlashComboSaleActive()
@@ -115,6 +115,8 @@ export default async function HomePage() {
           },
         ]}
       />
+      <HomeOccasionShortcuts />
+      <BestSellersSection products={published} />
       <GiftsToUsaSection
         cards={[
           {
@@ -144,17 +146,16 @@ export default async function HomePage() {
         <HomeProductTypeSection
           key={section.id}
           id={section.id}
-          title={section.title}
+          title={homeSectionTitle(section.title)}
           href={section.href}
           products={section.products}
         />
       ))}
-      <RecentlyViewedSection fallback={recentlyViewedFallback} />
 
       <FlashSaleSection product={flashCombo} />
       <TrustStrip />
       <IndiaBuyerBanner />
-      <FastSellingSection products={rakhiProducts} />
+      <GoogleReviews data={googleReviews} />
 
       {products.length === 0 && (
         <p className="text-center text-slate-500 py-12">
@@ -198,8 +199,6 @@ export default async function HomePage() {
       </section>
 
       <WhyTrustUsSection />
-
-      <GoogleReviews data={googleReviews} />
 
       <HomeSeoSection />
 
