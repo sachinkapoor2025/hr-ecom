@@ -4,7 +4,7 @@ import { pickBestSellers } from "@hr-ecom/shared";
 import { HomeProductCard } from "@/components/HomeProductCard";
 
 export function BestSellersSection({ products }: { products: Product[] }) {
-  const bestSellers = pickBestSellers(products, 10);
+  const bestSellers = pickBestSellers(products, 4);
   if (bestSellers.length === 0) return null;
 
   return (
@@ -20,7 +20,7 @@ export function BestSellersSection({ products }: { products: Product[] }) {
             </p>
           </div>
           <Link href="/products" className="text-sm font-semibold text-nav hover:underline">
-            Shop all gifts
+            View all
           </Link>
         </div>
         <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">

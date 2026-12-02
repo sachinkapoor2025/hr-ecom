@@ -260,15 +260,16 @@ const CATEGORY_SHIFT: Record<ValentineDayId, number> = {
 export function valentineDayPages(): ValentineDayPage[] {
   return valentinesWeek.map((day) => ({
     id: day.id,
-    path: `/valentines-day-gifts-to-usa/${day.id}`,
+    path: `/valentines-day/${day.id}-to-usa`,
     ...DAY_COPY[day.id],
   }));
 }
 
 export function getValentineDayPage(id: string): ValentineDayPage | undefined {
-  if (!(id in DAY_COPY)) return undefined;
-  const day = id as ValentineDayId;
-  return { id: day, path: `/valentines-day-gifts-to-usa/${day}`, ...DAY_COPY[day] };
+  const dayId = id.endsWith("-to-usa") ? id.slice(0, -"-to-usa".length) : id;
+  if (!(dayId in DAY_COPY)) return undefined;
+  const day = dayId as ValentineDayId;
+  return { id: day, path: `/valentines-day/${day}-to-usa`, ...DAY_COPY[day] };
 }
 
 function rotate<T>(items: readonly T[], offset: number): T[] {

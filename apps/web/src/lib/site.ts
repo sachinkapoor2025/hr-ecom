@@ -61,7 +61,7 @@ export const valentinesWeek = [
 
 export function valentinesWeekHref(id: string): string {
   if (id === "valentines-day" || id === "gifts" || id === "valentines-day-gifts") return "/valentines-day-gifts-to-usa";
-  return `/valentines-day-gifts-to-usa/${id}`;
+  return `/valentines-day/${id}-to-usa`;
 }
 
 export const navItems = [

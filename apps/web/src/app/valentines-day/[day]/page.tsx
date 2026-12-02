@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export function generateStaticParams() {
-  return valentineDayPages().map((day) => ({ day: day.id }));
+  return valentineDayPages().map((day) => ({ day: `${day.id}-to-usa` }));
 }
 
 function loadDayProducts(day: ValentineDayPage): Product[] {

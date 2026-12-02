@@ -20,7 +20,7 @@ export function HomeProductTypeSection({
   const pictured = products.filter(
     (product) => product.published !== false && productHasListingImage(product)
   );
-  const visible = pictured.slice(0, 5);
+  const visible = pictured.slice(0, 4);
   if (visible.length === 0) return null;
 
   return (
@@ -29,7 +29,7 @@ export function HomeProductTypeSection({
         <h2 id={`${id}-heading`} className="font-serif text-2xl text-[#183a68] sm:text-3xl">
           {title}
         </h2>
-        {href && pictured.length > 5 ? (
+        {href && pictured.length > 4 ? (
           <Link href={href} className="shrink-0 text-sm font-semibold text-nav hover:underline">
             View all
           </Link>

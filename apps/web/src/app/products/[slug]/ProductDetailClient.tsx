@@ -38,6 +38,7 @@ import {
   productAllowsAddons,
   USARAKHI_STOCK_SHORTAGE_NOTE,
   shouldShowUsarakhiStockShortageNote,
+  isOrangeCountyOccasionProduct,
 } from "@hr-ecom/shared";
 import { ProductCareAccordions } from "@/components/ProductCareAccordions";
 import type { Product, ProductAddonSelection } from "@hr-ecom/shared";
@@ -76,6 +77,10 @@ function descriptionWithoutRepeatedIncludes(html: string): string {
     /<p>\s*(?:<strong>)?\s*What'?s included:?\s*(?:<\/strong>)?\s*<\/p>\s*<ul[\s\S]*?<\/ul>/gi,
     ""
   );
+}
+
+function withoutFreeShippingClaim(text: string): string {
+  return text.replace(/\s*Shipping:\s*Free\b/gi, "");
 }
 
 function ShareButton({ title, url }: { title: string; url: string }) {
@@ -185,11 +190,18 @@ export function ProductDetailClient({
       ? format(product.compareAtPrice, product.currency)
       : null;
   const discount = getDiscountPercent(product.price, product.compareAtPrice);
-  const summary = shortPlainDescription(product.description);
+  const summary = shortPlainDescription(
+    isOrangeCountyOccasionProduct(product)
+      ? withoutFreeShippingClaim(product.description)
+      : product.description
+  );
   const descriptionIsHtml = looksLikeHtml(product.description);
-  const descriptionHtml = descriptionIsHtml
+  const rawDescription = descriptionIsHtml
     ? descriptionWithoutRepeatedIncludes(product.description)
     : product.description;
+  const descriptionHtml = isOrangeCountyOccasionProduct(product)
+    ? withoutFreeShippingClaim(rawDescription)
+    : rawDescription;
   const cartQuantity =
     cart?.items.filter((i) => i.productSlug === product.slug).reduce((s, i) => s + i.quantity, 0) ?? 0;
   const inCart = cartQuantity > 0;
@@ -261,7 +273,11 @@ export function ProductDetailClient({
               <span className="text-sm font-semibold text-green-600">Sold out</span>
             )}
           </div>
-          <OccasionShippingNote product={product} className="mb-3 text-sm leading-snug text-slate-700" />
+          <OccasionShippingNote
+            product={product}
+            hideFree={isOrangeCountyOccasionProduct(product)}
+            className="mb-3 text-sm leading-snug text-slate-700"
+          />
           <DeliveryZipEstimate />
 
           <p className="text-slate-600 text-sm sm:text-base mb-3 leading-relaxed">{summary}</p>
@@ -288,7 +304,11 @@ export function ProductDetailClient({
               <p className="mt-1 leading-snug font-medium">{USARAKHI_STOCK_SHORTAGE_NOTE}</p>
             </div>
           ) : null}
-          <TrustBadges variant="compact" className="mb-5" />
+          <TrustBadges
+            variant="compact"
+            omitDelivery={isOrangeCountyOccasionProduct(product)}
+            className="mb-5"
+          />
 
           {showAddons ? (
             <ProductAddonsPicker
@@ -430,7 +450,7 @@ export function ProductDetailClient({
               />
             ) : (
               <article className="text-slate-700 leading-relaxed space-y-4">
-                {product.description.split(/(?<=\.)\s+/).map((para, i) => (
+                {descriptionHtml.split(/(?<=\.)\s+/).map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
               </article>
@@ -530,7 +550,11 @@ export function ProductDetailClient({
           <h2 className="text-lg font-bold text-primary mb-4">You might also like</h2>
           <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
             {relatedProducts.map((p) => (
-              <HomeProductCard key={p.slug} product={p} />
+              <HomeProductCard
+                key={p.slug}
+                product={p}
+                hideFreeShipping={isOrangeCountyOccasionProduct(p)}
+              />
             ))}
           </div>
         </section>
