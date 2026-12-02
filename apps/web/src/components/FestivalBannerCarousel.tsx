@@ -80,7 +80,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
                 aria-selected={i === index}
                 aria-label={item.imageAlt}
                 onClick={() => goTo(i)}
-                className={`h-2 rounded-full transition-all ${i === index ? "w-8 bg-white" : "w-2 bg-white/60 hover:bg-white/80"}`}
+                className={`h-2 rounded-full shadow-sm ring-1 ring-slate-900/25 transition-all ${i === index ? "w-8 bg-white" : "w-2 bg-white/70 hover:bg-white"}`}
               />
             ))}
           </div>
