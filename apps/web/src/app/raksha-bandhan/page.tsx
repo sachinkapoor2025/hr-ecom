@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { site, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 import { categoryHref } from "@/lib/category-urls";
@@ -39,49 +38,15 @@ export default async function RakshaBandhanPage() {
       }
     })
   );
-  const hero = {
-    src: "/banners/banner-1-usa-rakhi-delivery.png",
-    alt: "Send Rakhi to the USA — designer rakhis with domestic delivery",
-    eyebrow: "RAKSHA BANDHAN",
-  };
   const content = rakshaBandhanContent;
 
   return (
     <div>
       <JsonLd data={[faqJsonLd(rakshaBandhanFaqs), rakshaBandhanEventJsonLd()]} />
 
-      {/* Hero */}
-      <section className="relative bg-primary text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-30">
-          <Image src={hero.src} alt={hero.alt} fill className="object-cover" priority sizes="100vw" />
-        </div>
-        <div className="relative max-w-5xl mx-auto px-4 py-16 md:py-24 text-center">
-          <p className="text-sm uppercase tracking-widest text-white/80 mb-3">{hero.eyebrow}</p>
-          <h1 className="text-3xl md:text-5xl font-bold mb-4">
-            Raksha Bandhan 2026 — Send Rakhi to USA
-          </h1>
-          <p className="text-lg text-white/90 max-w-2xl mx-auto mb-6 leading-relaxed">
-            The sacred bond between brothers and sisters knows no distance. When you cannot be there in
-            person, {site.name} delivers your love — premium Rakhis to every corner of America.
-          </p>
-          <div className="inline-block px-6 py-3 bg-white/15 backdrop-blur rounded-xl border border-white/25 mb-8">
-            <p className="text-sm text-white/80">Raksha Bandhan 2026</p>
-            <p className="text-2xl font-bold">Friday, August 28, 2026</p>
-            <p className="text-sm text-white/70 mt-1">Order by early August for on-time USA delivery</p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link href="/products" className="px-6 py-3 bg-accent text-white font-semibold rounded-lg hover:opacity-90">
-              Shop All Rakhis
-            </Link>
-            <Link
-              href="/blog/raksha-bandhan-2026-usa"
-              className="px-6 py-3 bg-white text-primary font-semibold rounded-lg hover:bg-white/90"
-            >
-              Read the 2026 Guide
-            </Link>
-          </div>
-        </div>
-      </section>
+      <div className="max-w-7xl mx-auto px-4 pt-10">
+        <h1 className="text-3xl font-bold text-primary">Raksha Bandhan 2026 — Send Rakhi to USA</h1>
+      </div>
 
       <section className="max-w-7xl mx-auto px-4 py-12">
         <h2 className="text-2xl font-bold text-primary mb-6">Shop Rakhi by Category</h2>
