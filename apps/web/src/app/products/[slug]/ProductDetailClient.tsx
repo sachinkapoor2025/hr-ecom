@@ -36,15 +36,9 @@ import {
   flashComboSaleEndsAt,
   FLASH_COMBO_SHIPPING_USD,
   productAllowsAddons,
-  getProductAddon,
   USARAKHI_STOCK_SHORTAGE_NOTE,
   shouldShowUsarakhiStockShortageNote,
-  shippingBulletsForCart,
-  cartIsOrangeCountyOnly,
-  isFreeStandardShippingProduct,
-  quoteAddressShipmentShipping,
 } from "@hr-ecom/shared";
-import { RakhiDeliverySummary } from "@/components/RakhiDeliverySummary";
 import { ProductCareAccordions } from "@/components/ProductCareAccordions";
 import type { Product, ProductAddonSelection } from "@hr-ecom/shared";
 import { FastSellingBanner } from "@/components/FastSellingBadge";
@@ -131,7 +125,7 @@ export function ProductDetailClient({
   const captureLead = useDebouncedLeadCapture(sessionId);
   const captureLeadNow = useLeadCapture(sessionId);
   const { cart, itemCount } = useCart();
-  const { format, displayCurrency, usdInrRate } = useCurrency();
+  const { format } = useCurrency();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -201,29 +195,6 @@ export function ProductDetailClient({
   const inCart = cartQuantity > 0;
   const showAddons = product.allowsAddons === true && productAllowsAddons(product);
   const showStockShortageNote = shouldShowUsarakhiStockShortageNote(product);
-  const shippingBullets = shippingBulletsForCart([product]);
-  const hasFreeStandardShipping = isFreeStandardShippingProduct(product);
-  const standardTopUpAmount = hasFreeStandardShipping
-    ? 0
-    : quoteAddressShipmentShipping({
-        items: [
-          {
-            price: product.price,
-            quantity: 1,
-            vendorSlug: product.vendorSlug,
-            images: product.images,
-            productSlug: product.slug,
-            sku: product.sku,
-            freeStandardShipping: hasFreeStandardShipping,
-            addons: addons.flatMap((a) => {
-              const def = getProductAddon(a.id);
-              return def ? [{ price: def.priceUsd, quantity: a.quantity }] : [];
-            }),
-          },
-        ],
-        currency: displayCurrency,
-        usdInrRate,
-      }).totalCharge;
   const lowStock = product.inventory > 0 && product.inventory <= LOW_STOCK_THRESHOLD;
   const fastSelling = isFastSelling(product);
   const unitsSold = getUnitsSold(product);
@@ -317,18 +288,7 @@ export function ProductDetailClient({
               <p className="mt-1 leading-snug font-medium">{USARAKHI_STOCK_SHORTAGE_NOTE}</p>
             </div>
           ) : null}
-          <RakhiDeliverySummary
-            datePrefix="Estimated delivery:"
-            className="mb-4"
-            bullets={shippingBullets}
-            showStandardMinimumNote
-            standardTopUpAmount={standardTopUpAmount}
-            formatMoney={format}
-            currency={displayCurrency}
-            orangeCountyOnly={cartIsOrangeCountyOnly([product])}
-          />
-
-          <TrustBadges variant="compact" omitDelivery className="mb-5" />
+          <TrustBadges variant="compact" className="mb-5" />
 
           {showAddons ? (
             <ProductAddonsPicker

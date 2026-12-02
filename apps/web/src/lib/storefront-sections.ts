@@ -35,19 +35,19 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
     {
       id: "home-flowers",
       title: "Flowers",
-      href: "/christmas",
+      href: "/christmas-gifts-to-usa",
       products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-flowers")),
     },
     {
       id: "home-hampers",
       title: "Gourmet hampers",
-      href: "/christmas",
+      href: "/christmas-gifts-to-usa",
       products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-hampers")),
     },
     {
       id: "home-cakes",
       title: "Cakes",
-      href: "/valentines-day",
+      href: "/valentines-day-gifts-to-usa",
       products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-cakes")),
     },
     {

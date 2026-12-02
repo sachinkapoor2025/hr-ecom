@@ -10,7 +10,7 @@ import {
 import { orangeCountyOccasionSection } from "@/lib/orange-county-occasion";
 
 export const christmasPageCopy: SeasonalPageCopy = {
-  path: "/christmas",
+  path: "/christmas-gifts-to-usa",
   breadcrumb: "Christmas",
   eyebrow: "Christmas 2026",
   h1: "Christmas Gifts to USA",
@@ -30,14 +30,13 @@ export const christmasPageCopy: SeasonalPageCopy = {
     { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos") },
     { phrase: "sweet combos", href: categoryHref("sweet-combos") },
     { phrase: "gift hampers", href: categoryHref("dry-fruit-combos") },
-    { phrase: "New Year page", href: "/new-year" },
+    { phrase: "New Year page", href: "/new-year-gifts-to-usa" },
   ],
   sections: [
     {
       ...orangeCountyOccasionSection,
-      heading: "Christmas flowers, cakes, and hampers",
-      intro:
-        "Flower arrangements, celebration cakes, and gourmet hampers for a US Christmas delivery. The price on each card is the current price, and the shipping charge is listed on the product.",
+      heading: "",
+      intro: "",
     },
     {
       id: "chocolates",
@@ -190,14 +189,14 @@ export const christmasPageCopy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/new-year",
+    href: "/new-year-gifts-to-usa",
     label: "Shop New Year gifts",
     text: "Chocolate boxes, dry fruits, and festive hampers from the same catalog, chosen for New Year’s Day on January 1, 2027.",
   },
 };
 
 export const newYearPageCopy: SeasonalPageCopy = {
-  path: "/new-year",
+  path: "/new-year-gifts-to-usa",
   breadcrumb: "New Year",
   eyebrow: "New Year 2027",
   h1: "New Year Gifts to USA",
@@ -216,14 +215,13 @@ export const newYearPageCopy: SeasonalPageCopy = {
     { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
     { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos") },
     { phrase: "sweet combos", href: categoryHref("sweet-combos") },
-    { phrase: "Christmas page", href: "/christmas" },
+    { phrase: "Christmas page", href: "/christmas-gifts-to-usa" },
   ],
   sections: [
     {
       ...orangeCountyOccasionSection,
-      heading: "New Year flowers, cakes, and hampers",
-      intro:
-        "Flower arrangements, celebration cakes, and gourmet hampers for a US New Year delivery. The price on each card is the current price, and the shipping charge is listed on the product.",
+      heading: "",
+      intro: "",
     },
     {
       id: "chocolates",
@@ -376,14 +374,14 @@ export const newYearPageCopy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/christmas",
+    href: "/christmas-gifts-to-usa",
     label: "Shop Christmas gifts",
     text: "Chocolates, dry fruits, sweets, and gift hampers for Christmas Day on Friday, December 25, 2026.",
   },
 };
 
 export const valentinePageCopy: SeasonalPageCopy = {
-  path: "/valentines-day",
+  path: "/valentines-day-gifts-to-usa",
   breadcrumb: "Valentine's Day",
   eyebrow: "Valentine's Day",
   h1: "Valentine's Day Gifts to USA",
@@ -399,9 +397,9 @@ export const valentinePageCopy: SeasonalPageCopy = {
     "Flower shipping is $5 per arrangement. Some hampers ship free and some have their own hamper charge. Cakes are not included in free shipping — you choose Next Day, 2nd Day, or Saturday Next Day at checkout. The week of February 7 through February 13 has its own pages, linked below.",
   ],
   introLinks: [
-    { phrase: "flower arrangements", href: "/valentines-day#flowers" },
-    { phrase: "gourmet hampers", href: "/valentines-day#hampers" },
-    { phrase: "cakes", href: "/valentines-day#cakes" },
+    { phrase: "flower arrangements", href: "/valentines-day-gifts-to-usa#flowers" },
+    { phrase: "gourmet hampers", href: "/valentines-day-gifts-to-usa#hampers" },
+    { phrase: "cakes", href: "/valentines-day-gifts-to-usa#cakes" },
     { phrase: "checkout", href: "/shipping" },
   ],
   sections: [
@@ -468,7 +466,7 @@ export const valentinePageCopy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/christmas",
+    href: "/christmas-gifts-to-usa",
     label: "Shop Christmas gifts",
     text: "Flowers, hampers, cakes, chocolates, and festive boxes for Christmas Day.",
   },

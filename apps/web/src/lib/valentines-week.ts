@@ -19,7 +19,7 @@ export type ValentineDayPage = {
 const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = {
   "rose-day": {
     label: "Rose Day",
-    title: "Rose Day Gifts to USA | Flowers, Cakes, and Hampers",
+    title: "Rose Day Gifts to USA",
     description:
       "Send Rose Day gifts to the USA. Shop flowers, cakes, and gourmet hampers with domestic delivery from UsaRakhi.",
     h1: "Rose Day Gifts to USA",
@@ -50,7 +50,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "propose-day": {
     label: "Propose Day",
-    title: "Propose Day Gifts to USA | Hampers, Flowers, and Cakes",
+    title: "Propose Day Gifts to USA",
     description:
       "Send Propose Day gifts to the USA. Shop gourmet hampers, flowers, and cakes with domestic delivery from UsaRakhi.",
     h1: "Propose Day Gifts to USA",
@@ -81,7 +81,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "chocolate-day": {
     label: "Chocolate Day",
-    title: "Chocolate Day Gifts to USA | Cakes, Hampers, and Flowers",
+    title: "Chocolate Day Gifts to USA",
     description:
       "Send Chocolate Day gifts to the USA. Shop cakes, gourmet hampers, and flowers with domestic delivery from UsaRakhi.",
     h1: "Chocolate Day Gifts to USA",
@@ -112,7 +112,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "teddy-day": {
     label: "Teddy Day",
-    title: "Teddy Day Gifts to USA | Flowers, Hampers, and Cakes",
+    title: "Teddy Day Gifts to USA",
     description:
       "Send Teddy Day gifts to the USA. Shop flowers, gourmet hampers, and cakes with domestic delivery from UsaRakhi.",
     h1: "Teddy Day Gifts to USA",
@@ -143,7 +143,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "promise-day": {
     label: "Promise Day",
-    title: "Promise Day Gifts to USA | Cakes, Flowers, and Hampers",
+    title: "Promise Day Gifts to USA",
     description:
       "Send Promise Day gifts to the USA. Shop cakes, flowers, and gourmet hampers with domestic delivery from UsaRakhi.",
     h1: "Promise Day Gifts to USA",
@@ -174,7 +174,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "hug-day": {
     label: "Hug Day",
-    title: "Hug Day Gifts to USA | Hampers, Cakes, and Flowers",
+    title: "Hug Day Gifts to USA",
     description:
       "Send Hug Day gifts to the USA. Shop gourmet hampers, cakes, and flowers with domestic delivery from UsaRakhi.",
     h1: "Hug Day Gifts to USA",
@@ -205,7 +205,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "kiss-day": {
     label: "Kiss Day",
-    title: "Kiss Day Gifts to USA | Flowers, Hampers, and Cakes",
+    title: "Kiss Day Gifts to USA",
     description:
       "Send Kiss Day gifts to the USA. Shop flowers, gourmet hampers, and cakes with domestic delivery from UsaRakhi.",
     h1: "Kiss Day Gifts to USA",
@@ -260,7 +260,7 @@ const CATEGORY_SHIFT: Record<ValentineDayId, number> = {
 export function valentineDayPages(): ValentineDayPage[] {
   return valentinesWeek.map((day) => ({
     id: day.id,
-    path: `/valentines-day/${day.id}`,
+    path: `/valentines-day-gifts-to-usa/${day.id}`,
     ...DAY_COPY[day.id],
   }));
 }
@@ -268,7 +268,7 @@ export function valentineDayPages(): ValentineDayPage[] {
 export function getValentineDayPage(id: string): ValentineDayPage | undefined {
   if (!(id in DAY_COPY)) return undefined;
   const day = id as ValentineDayId;
-  return { id: day, path: `/valentines-day/${day}`, ...DAY_COPY[day] };
+  return { id: day, path: `/valentines-day-gifts-to-usa/${day}`, ...DAY_COPY[day] };
 }
 
 function rotate<T>(items: readonly T[], offset: number): T[] {

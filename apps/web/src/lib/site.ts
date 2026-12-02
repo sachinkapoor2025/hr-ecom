@@ -60,15 +60,15 @@ export const valentinesWeek = [
 ] as const;
 
 export function valentinesWeekHref(id: string): string {
-  if (id === "valentines-day" || id === "gifts" || id === "valentines-day-gifts") return "/valentines-day";
-  return `/valentines-day/${id}`;
+  if (id === "valentines-day" || id === "gifts" || id === "valentines-day-gifts") return "/valentines-day-gifts-to-usa";
+  return `/valentines-day-gifts-to-usa/${id}`;
 }
 
 export const navItems = [
   { label: "Home", href: "/" },
-  { label: "Christmas", href: "/christmas" },
-  { label: "New Year", href: "/new-year" },
-  { label: "Valentine's", href: "/valentines-day" },
+  { label: "Christmas", href: "/christmas-gifts-to-usa" },
+  { label: "New Year", href: "/new-year-gifts-to-usa" },
+  { label: "Valentine's", href: "/valentines-day-gifts-to-usa" },
   { label: "Bhai Dooj", href: "/bhai-dooj" },
   { label: "Diwali", href: "/diwali" },
   { label: "Rakhi", href: "/raksha-bandhan" },

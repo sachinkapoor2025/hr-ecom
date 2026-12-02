@@ -36,7 +36,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
 
   return (
     <section
-      className="relative w-full bg-white"
+      className="relative w-full bg-white px-[1in]"
       aria-roledescription="carousel"
       aria-label="Seasonal gifts"
       onMouseEnter={() => setPaused(true)}

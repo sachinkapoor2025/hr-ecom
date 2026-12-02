@@ -77,7 +77,7 @@ const copy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/christmas",
+    href: "/christmas-gifts-to-usa",
     label: "Shop Christmas gifts",
     text: "Chocolate, dry fruit, and sweet boxes chosen for Christmas, on their own page.",
   },

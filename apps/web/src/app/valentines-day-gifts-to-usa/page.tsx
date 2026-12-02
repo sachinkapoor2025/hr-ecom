@@ -12,10 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const products = loadPicturedOrangeCountyOccasionProducts();
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
-    title: "Valentine's Day Gifts to USA | Flowers, Cakes, and Hampers",
+    title: "Valentine's Day Gifts to USA",
     description:
       "Send Valentine's Day flowers, bouquets, cakes, and gift hampers to the USA. Chocolate treats are in the hamper section. Domestic delivery from UsaRakhi.",
-    path: "/valentines-day",
+    path: "/valentines-day-gifts-to-usa",
     keywords:
       "Valentine's Day gifts to USA, Valentine flowers USA, Valentine cakes USA, Valentine hampers, send Valentine gifts to USA, UsaRakhi",
     ...(ogImage ? { ogImage } : {}),

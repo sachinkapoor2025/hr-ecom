@@ -90,7 +90,7 @@ export default async function HomePage() {
         banners={[
           {
             id: "christmas",
-            href: "/christmas",
+            href: "/christmas-gifts-to-usa",
             imageSrc: "/banners/banner-christmas-celebrate.jpg",
             imageAlt: "Celebrate Christmas with Thoughtful Gifts. Spread joy, love, and festive cheer.",
             width: 1024,
@@ -98,7 +98,7 @@ export default async function HomePage() {
           },
           {
             id: "new-year",
-            href: "/new-year",
+            href: "/new-year-gifts-to-usa",
             imageSrc: "/banners/banner-new-year-gifts.jpg",
             imageAlt: "Happy New Year. Start the New Year with thoughtful gifts for your loved ones.",
             width: 1024,
@@ -106,7 +106,7 @@ export default async function HomePage() {
           },
           {
             id: "valentines",
-            href: "/valentines-day",
+            href: "/valentines-day-gifts-to-usa",
             imageSrc: "/banners/banner-valentines-special.jpg",
             imageAlt: "Valentine's Day Special Gifts. Express your love with thoughtful gifts.",
             width: 1024,
@@ -118,21 +118,21 @@ export default async function HomePage() {
       <GiftsToUsaSection
         cards={[
           {
-            href: "/christmas",
+            href: "/christmas-gifts-to-usa",
             title: "Christmas",
             imageSrc: imageOf(christmasGift),
             imageAlt: christmasGift?.name ?? "Christmas",
             productName: christmasGift?.name,
           },
           {
-            href: "/new-year",
+            href: "/new-year-gifts-to-usa",
             title: "New Year",
             imageSrc: imageOf(newYearGift),
             imageAlt: newYearGift?.name ?? "New Year",
             productName: newYearGift?.name,
           },
           {
-            href: "/valentines-day",
+            href: "/valentines-day-gifts-to-usa",
             title: "Valentine's",
             imageSrc: imageOf(valentineGift),
             imageAlt: valentineGift?.name ?? "Valentine's",

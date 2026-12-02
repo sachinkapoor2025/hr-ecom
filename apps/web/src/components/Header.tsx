@@ -515,7 +515,7 @@ export function Header() {
                   <RakhiSetsMenu key={item.href} active={isRakhiSetsActive || active} />
                 );
               }
-              if (item.href === "/valentines-day") {
+              if (item.href === "/valentines-day-gifts-to-usa") {
                 return <ValentinesMenu key={item.href} active={active} />;
               }
               return (
@@ -610,7 +610,7 @@ export function Header() {
                     </div>
                   );
                 }
-                if (item.href === "/valentines-day") {
+                if (item.href === "/valentines-day-gifts-to-usa") {
                   return (
                     <div key={item.href}>
                       <button

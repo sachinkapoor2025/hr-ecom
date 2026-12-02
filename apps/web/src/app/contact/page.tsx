@@ -39,15 +39,15 @@ export default function ContactPage() {
             shipping policy
           </Link>
           . Gift ideas are on{" "}
-          <Link href="/christmas" className="text-nav font-semibold hover:underline">
+          <Link href="/christmas-gifts-to-usa" className="text-nav font-semibold hover:underline">
             Christmas
           </Link>
           ,{" "}
-          <Link href="/new-year" className="text-nav font-semibold hover:underline">
+          <Link href="/new-year-gifts-to-usa" className="text-nav font-semibold hover:underline">
             New Year
           </Link>
           , and{" "}
-          <Link href="/valentines-day" className="text-nav font-semibold hover:underline">
+          <Link href="/valentines-day-gifts-to-usa" className="text-nav font-semibold hover:underline">
             Valentine&apos;s Day
           </Link>
           .

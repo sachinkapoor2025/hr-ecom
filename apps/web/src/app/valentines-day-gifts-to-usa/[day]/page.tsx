@@ -54,7 +54,7 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
   const products = loadDayProducts(day);
   const crumbs = [
     { label: "Home", href: "/" },
-    { label: "Valentine's Day", href: "/valentines-day" },
+    { label: "Valentine's Day", href: "/valentines-day-gifts-to-usa" },
     { label: day.label },
   ];
 
@@ -86,7 +86,7 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
             Shipping policy
           </Link>
           {" · "}
-          <Link href="/valentines-day" className="font-semibold text-nav hover:underline">
+          <Link href="/valentines-day-gifts-to-usa" className="font-semibold text-nav hover:underline">
             All Valentine&apos;s gifts
           </Link>
           {" · "}
@@ -133,7 +133,7 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
       ) : (
         <p className="text-slate-600">
           Gifts for this day are not available to load right now.{" "}
-          <Link href="/valentines-day" className="font-semibold text-nav hover:underline">
+          <Link href="/valentines-day-gifts-to-usa" className="font-semibold text-nav hover:underline">
             Browse Valentine's Day gifts
           </Link>
           .
