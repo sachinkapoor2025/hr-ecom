@@ -42,14 +42,16 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <Link href={banner.href} className="block w-full">
+      <Link
+        href={banner.href}
+        className="relative block h-[min(40vw,calc(100svh-var(--site-header-height,8rem)))] w-full"
+      >
         <Image
           src={banner.imageSrc}
           alt={banner.imageAlt}
-          width={banner.width}
-          height={banner.height}
+          fill
           priority={index === 0}
-          className="h-auto w-full"
+          className="object-cover object-center"
           sizes="100vw"
         />
       </Link>

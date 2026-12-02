@@ -8,7 +8,6 @@ import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
 import { BestSellersSection } from "@/components/BestSellersSection";
-import { HomeOccasionShortcuts } from "@/components/HomeOccasionShortcuts";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
 import { TrustStrip } from "@/components/TrustStrip";
@@ -115,7 +114,6 @@ export default async function HomePage() {
           },
         ]}
       />
-      <HomeOccasionShortcuts />
       <BestSellersSection products={published} />
       <GiftsToUsaSection
         cards={[
