@@ -107,7 +107,9 @@ export function SeasonalOccasionLanding({
             id={group.section.id}
             className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
+            {group.section.heading ? (
+              <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
+            ) : null}
             <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
               {group.products.map((product) => (

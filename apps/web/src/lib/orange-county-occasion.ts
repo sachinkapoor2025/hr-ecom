@@ -32,7 +32,7 @@ export { isOrangeCountyOccasionProduct };
 
 export const orangeCountyOccasionSection = {
   id: "orange-county-products",
-  heading: "New gifts",
+  heading: "",
   intro:
     "Flowers, gourmet hampers, and cakes added recently. The price shown is the website price. Shipping for each flower, hamper, and cake is listed on the product.",
   match: isOrangeCountyOccasionProduct,
