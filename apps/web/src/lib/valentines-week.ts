@@ -26,7 +26,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Saturday, February 7",
     intro: [
       "Rose Day opens Valentine's week. It is the day to send flowers to a partner, spouse, or someone you want to surprise at a United States address.",
-      "This page lists every flower arrangement, cake, and gourmet hamper in the current catalog. Flowers are listed first, then cakes, then hampers.",
+      "A bouquet is the usual Rose Day gift. A cake or a gourmet hamper can go with it when you want something they can share.",
     ],
     stories: [
       {
@@ -57,7 +57,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Sunday, February 8",
     intro: [
       "Propose Day is for a clear, personal gesture: a gift that says you are serious, whether you are asking someone to be yours or celebrating the person you already chose.",
-      "The same flowers, cakes, and hampers are here as on the other Valentine's week pages. On Propose Day the gourmet hampers are listed first, then flowers, then cakes.",
+      "A gourmet hamper is a strong Propose Day gift. Flowers and cakes are on the same page if you want to add one.",
     ],
     stories: [
       {
@@ -88,7 +88,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Monday, February 9",
     intro: [
       "Chocolate Day is the sweet day of Valentine's week. A cake is the most direct match, and several hampers include chocolate truffles alongside savory treats.",
-      "Cakes are listed first on this page, followed by hampers and then flowers. It is the full catalog, in a different order from Rose Day and Propose Day.",
+      "Cakes come first because they fit Chocolate Day. Chocolate hampers and flower arrangements are listed after them.",
     ],
     stories: [
       {
@@ -119,7 +119,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Tuesday, February 10",
     intro: [
       "Teddy Day is the soft, playful day of Valentine's week, usually marked with a plush. This shop does not carry a plush teddy, so the gifts you can send are flowers, hampers, and cakes.",
-      "On this page flowers come first, then hampers, then cakes. The starting product is not the same one that leads the Rose Day list.",
+      "There is no plush teddy in the catalog. Flowers, gourmet hampers, and cakes are the gifts you can send instead.",
     ],
     stories: [
       {
@@ -137,7 +137,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
       },
       {
         q: "Is the Teddy Day list different from the other days?",
-        a: "It is the same set of products in a different sequence. Flowers lead, starting further into the flower list than on Rose Day.",
+        a: "The catalog has flowers, gourmet hampers, and cakes. Flowers are listed first on Teddy Day.",
       },
     ],
   },
@@ -150,7 +150,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Wednesday, February 11",
     intro: [
       "Promise Day is for a commitment you want someone in the United States to feel, even if you cannot say it in person. A gift gives that promise a physical form.",
-      "Cakes are listed first here, then flowers, then hampers. The cake that leads this page is not the first cake on Chocolate Day.",
+      "A cake is a clear way to mark Promise Day. Flower arrangements and gourmet hampers are listed with the cakes.",
     ],
     stories: [
       {
@@ -181,7 +181,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Thursday, February 12",
     intro: [
       "Hug Day is the warm day of Valentine's week, for a partner, a parent, or a close friend you cannot reach in person. A delivered gift is the stand-in for that hug.",
-      "Hampers are listed first, then cakes, then flowers. The hamper at the top is not the same one that leads Propose Day.",
+      "A hamper is easy to share, which suits Hug Day. Cakes and flowers are listed with the hampers.",
     ],
     stories: [
       {
@@ -199,7 +199,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
       },
       {
         q: "Why does this page start with a different hamper?",
-        a: "Every Valentine's week page shows all flowers, cakes, and hampers. Hug Day rotates the list so the sequence is its own.",
+        a: "A hamper is the Hug Day suggestion because it is something they can open and share. Cakes and flowers are on the same page.",
       },
     ],
   },
@@ -212,7 +212,7 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
     dateLabel: "Friday, February 13",
     intro: [
       "Kiss Day is the day before Valentine's Day. It is affectionate and a little playful, and it is a good moment to send something that arrives as the weekend starts.",
-      "Flowers lead this page, then hampers, then cakes. The first flower is further down the flower list than on Rose Day or Teddy Day.",
+      "Flowers are the first gifts on this page, with gourmet hampers and cakes after them, for the day before Valentine's Day.",
     ],
     stories: [
       {

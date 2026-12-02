@@ -12,9 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const products = loadPicturedOrangeCountyOccasionProducts();
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
-    title: "Christmas Gifts to USA - Chocolates & Gift Hampers",
+    title: "Christmas Gifts to USA | Flowers, Cakes, and Hampers",
     description:
-      "Send Christmas gifts to USA from India or anywhere in the world. Explore chocolates, dry fruits, sweets, and gift hampers with UsaRakhi.",
+      "Send Christmas flowers, cakes, hampers, chocolates, and dry fruits to a US address. UsaRakhi ships from within the United States.",
     path: "/christmas",
     keywords:
       "Christmas gifts to USA, send Christmas gifts to USA, Christmas gift delivery in USA, Christmas gifts online USA, send Christmas gifts from India to USA, Christmas chocolates, Christmas gift hampers, Christmas gifts for family, Christmas gifts for friends, UsaRakhi",

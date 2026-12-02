@@ -111,7 +111,7 @@ export function SeasonalOccasionLanding({
               <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
             ) : null}
             <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-stretch">
+            <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
               {group.products.map((product) => (
                 <SeasonalProductCard
                   key={product.slug}

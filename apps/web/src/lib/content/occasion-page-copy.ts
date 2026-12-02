@@ -21,7 +21,7 @@ export const christmasPageCopy: SeasonalPageCopy = {
   dateNote: "Order by mid-December — standard delivery is 5 business days",
   tone: "christmas",
   intro: [
-    "Christmas is a wonderful time to celebrate love, togetherness and happiness with family and friends. Even when your loved ones are miles away, you can make them feel special with thoughtful surprises. With UsaRakhi, you can send Christmas gifts to USA from India or anywhere in the world and make the festive season more memorable.",
+    "Send Christmas flowers, cakes, gourmet hampers, chocolates, and dry fruits to family or friends in the United States. UsaRakhi packs the order in the US, so you can order from India or anywhere else and still deliver inside America.",
     "Explore chocolate combos, dry fruit combos, sweet combos, and gift hampers for your loved ones across the United States. Whether you want to surprise your parents, send Christmas wishes to your siblings, or make your partner feel special, every box on this page is in stock for domestic USA delivery. Names, photos, and prices match the product pages.",
     "Celebrate Christmas 2026 by sharing happiness and making your loved ones feel closer, no matter how far away they are. Christmas Day is Friday, December 25. Use Add to cart, then check out and pay in USD or INR. The New Year page lists celebration boxes from this same catalog.",
   ],
@@ -33,7 +33,12 @@ export const christmasPageCopy: SeasonalPageCopy = {
     { phrase: "New Year page", href: "/new-year" },
   ],
   sections: [
-    orangeCountyOccasionSection,
+    {
+      ...orangeCountyOccasionSection,
+      heading: "Christmas flowers, cakes, and hampers",
+      intro:
+        "Flower arrangements, celebration cakes, and gourmet hampers for a US Christmas delivery. The price on each card is the current price, and the shipping charge is listed on the product.",
+    },
     {
       id: "chocolates",
       heading: "Christmas chocolates",
@@ -203,7 +208,7 @@ export const newYearPageCopy: SeasonalPageCopy = {
   dateNote: "Order in December — standard delivery is 5 business days",
   tone: "new-year",
   intro: [
-    "Welcome the New Year 2027 by sharing happiness, love and warm wishes with the people who matter most. Even if your family and friends are miles away, you can make their celebrations special with thoughtful surprises. With UsaRakhi, you can send New Year gifts to USA from anywhere and make every New Year celebration more memorable.",
+    "Send New Year flowers, cakes, gourmet hampers, chocolates, and dry fruits to a United States address for January 1, 2027. The order ships from within the United States, so relatives in India or anywhere else can place it.",
     "Explore chocolate combos, dry fruit combos, and sweet combos for your loved ones across the United States. Whether you want to surprise your parents, send warm wishes to your siblings, or make your partner feel special, product names stay as they are in the shop, and each page lists what is packed inside.",
     "Make the beginning of 2027 unforgettable with gifts delivered to your loved ones in the USA. New Year’s Day is Friday, January 1, 2027. Add to cart uses the same checkout as the rest of UsaRakhi. If you need a box before the year turns, the Christmas page lists gifts for December 25.",
   ],
@@ -214,7 +219,12 @@ export const newYearPageCopy: SeasonalPageCopy = {
     { phrase: "Christmas page", href: "/christmas" },
   ],
   sections: [
-    orangeCountyOccasionSection,
+    {
+      ...orangeCountyOccasionSection,
+      heading: "New Year flowers, cakes, and hampers",
+      intro:
+        "Flower arrangements, celebration cakes, and gourmet hampers for a US New Year delivery. The price on each card is the current price, and the shipping charge is listed on the product.",
+    },
     {
       id: "chocolates",
       heading: "New Year chocolates",

@@ -568,7 +568,7 @@ export function ProductDetailClient({
       {relatedProducts.length > 0 && (
         <section className="mt-10 pt-8 border-t border-slate-200">
           <h2 className="text-lg font-bold text-primary mb-4">You might also like</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
+          <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
             {relatedProducts.map((p) => (
               <HomeProductCard key={p.slug} product={p} />
             ))}
