@@ -16,6 +16,7 @@ import {
 } from "@/lib/site";
 import { SearchBar } from "@/components/SearchBar";
 import { SiteLogoLink } from "@/components/SiteLogo";
+import { MobileCurrencyToggle } from "@/components/CurrencySwitcher";
 
 function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -448,6 +449,7 @@ export function Header() {
         <div className="flex-1" />
 
         <div className="flex items-center shrink-0">
+          <MobileCurrencyToggle />
           <AccountLink className="text-nav hover:text-primary p-1.5" />
           <WishlistLink className="text-nav hover:text-primary p-1.5" />
           <CartLink className="p-1.5" />

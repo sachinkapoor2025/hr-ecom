@@ -32,12 +32,12 @@ export function ProductCard({ product }: { product: Product }) {
           {soldOut ? <SoldOutStamp /> : null}
         </Link>
       </div>
-      <Link href={`/products/${product.slug}`} className="block p-4">
-        <h3 className="font-semibold text-slate-900 group-hover:text-primary line-clamp-2 min-h-[2.5rem]">
+      <Link href={`/products/${product.slug}`} className="block p-3 sm:p-4">
+        <h3 className="font-semibold text-sm text-slate-900 group-hover:text-primary line-clamp-2 min-h-[2.5rem] sm:text-base">
           {product.name}
         </h3>
-        <div className="mt-2 flex items-center gap-2 w-full">
-          <p className="text-accent font-bold">{format(product.price, product.currency)}</p>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <p className="text-sm font-bold text-accent sm:text-base">{format(product.price, product.currency)}</p>
           {product.compareAtPrice && product.compareAtPrice > product.price && (
             <p className="text-sm text-slate-400 line-through">
               {format(product.compareAtPrice, product.currency)}

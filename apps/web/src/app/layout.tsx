@@ -110,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ) : null}
         {bingSiteVerification ? <meta name="msvalidate.01" content={bingSiteVerification} /> : null}
       </head>
-      <body className="min-h-screen antialiased flex flex-col">
+      <body className="min-h-screen overflow-x-hidden antialiased flex flex-col">
         {/* Analytics after body start — never beforeInteractive in <head> (blocks LCP). */}
         <GoogleAnalytics />
         <AnalyticsScripts />
@@ -123,7 +123,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <CurrencyProvider>
             <TrackingProvider />
             <HeaderShell />
-            <main className="flex-1">{children}</main>
+            <main className="min-w-0 flex-1">{children}</main>
             <FooterShell />
             <CurrencySwitcher />
             <ClientDeferredWidgets />

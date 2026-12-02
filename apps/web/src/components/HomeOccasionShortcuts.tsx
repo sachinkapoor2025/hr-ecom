@@ -12,7 +12,7 @@ const shortcuts = [
 export function HomeOccasionShortcuts() {
   return (
     <nav aria-label="Shop by occasion" className="max-w-7xl mx-auto px-4 py-4">
-      <ul className="flex gap-2 overflow-x-auto pb-1">
+      <ul className="flex flex-wrap gap-2">
         {shortcuts.map((item) => (
           <li key={item.href} className="shrink-0">
             <Link

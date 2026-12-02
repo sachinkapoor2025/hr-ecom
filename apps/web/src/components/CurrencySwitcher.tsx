@@ -29,6 +29,37 @@ function CurrencyButton({
   );
 }
 
+/** Compact USD/INR control for the mobile header. The side rail covers product cards on a phone. */
+export function MobileCurrencyToggle() {
+  const { displayCurrency, setDisplayCurrency } = useCurrency();
+
+  return (
+    <div className="mr-0.5 flex overflow-hidden rounded-md border border-slate-200 text-[10px] font-bold leading-none" role="group" aria-label="Currency">
+      {(["USD", "INR"] as const).map((label) => {
+        const active = displayCurrency === label;
+        return (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={active}
+            aria-label={`Show prices in ${label}`}
+            onClick={() => setDisplayCurrency(label)}
+            className={`px-1.5 py-1.5 ${
+              active
+                ? label === "USD"
+                  ? "bg-primary text-white"
+                  : "bg-[#f88379] text-white"
+                : "bg-white text-slate-600"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CurrencySwitcher() {
   const pathname = usePathname();
   const { displayCurrency, setDisplayCurrency } = useCurrency();
@@ -46,7 +77,7 @@ export function CurrencySwitcher() {
 
   return (
     <div
-      className="fixed right-0 bottom-28 z-30 flex flex-col overflow-hidden rounded-l-md shadow-lg pointer-events-auto sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+      className="fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-md shadow-lg pointer-events-auto md:flex"
       role="group"
       aria-label="Currency switcher"
     >

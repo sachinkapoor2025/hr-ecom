@@ -57,8 +57,8 @@ export function HomeProductCard({
           <h3 className="font-semibold text-sm text-slate-900 line-clamp-2 min-h-[2.75rem] hover:text-nav">
             {product.name}
           </h3>
-          <div className="mt-2 flex items-center gap-2 w-full">
-            <span className="text-nav font-bold">{format(product.price, product.currency)}</span>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-sm font-bold text-nav sm:text-base">{format(product.price, product.currency)}</span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <span className="text-xs text-slate-400 line-through">
                 {format(product.compareAtPrice, product.currency)}
