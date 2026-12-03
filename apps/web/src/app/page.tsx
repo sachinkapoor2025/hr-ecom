@@ -66,7 +66,7 @@ export default async function HomePage() {
   const published = products.filter(
     (product) => product.published !== false && !isRakhiPrimaryProduct(product)
   );
-  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
   const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
   const christmasGift = giftFor("orange-county-hampers");
   const newYearGift = giftFor("orange-county-cakes");

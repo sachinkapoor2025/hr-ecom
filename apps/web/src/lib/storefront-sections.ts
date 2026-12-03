@@ -29,7 +29,7 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
     loadProducts({ category: "diwali" }).catch(() => [] as Product[]),
     loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]),
   ]);
-  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
 
   const sections: StorefrontSection[] = [
     {

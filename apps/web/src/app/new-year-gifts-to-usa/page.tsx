@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const products = loadPicturedOrangeCountyOccasionProducts();
+  const products = loadPicturedOrangeCountyOccasionProducts("new-year");
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
     title: "New Year Gifts to USA",
@@ -24,6 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewYearPage() {
   return (
-    <SeasonalOccasionLanding copy={newYearPageCopy} products={loadPicturedOrangeCountyOccasionProducts()} />
+    <SeasonalOccasionLanding copy={newYearPageCopy} products={loadPicturedOrangeCountyOccasionProducts("new-year")} />
   );
 }

@@ -66,8 +66,8 @@ async function main() {
   const catalog = JSON.parse(readFileSync(CATALOG_PATH, "utf8")) as { products: CatalogProduct[] };
   const rows = catalog.products ?? [];
   const skus = new Set(rows.map((row) => row.sku));
-  if (rows.length !== 26 || skus.size !== 26) {
-    throw new Error(`Expected 26 unique products, got ${rows.length}`);
+  if (rows.length < 26 || skus.size !== rows.length) {
+    throw new Error(`Expected at least 26 unique products, got ${rows.length}`);
   }
   console.log(`Orange County occasion import: ${rows.length} products`);
   console.log(`Table=${PRODUCTS_TABLE} DRY_RUN=${DRY_RUN}`);

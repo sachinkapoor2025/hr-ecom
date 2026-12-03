@@ -29,7 +29,7 @@ export function generateStaticParams() {
 }
 
 function loadDayProducts(day: ValentineDayPage): Product[] {
-  return productsForValentineDay(day.id, loadPicturedOrangeCountyOccasionProducts());
+  return productsForValentineDay(day.id, loadPicturedOrangeCountyOccasionProducts("valentine"));
 }
 
 export async function generateMetadata({
