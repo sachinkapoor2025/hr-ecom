@@ -38,6 +38,26 @@ export const metadata: Metadata = pageMetadata({
     "send rakhi to usa, rakhi delivery usa, buy rakhi online usa, send rakhi to usa from india, rakhi store usa, rakhi gifts to usa, single rakhi, bhaiya bhabhi rakhi, rakhi combos, rakhi hampers, kids rakhi, lumba rakhi",
 });
 
+function pickFlowerCakeHamper(products: Product[]): Product[] {
+  const flowers = products.filter((product) => product.categorySlug === "orange-county-flowers");
+  const cakes = products.filter((product) => product.categorySlug === "orange-county-cakes");
+  const hampers = products.filter((product) => product.categorySlug === "orange-county-hampers");
+  const picked: Product[] = [];
+  const seen = new Set<string>();
+  for (const product of [flowers[0], cakes[0], hampers[0]]) {
+    if (!product || seen.has(product.slug)) continue;
+    picked.push(product);
+    seen.add(product.slug);
+  }
+  for (const product of [...flowers, ...cakes, ...hampers]) {
+    if (picked.length >= 4) break;
+    if (seen.has(product.slug)) continue;
+    picked.push(product);
+    seen.add(product.slug);
+  }
+  return picked;
+}
+
 /** Homepage product headings. Location pages keep the shorter catalog names. */
 function homeSectionTitle(title: string): string {
   if (title === "Gourmet hampers") return "Hampers to USA";
@@ -63,9 +83,6 @@ export default async function HomePage() {
 
   const sections = await loadStorefrontSections();
 
-  const published = products.filter(
-    (product) => product.published !== false && !isRakhiPrimaryProduct(product)
-  );
   const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
   const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
   const christmasGift = giftFor("orange-county-hampers");
@@ -82,11 +99,13 @@ export default async function HomePage() {
     : null;
   const flashCombo = flashCandidate && !isRakhiPrimaryProduct(flashCandidate) ? flashCandidate : null;
   const homeSections = sections
+    .filter((section) => section.id !== "home-diwali" && section.id !== "home-bhai-dooj")
     .map((section) => ({
       ...section,
       products: section.products.filter((product) => !isRakhiPrimaryProduct(product)),
     }))
     .filter((section) => section.products.length > 0);
+  const bestSellerMix = pickFlowerCakeHamper(newGifts);
 
   return (
     <div>
@@ -123,7 +142,7 @@ export default async function HomePage() {
           },
         ]}
       />
-      <BestSellersSection products={published} />
+      <BestSellersSection products={bestSellerMix} curated />
       <GiftsToUsaSection
         cards={[
           {
