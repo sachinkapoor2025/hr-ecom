@@ -57,10 +57,11 @@ export function SeasonalOccasionLanding({
   const groups = groupSeasonalProducts(products.filter(productHasListingImage), copy.sections);
   const visibleProducts = groups.flatMap((group) => group.products);
   const categoryLinks = categoryLinksFromProducts(visibleProducts).filter((link) => {
-    if (copy.tone === "diwali") return link.href.includes("diwali");
-    if (copy.tone === "bhai-dooj") return link.href.includes("bhai-dooj");
+    if (copy.tone === "diwali") return link.href.includes("diwali") && link.label !== "Diwali hampers";
+    if (copy.tone === "bhai-dooj") return link.href.includes("bhai-dooj") && link.label !== "Bhai Dooj gifts";
     return !link.href.includes("bhai-dooj") && !link.href.includes("diwali");
   });
+  const productsFirst = copy.tone === "valentine";
   const budget = createInlineLinkBudget(6);
   const cities = FEATURED_CITY_SLUGS.map((slug) => cityLinks.find((city) => city.slug === slug)).filter(
     (city): city is (typeof cityLinks)[number] => Boolean(city)
@@ -107,10 +108,10 @@ export function SeasonalOccasionLanding({
             id={group.section.id}
             className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
           >
-            {group.section.heading ? (
+            {!productsFirst && group.section.heading ? (
               <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
             ) : null}
-            {group.section.intro ? (
+            {!productsFirst && group.section.intro ? (
               <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
             ) : null}
             <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
@@ -139,6 +140,22 @@ export function SeasonalOccasionLanding({
       </div>
 
       <section className="max-w-7xl mx-auto px-4 py-12">
+        {productsFirst && (
+          <div className="mb-10 max-w-3xl space-y-8">
+            {groups.map((group) =>
+              group.section.heading || group.section.intro ? (
+                <div key={`${group.section.id}-copy`}>
+                  {group.section.heading ? (
+                    <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
+                  ) : null}
+                  {group.section.intro ? (
+                    <p className="text-slate-600 leading-relaxed">{group.section.intro}</p>
+                  ) : null}
+                </div>
+              ) : null
+            )}
+          </div>
+        )}
         <div className="max-w-3xl space-y-4 text-slate-700 leading-relaxed">
           {copy.intro.map((paragraph) => (
             <p key={paragraph}>{applyInlineLinks(paragraph, copy.introLinks, budget)}</p>
