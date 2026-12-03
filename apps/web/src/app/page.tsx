@@ -26,7 +26,7 @@ import { resolveImageUrl } from "@/lib/images";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
-import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
+import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, isRakhiPrimaryProduct, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
   title: "Send Rakhi to USA Online | Rakhi Delivery USA | UsaRakhi",
@@ -63,7 +63,9 @@ export default async function HomePage() {
 
   const sections = await loadStorefrontSections();
 
-  const published = products.filter((product) => product.published !== false);
+  const published = products.filter(
+    (product) => product.published !== false && !isRakhiPrimaryProduct(product)
+  );
   const newGifts = loadPicturedOrangeCountyOccasionProducts();
   const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
   const christmasGift = giftFor("orange-county-hampers");
@@ -73,11 +75,18 @@ export default async function HomePage() {
     product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
 
   const googleReviews = await getGoogleReviews();
-  const flashCombo = isFlashComboSaleActive()
+  const flashCandidate = isFlashComboSaleActive()
     ? products.find((p) => p.slug === FLASH_COMBO_SALE_SLUG && p.published !== false) ??
       getCatalogProduct(FLASH_COMBO_SALE_SLUG) ??
       null
     : null;
+  const flashCombo = flashCandidate && !isRakhiPrimaryProduct(flashCandidate) ? flashCandidate : null;
+  const homeSections = sections
+    .map((section) => ({
+      ...section,
+      products: section.products.filter((product) => !isRakhiPrimaryProduct(product)),
+    }))
+    .filter((section) => section.products.length > 0);
 
   return (
     <div>
@@ -140,7 +149,7 @@ export default async function HomePage() {
           },
         ]}
       />
-      {sections.map((section) => (
+      {homeSections.map((section) => (
         <HomeProductTypeSection
           key={section.id}
           id={section.id}
