@@ -12,6 +12,7 @@ import {
   buildRakshaBandhanOrderBy20EmailHtml,
   buildLastMinuteRakhiOrdersEmailHtml,
   buildDiwaliBhaiDoojEmailHtml,
+  buildChristmasGiftsEmailHtml,
   FREE_SHIPPING_EMAIL_CONFIG,
   STARTING_PRICE_EMAIL_CONFIG,
   SHOP_MORE_SAVE_MORE_EMAIL_CONFIG,
@@ -20,6 +21,7 @@ import {
   RAKSHA_BANDHAN_ORDER_BY_20_EMAIL_CONFIG,
   LAST_MINUTE_RAKHI_ORDERS_EMAIL_CONFIG,
   DIWALI_BHAI_DOOJ_EMAIL_CONFIG,
+  CHRISTMAS_GIFTS_EMAIL_CONFIG,
   type MarketingEmailContent,
 } from "@hr-ecom/shared";
 
@@ -51,6 +53,7 @@ export const INDEPENDENCE_DAY_TEMPLATE_ID = INDEPENDENCE_DAY_EMAIL_CONFIG.templa
 export const RAKSHA_BANDHAN_ORDER_BY_20_TEMPLATE_ID = RAKSHA_BANDHAN_ORDER_BY_20_EMAIL_CONFIG.templateId;
 export const LAST_MINUTE_RAKHI_ORDERS_TEMPLATE_ID = LAST_MINUTE_RAKHI_ORDERS_EMAIL_CONFIG.templateId;
 export const DIWALI_BHAI_DOOJ_TEMPLATE_ID = DIWALI_BHAI_DOOJ_EMAIL_CONFIG.templateId;
+export const CHRISTMAS_GIFTS_TEMPLATE_ID = CHRISTMAS_GIFTS_EMAIL_CONFIG.templateId;
 
 /** Previously shipped starters that should be removed from Admin → Templates. */
 export const RETIRED_STARTER_TEMPLATE_IDS: readonly string[] = [];
@@ -125,6 +128,13 @@ export const STARTER_EMAIL_TEMPLATES: StarterEmailTemplateMeta[] = [
     subject: DIWALI_BHAI_DOOJ_EMAIL_CONFIG.subject,
     buildHtml: () => buildDiwaliBhaiDoojEmailHtml(),
     htmlPath: "/email-templates/diwali-bhai-dooj-gift-collection-2026.html",
+  },
+  {
+    templateId: CHRISTMAS_GIFTS_TEMPLATE_ID,
+    name: CHRISTMAS_GIFTS_EMAIL_CONFIG.name,
+    subject: CHRISTMAS_GIFTS_EMAIL_CONFIG.subject,
+    buildHtml: () => buildChristmasGiftsEmailHtml(),
+    htmlPath: "/email-templates/christmas-gifts-to-usa-2026.html",
   },
 ];
 
