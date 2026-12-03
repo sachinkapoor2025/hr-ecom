@@ -4,11 +4,10 @@ import { categoryHref } from "@/lib/category-urls";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { FestivalBannerCarousel } from "@/components/FestivalBannerCarousel";
 import { GiftsToUsaSection } from "@/components/GiftsToUsaSection";
-import { RecentlyViewedSection } from "@/components/RecentlyViewedSection";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
-import { FastSellingSection } from "@/components/FastSellingSection";
+import { BestSellersSection } from "@/components/BestSellersSection";
 import { FlashSaleSection } from "@/components/FlashSaleSection";
 import { HomeSeoSection } from "@/components/HomeSeoSection";
 import { TrustStrip } from "@/components/TrustStrip";
@@ -24,11 +23,10 @@ import {
 } from "@/lib/catalog-fallback";
 import { loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
-import { pickFallbackByCategory } from "@/lib/home-merchandising";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, howToSendRakhiJsonLd, pageMetadata } from "@/lib/seo";
-import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, type Product } from "@hr-ecom/shared";
+import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, isRakhiPrimaryProduct, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
   title: "Send Rakhi to USA Online | Rakhi Delivery USA | UsaRakhi",
@@ -39,6 +37,32 @@ export const metadata: Metadata = pageMetadata({
   keywords:
     "send rakhi to usa, rakhi delivery usa, buy rakhi online usa, send rakhi to usa from india, rakhi store usa, rakhi gifts to usa, single rakhi, bhaiya bhabhi rakhi, rakhi combos, rakhi hampers, kids rakhi, lumba rakhi",
 });
+
+function pickFlowerCakeHamper(products: Product[]): Product[] {
+  const flowers = products.filter((product) => product.categorySlug === "orange-county-flowers");
+  const cakes = products.filter((product) => product.categorySlug === "orange-county-cakes");
+  const hampers = products.filter((product) => product.categorySlug === "orange-county-hampers");
+  const picked: Product[] = [];
+  const seen = new Set<string>();
+  for (const product of [flowers[0], cakes[0], hampers[0]]) {
+    if (!product || seen.has(product.slug)) continue;
+    picked.push(product);
+    seen.add(product.slug);
+  }
+  for (const product of [...flowers, ...cakes, ...hampers]) {
+    if (picked.length >= 4) break;
+    if (seen.has(product.slug)) continue;
+    picked.push(product);
+    seen.add(product.slug);
+  }
+  return picked;
+}
+
+/** Homepage product headings. Location pages keep the shorter catalog names. */
+function homeSectionTitle(title: string): string {
+  if (title === "Gourmet hampers") return "Hampers to USA";
+  return title.endsWith(" to USA") ? title : `${title} to USA`;
+}
 
 /** Same as PDP: always render from live product API so listing prices cannot drift. */
 export const dynamic = "force-dynamic";
@@ -58,12 +82,8 @@ export default async function HomePage() {
   }
 
   const sections = await loadStorefrontSections();
-  const rakhiProducts = sections
-    .filter((section) => homeCategoryOrder.some((slug) => section.id === `home-${slug}`))
-    .flatMap((section) => section.products);
 
-  const published = products.filter((product) => product.published !== false);
-  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
   const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
   const christmasGift = giftFor("orange-county-hampers");
   const newYearGift = giftFor("orange-county-cakes");
@@ -71,14 +91,21 @@ export default async function HomePage() {
   const imageOf = (product: Product | undefined) =>
     product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
 
-  const recentlyViewedFallback = pickFallbackByCategory(published, new Set());
-
   const googleReviews = await getGoogleReviews();
-  const flashCombo = isFlashComboSaleActive()
+  const flashCandidate = isFlashComboSaleActive()
     ? products.find((p) => p.slug === FLASH_COMBO_SALE_SLUG && p.published !== false) ??
       getCatalogProduct(FLASH_COMBO_SALE_SLUG) ??
       null
     : null;
+  const flashCombo = flashCandidate && !isRakhiPrimaryProduct(flashCandidate) ? flashCandidate : null;
+  const homeSections = sections
+    .filter((section) => section.id !== "home-diwali" && section.id !== "home-bhai-dooj")
+    .map((section) => ({
+      ...section,
+      products: section.products.filter((product) => !isRakhiPrimaryProduct(product)),
+    }))
+    .filter((section) => section.products.length > 0);
+  const bestSellerMix = pickFlowerCakeHamper(newGifts);
 
   return (
     <div>
@@ -91,15 +118,15 @@ export default async function HomePage() {
         banners={[
           {
             id: "christmas",
-            href: "/christmas",
-            imageSrc: "/banners/banner-christmas-gifts-2.jpg",
-            imageAlt: "Spread Joy with Christmas Gifts. Send love and festive surprises to your loved ones.",
+            href: "/christmas-gifts-to-usa",
+            imageSrc: "/banners/banner-christmas-celebrate.jpg",
+            imageAlt: "Celebrate Christmas with Thoughtful Gifts. Spread joy, love, and festive cheer.",
             width: 1024,
             height: 341,
           },
           {
             id: "new-year",
-            href: "/new-year",
+            href: "/new-year-gifts-to-usa",
             imageSrc: "/banners/banner-new-year-gifts.jpg",
             imageAlt: "Happy New Year. Start the New Year with thoughtful gifts for your loved ones.",
             width: 1024,
@@ -107,32 +134,33 @@ export default async function HomePage() {
           },
           {
             id: "valentines",
-            href: "/valentines-day",
-            imageSrc: "/banners/banner-valentines-gifts-2.jpg",
-            imageAlt: "Celebrate Valentine's Week. All Valentine's Days in one place.",
+            href: "/valentines-day-gifts-to-usa",
+            imageSrc: "/banners/banner-valentines-special.jpg",
+            imageAlt: "Valentine's Day Special Gifts. Express your love with thoughtful gifts.",
             width: 1024,
             height: 341,
           },
         ]}
       />
+      <BestSellersSection products={bestSellerMix} curated />
       <GiftsToUsaSection
         cards={[
           {
-            href: "/christmas",
+            href: "/christmas-gifts-to-usa",
             title: "Christmas",
             imageSrc: imageOf(christmasGift),
             imageAlt: christmasGift?.name ?? "Christmas",
             productName: christmasGift?.name,
           },
           {
-            href: "/new-year",
+            href: "/new-year-gifts-to-usa",
             title: "New Year",
             imageSrc: imageOf(newYearGift),
             imageAlt: newYearGift?.name ?? "New Year",
             productName: newYearGift?.name,
           },
           {
-            href: "/valentines-day",
+            href: "/valentines-day-gifts-to-usa",
             title: "Valentine's",
             imageSrc: imageOf(valentineGift),
             imageAlt: valentineGift?.name ?? "Valentine's",
@@ -140,21 +168,20 @@ export default async function HomePage() {
           },
         ]}
       />
-      {sections.map((section) => (
+      {homeSections.map((section) => (
         <HomeProductTypeSection
           key={section.id}
           id={section.id}
-          title={section.title}
+          title={homeSectionTitle(section.title)}
           href={section.href}
           products={section.products}
         />
       ))}
-      <RecentlyViewedSection fallback={recentlyViewedFallback} />
 
       <FlashSaleSection product={flashCombo} />
       <TrustStrip />
       <IndiaBuyerBanner />
-      <FastSellingSection products={rakhiProducts} />
+      <GoogleReviews data={googleReviews} />
 
       {products.length === 0 && (
         <p className="text-center text-slate-500 py-12">
@@ -198,8 +225,6 @@ export default async function HomePage() {
       </section>
 
       <WhyTrustUsSection />
-
-      <GoogleReviews data={googleReviews} />
 
       <HomeSeoSection />
 

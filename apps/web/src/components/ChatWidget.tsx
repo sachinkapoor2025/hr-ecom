@@ -181,6 +181,12 @@ export function ChatWidget() {
     void trackChatStart();
   };
 
+  useEffect(() => {
+    const openFromMenu = () => handleOpen();
+    window.addEventListener("usarakhi-open-chat", openFromMenu);
+    return () => window.removeEventListener("usarakhi-open-chat", openFromMenu);
+  }, [trackChatStart]);
+
   const clearChat = () => {
     setMessages([welcomeMessage()]);
     setError(null);
@@ -194,7 +200,7 @@ export function ChatWidget() {
       {/* Chat panel */}
       {open && (
         <div
-          className="fixed bottom-[5.5rem] right-5 z-50 flex w-[min(100vw-2.5rem,380px)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-primary shadow-2xl"
+          className="fixed bottom-3 right-3 z-50 flex w-[min(100vw-1.5rem,380px)] flex-col overflow-hidden rounded-2xl border border-white/10 bg-primary shadow-2xl md:bottom-[5.5rem] md:right-5"
           role="dialog"
           aria-label="UsaRakhi chat assistant"
         >
@@ -337,7 +343,7 @@ export function ChatWidget() {
         onClick={() => (open ? setOpen(false) : handleOpen())}
         aria-label={open ? "Close chat" : "Open UsaRakhi chat assistant"}
         aria-expanded={open}
-        className="fixed bottom-[4.75rem] right-5 z-50 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-[0_4px_12px_rgba(24,58,104,0.45)] ring-2 ring-white/20 hover:bg-primary/90 hover:scale-105 active:scale-95 transition-transform"
+        className="fixed bottom-[4.75rem] right-5 z-50 hidden h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-[0_4px_12px_rgba(24,58,104,0.45)] ring-2 ring-white/20 hover:bg-primary/90 hover:scale-105 active:scale-95 transition-transform md:flex"
       >
         {open ? (
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

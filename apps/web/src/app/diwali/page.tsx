@@ -31,7 +31,7 @@ const copy: SeasonalPageCopy = {
   sections: [
     {
       id: "diwali-hampers",
-      heading: "Diwali hampers",
+      heading: "",
       intro:
         "In-stock Diwali gift boxes. Open a product to see the thali, toran, rangoli, sweets, or dry fruits listed for that hamper.",
       match: isDiwaliLandingGift,
@@ -77,7 +77,7 @@ const copy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/christmas",
+    href: "/christmas-gifts-to-usa",
     label: "Shop Christmas gifts",
     text: "Chocolate, dry fruit, and sweet boxes chosen for Christmas, on their own page.",
   },

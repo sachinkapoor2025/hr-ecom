@@ -1,3 +1,4 @@
+import type { Product } from "@hr-ecom/shared";
 import type { SeasonalPageCopy } from "@/components/SeasonalOccasionLanding";
 import { categoryHref } from "@/lib/category-urls";
 import {
@@ -5,12 +6,11 @@ import {
   isNewYearChocolateGift,
   isNewYearPantryGift,
   isPantryGift,
-  isValentineGift,
 } from "@/lib/seasonal-gifts";
 import { orangeCountyOccasionSection } from "@/lib/orange-county-occasion";
 
 export const christmasPageCopy: SeasonalPageCopy = {
-  path: "/christmas",
+  path: "/christmas-gifts-to-usa",
   breadcrumb: "Christmas",
   eyebrow: "Christmas 2026",
   h1: "Christmas Gifts to USA",
@@ -21,7 +21,7 @@ export const christmasPageCopy: SeasonalPageCopy = {
   dateNote: "Order by mid-December — standard delivery is 5 business days",
   tone: "christmas",
   intro: [
-    "Christmas is a wonderful time to celebrate love, togetherness and happiness with family and friends. Even when your loved ones are miles away, you can make them feel special with thoughtful surprises. With UsaRakhi, you can send Christmas gifts to USA from India or anywhere in the world and make the festive season more memorable.",
+    "Send Christmas flowers, cakes, gourmet hampers, chocolates, and dry fruits to family or friends in the United States. UsaRakhi packs the order in the US, so you can order from India or anywhere else and still deliver inside America.",
     "Explore chocolate combos, dry fruit combos, sweet combos, and gift hampers for your loved ones across the United States. Whether you want to surprise your parents, send Christmas wishes to your siblings, or make your partner feel special, every box on this page is in stock for domestic USA delivery. Names, photos, and prices match the product pages.",
     "Celebrate Christmas 2026 by sharing happiness and making your loved ones feel closer, no matter how far away they are. Christmas Day is Friday, December 25. Use Add to cart, then check out and pay in USD or INR. The New Year page lists celebration boxes from this same catalog.",
   ],
@@ -30,10 +30,14 @@ export const christmasPageCopy: SeasonalPageCopy = {
     { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos") },
     { phrase: "sweet combos", href: categoryHref("sweet-combos") },
     { phrase: "gift hampers", href: categoryHref("dry-fruit-combos") },
-    { phrase: "New Year page", href: "/new-year" },
+    { phrase: "New Year page", href: "/new-year-gifts-to-usa" },
   ],
   sections: [
-    orangeCountyOccasionSection,
+    {
+      ...orangeCountyOccasionSection,
+      heading: "",
+      intro: "",
+    },
     {
       id: "chocolates",
       heading: "Christmas chocolates",
@@ -185,14 +189,14 @@ export const christmasPageCopy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/new-year",
+    href: "/new-year-gifts-to-usa",
     label: "Shop New Year gifts",
     text: "Chocolate boxes, dry fruits, and festive hampers from the same catalog, chosen for New Year’s Day on January 1, 2027.",
   },
 };
 
 export const newYearPageCopy: SeasonalPageCopy = {
-  path: "/new-year",
+  path: "/new-year-gifts-to-usa",
   breadcrumb: "New Year",
   eyebrow: "New Year 2027",
   h1: "New Year Gifts to USA",
@@ -203,7 +207,7 @@ export const newYearPageCopy: SeasonalPageCopy = {
   dateNote: "Order in December — standard delivery is 5 business days",
   tone: "new-year",
   intro: [
-    "Welcome the New Year 2027 by sharing happiness, love and warm wishes with the people who matter most. Even if your family and friends are miles away, you can make their celebrations special with thoughtful surprises. With UsaRakhi, you can send New Year gifts to USA from anywhere and make every New Year celebration more memorable.",
+    "Send New Year flowers, cakes, gourmet hampers, chocolates, and dry fruits to a United States address for January 1, 2027. The order ships from within the United States, so relatives in India or anywhere else can place it.",
     "Explore chocolate combos, dry fruit combos, and sweet combos for your loved ones across the United States. Whether you want to surprise your parents, send warm wishes to your siblings, or make your partner feel special, product names stay as they are in the shop, and each page lists what is packed inside.",
     "Make the beginning of 2027 unforgettable with gifts delivered to your loved ones in the USA. New Year’s Day is Friday, January 1, 2027. Add to cart uses the same checkout as the rest of UsaRakhi. If you need a box before the year turns, the Christmas page lists gifts for December 25.",
   ],
@@ -211,10 +215,14 @@ export const newYearPageCopy: SeasonalPageCopy = {
     { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
     { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos") },
     { phrase: "sweet combos", href: categoryHref("sweet-combos") },
-    { phrase: "Christmas page", href: "/christmas" },
+    { phrase: "Christmas page", href: "/christmas-gifts-to-usa" },
   ],
   sections: [
-    orangeCountyOccasionSection,
+    {
+      ...orangeCountyOccasionSection,
+      heading: "",
+      intro: "",
+    },
     {
       id: "chocolates",
       heading: "New Year chocolates",
@@ -366,84 +374,100 @@ export const newYearPageCopy: SeasonalPageCopy = {
     },
   ],
   otherOccasion: {
-    href: "/christmas",
+    href: "/christmas-gifts-to-usa",
     label: "Shop Christmas gifts",
     text: "Chocolates, dry fruits, sweets, and gift hampers for Christmas Day on Friday, December 25, 2026.",
   },
 };
 
 export const valentinePageCopy: SeasonalPageCopy = {
-  path: "/valentines-day",
+  path: "/valentines-day-gifts-to-usa",
   breadcrumb: "Valentine's Day",
   eyebrow: "Valentine's Day",
   h1: "Valentine's Day Gifts to USA",
   lead:
-    "Send Valentine's Day chocolates to the USA from India or anywhere in the world. UsaRakhi delivers in-stock chocolate boxes from within the United States.",
+    "Send Valentine's Day flowers, cakes, and gift hampers to a United States address. UsaRakhi delivers from within the United States.",
   dateLabel: "Valentine's Day",
   dateValue: "Saturday, February 14",
-  dateNote: "Order with time to spare — standard delivery is 5 business days",
+  dateNote: "Flowers and hampers take about 5 business days. Cakes use a separate delivery charge.",
   tone: "valentine",
   intro: [
-    "Valentine's Day is a chance to send something sweet to a partner, spouse, or friend in the United States, even when you cannot be in the same room.",
-    "This page lists in-stock chocolate boxes from the chocolate combos collection. Each card uses the catalog name and photo, and the product page lists what is packed inside.",
-    "Add to cart or buy now, then pay in USD or INR with Razorpay, including UPI, or with a USD card through Stripe. Standard delivery is 5 business days with free shipping.",
+    "Valentine's Day is a chance to send flowers, a cake, or a hamper to a partner, spouse, or friend in the United States, even when you cannot be there in person.",
+    "This page is the current Valentine's catalog: flower arrangements and bouquets, gourmet hampers (including chocolate treats), and cakes. Each card uses the catalog photo, name, and price.",
+    "Flower shipping is $5 per arrangement. Some hampers ship free and some have their own hamper charge. Cakes are not included in free shipping — you choose Next Day, 2nd Day, or Saturday Next Day at checkout. The week of February 7 through February 13 has its own pages, linked below.",
   ],
   introLinks: [
-    { phrase: "chocolate combos", href: categoryHref("chocolate-combos") },
-    { phrase: "chocolate boxes", href: categoryHref("chocolate-combos") },
+    { phrase: "flower arrangements", href: "/valentines-day-gifts-to-usa#flowers" },
+    { phrase: "gourmet hampers", href: "/valentines-day-gifts-to-usa#hampers" },
+    { phrase: "cakes", href: "/valentines-day-gifts-to-usa#cakes" },
+    { phrase: "checkout", href: "/shipping" },
   ],
   sections: [
-    orangeCountyOccasionSection,
     {
-      id: "chocolates",
-      heading: "Valentine's Day chocolates",
+      id: "flowers",
+      heading: "Valentine's flowers and bouquets",
       intro:
-        "Chocolate boxes that are in stock now. A chocolate gift is a simple way to mark February 14 for someone at a US address.",
-      match: isValentineGift,
+        "Flower arrangements for a partner or spouse. The photo and name on each card match the product page. Shipping is $5 per arrangement.",
+      match: (product: Product) => product.categorySlug === "orange-county-flowers",
+    },
+    {
+      id: "hampers",
+      heading: "Gift hampers and chocolate treats",
+      intro:
+        "Gourmet hampers, including chocolate assortments. Open a product to see what is packed. Happy Candy Box, The Ultimate Chocolate Treat, and Gourmet Bliss Gift Basket ship free. The other hampers show their shipping charge on the card.",
+      match: (product: Product) => product.categorySlug === "orange-county-hampers",
+    },
+    {
+      id: "cakes",
+      heading: "Valentine's cakes",
+      intro:
+        "Cheesecake, carrot cake, red velvet, tiramisu, and chocolate cake. Cake delivery is chosen at checkout and charged separately from flowers and hampers.",
+      match: (product: Product) => product.categorySlug === "orange-county-cakes",
     },
   ],
-  bannerHeading: "A chocolate box, ready to ship",
+  bannerHeading: "A Valentine's gift from the catalog",
   bannerText:
-    "This chocolate gift is in the catalog today. Buy now opens the standard UsaRakhi checkout.",
+    "This product is available to order today. The name and photo match the product page. Add to cart or buy now uses the same checkout as the rest of the shop.",
   stories: [
     {
       id: "send-online",
-      heading: "Send Valentine's Day Gifts to the USA Online",
+      heading: "Send Valentine's Day Gifts to the USA",
       paragraphs: [
-        "Choose a chocolate box, enter a United States address, and we ship it from within America. You can order from India or anywhere else.",
-        "Valentine's Day is February 14. Standard delivery is 5 business days with free shipping, so order before the last week if you want a clearer window. Carrier schedules can still add a day, and we do not promise a guaranteed arrival date.",
+        "Choose flowers, a hamper, or a cake, then enter a United States address. The gift ships from within the United States. You can order from India or anywhere else.",
+        "Valentine's Day is Saturday, February 14. Flowers and hampers use the standard transit window of about 5 business days, so order before the last week if that date matters. Cake delivery depends on the method you select. We do not promise a guaranteed arrival date, and holiday carrier delays can add a day.",
       ],
     },
     {
       id: "who-for",
-      heading: "Who these chocolate gifts suit",
+      heading: "Flowers, chocolate hampers, and cakes",
       paragraphs: [
-        "Chocolate boxes work for a partner, husband, wife, or a close friend. Read the included list before you add a box to the cart so the assortment matches what they like.",
+        "A bouquet is the classic Valentine's gift. A hamper works when you want chocolate or a few treats they can share. A cake marks the evening itself.",
+        "Rose Day, Propose Day, Chocolate Day, Teddy Day, Promise Day, Hug Day, and Kiss Day each have a page with this same catalog in a different order.",
       ],
     },
   ],
-  faqHeading: "Frequently Asked Questions About Valentine's Day Gifts to the USA",
+  faqHeading: "Frequently Asked Questions About Valentine's Day Gifts",
   faqs: [
     {
-      q: "Can I send Valentine's Day chocolates to the USA from India?",
-      a: "Yes. Order on this page, pay in INR with Razorpay (including UPI) or in USD, and enter a United States address. The box ships from within the United States.",
+      q: "What Valentine's gifts can I send to the USA?",
+      a: "Flower arrangements, gourmet hampers, and cakes. Chocolate is included in the hamper section where the product is a chocolate assortment. There is no separate plush teddy.",
     },
     {
-      q: "What Valentine's Day gifts are available?",
-      a: "In-stock chocolate boxes from the chocolate combos collection. Open a product to see the photo and the exact contents.",
+      q: "How much is shipping for Valentine's flowers, hampers, and cakes?",
+      a: "Flowers are $5 each. Some hampers ship free and some have a hamper charge shown on the product. Cakes use Next Day, 2nd Day, or Saturday Next Day at checkout, and that charge is separate.",
+    },
+    {
+      q: "Can I send Valentine's gifts to the USA from India?",
+      a: "Yes. Pay in INR with Razorpay, including UPI, or in USD, and enter a United States address. The gift ships from within the United States.",
     },
     {
       q: "When should I order for February 14?",
-      a: "Standard USA delivery is 5 business days with free shipping. Order with time to spare before Valentine's Day. We do not guarantee a specific arrival date.",
-    },
-    {
-      q: "Can I send a gift to more than one address?",
-      a: "Yes. Place a separate order for each United States address.",
+      a: "Flowers and hampers take about 5 business days in transit. Order with time to spare. Cake delivery follows the method you choose. We do not guarantee a specific arrival date.",
     },
   ],
   otherOccasion: {
-    href: "/raksha-bandhan",
-    label: "Shop Rakhi",
-    text: "Designer rakhis, combos, and hampers for brothers in the USA.",
+    href: "/christmas-gifts-to-usa",
+    label: "Shop Christmas gifts",
+    text: "Flowers, hampers, cakes, chocolates, and festive boxes for Christmas Day.",
   },
 };

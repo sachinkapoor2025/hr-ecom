@@ -825,6 +825,306 @@
       "lengthIn": 10,
       "widthIn": 10,
       "heightIn": 6
+    },
+    {
+      "name": "Christmas Cottage Charm",
+      "slug": "christmas-cottage-charm-ch2026-01",
+      "description": "Send a little holiday magic their way with this delightful mini holiday tree. Fresh, fragrant, and full of festive charm, it’s beautifully decorated with warm white lights and wooden ornaments shaped like stars, snowflakes, and gingerbread figures. The tree arrives nestled in a white metal container adorned with a gingerbread house design, making it a cheerful addition to any home or office. Perfect for friends, family, or colleagues, this thoughtful gift brings the joy of the season right to their doorstep ready to brighten their space and their spirits all holiday long.\n\nIncludes:\n• Mini Spruce Tree 15-17\" Tall\n• Metal Container with Gingerbread House Design\n• Gingerbread Man & Other Festive Ornaments\n• White String Lights\n• Personalized Gift Message",
+      "price": 197,
+      "currency": "USD",
+      "categorySlug": "orange-county-flowers",
+      "images": [
+        "/occasion-products/CH2026-01.png"
+      ],
+      "sku": "CH2026-01",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "flower"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 89.58,
+      "shippingKind": "flower",
+      "seoTitle": "Christmas Cottage Charm | Orange County product",
+      "seoDescription": "Send a little holiday magic their way with this delightful mini holiday tree. Fresh, fragrant, and full of festive charm, it’s beautifully decorated with warm w",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 24,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "Crimson Christmas",
+      "slug": "crimson-christmas-ch2026-02",
+      "description": "Make the season sparkle with this festive arrangement of rich red roses, elegant white Asiatic lilies, and cheerful red mini-carnations. Accented with fresh seasonal greenery, shimmering silver ornaments, and frosted pinecones, this bouquet is presented in a clear glass vase for a sophisticated holiday gift or centerpiece.\n\nIncludes:\n• Red Roses\n• White Asiatic Lilies\n• Red Mini-Carnations\n• Seasonal Greens\n• Silver Ornaments & Pinecones\n• Clear Cylinder Vase",
+      "price": 155,
+      "currency": "USD",
+      "categorySlug": "orange-county-flowers",
+      "images": [
+        "/occasion-products/CH2026-02.jpg"
+      ],
+      "sku": "CH2026-02",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "flower"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 70.38,
+      "shippingKind": "flower",
+      "seoTitle": "Crimson Christmas | Orange County product",
+      "seoDescription": "Make the season sparkle with this festive arrangement of rich red roses, elegant white Asiatic lilies, and cheerful red mini-carnations. Accented with fresh sea",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 24,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "Candy Cane Christmas Garden",
+      "slug": "candy-cane-christmas-garden-ch2026-03",
+      "description": "Celebrate the season with a gift as sweet as it is festive. This charming arrangement features vibrant red roses, cheerful red carnations, and soft white poms nestled among lush seasonal greenery. Accented with bright red hypericum berries and topped with candy canes, it's a whimsical touch to any holiday decor. The arrangement is displayed in an adorable gingerbread house container, complete with icing details and candy accents, making it a delightful centerpiece or gift that captures the spirit of the holidays.\n\nIncludes:\n• Red Roses\n• Red Carnations\n• White Cushion Poms\n• Red Hypericum Berries\n• Seasonal Floral Greenery\n• Candy Canes\n• Keepsake Gingerbread House Container\n• Complimentary Card Message",
+      "price": 211,
+      "currency": "USD",
+      "categorySlug": "orange-county-flowers",
+      "images": [
+        "/occasion-products/CH2026-03.png"
+      ],
+      "sku": "CH2026-03",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "flower"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
+      "shippingKind": "flower",
+      "seoTitle": "Candy Cane Christmas Garden | Orange County product",
+      "seoDescription": "Celebrate the season with a gift as sweet as it is festive. This charming arrangement features vibrant red roses, cheerful red carnations, and soft white poms n",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 24,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "Merry Strawberry Chocolate Box",
+      "slug": "merry-strawberry-chocolate-box-ch2026-04",
+      "description": "It's beginning to look a lot like Christmas! These delicious, fresh, juicy strawberries are all dressed up for the Holiday Season. Each is dipped in rich White, Milk, or Dark Belgian Chocolate, then decorated with festive holiday colors for a beautiful effect. Send them to that special loved one this Christmas and show them how much you care.\n\nIncludes:\n• 12 Fresh Strawberries\n• Edible Christmas Candies\n• Christmas Sprinkles\n• Milk, White & Dark Chocolate",
+      "price": 211,
+      "currency": "USD",
+      "categorySlug": "orange-county-hampers",
+      "images": [
+        "/occasion-products/CH2026-04.jpg"
+      ],
+      "sku": "CH2026-04",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "hamper"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
+      "shippingKind": "hamper",
+      "seoTitle": "Merry Strawberry Chocolate Box | Orange County product",
+      "seoDescription": "It's beginning to look a lot like Christmas! These delicious, fresh, juicy strawberries are all dressed up for the Holiday Season. Each is dipped in rich White,",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 48,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "The Holiday Dessert Tower",
+      "slug": "the-holiday-dessert-tower-ch2026-05",
+      "description": "Celebrate the holiday season with this festive winter themed gift tower. Filled with everything you could want, from crunchy and chewy, to salty and sweet, this gift package is filled to the brim with something for everyone to enjoy.\n\nIncludes:\n• Traditional Truffles (4 pcs.)\n• Lindt Lindor Milk Chocolate Truffle Balls (2 pcs.)\n• Dark Chocolate with Hazelnut Cream (2 pcs.)\n• Milk Chocolate with Hazelnut Cream (2 pcs.)\n• Chocolate Brownies (2 pcs.)\n• Hazelnut Flavored Choco Waffle (0.78 oz.)\n• Puff Pastry (1 pc.)\n• Assorted Macronette Cookies (2.6 oz.)\n• Ghirardelli® Peppermint Bark Square (1 pc.)\n• Puff Pastry (1.27 oz.)\n• Spiced Waffle Cookies (2.82 oz.)\n• Chocolate Sauce Souffle Cake (1.59 oz.)\n• Festive Gift Tower\n• Personalized Card Message",
+      "price": 197,
+      "currency": "USD",
+      "categorySlug": "orange-county-hampers",
+      "images": [
+        "/occasion-products/CH2026-05.jpg"
+      ],
+      "sku": "CH2026-05",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "hamper"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 89.58,
+      "shippingKind": "hamper",
+      "seoTitle": "The Holiday Dessert Tower | Orange County product",
+      "seoDescription": "Celebrate the holiday season with this festive winter themed gift tower. Filled with everything you could want, from crunchy and chewy, to salty and sweet, this",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 48,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "The Holiday Sweet Collection",
+      "slug": "the-holiday-sweet-collection-ch2026-06",
+      "description": "Unwrap the joy of the season with this festive holiday gift tower, thoughtfully filled with decadent treats to delight anyone on your list. Enjoy a rich mix of truffles, pastries, popcorn, and more, making it a memorable gift for celebrating the season in the sweetest way.\n\nIncludes:\n• Blackberry Sugared Jellies (3 pcs.)\n• Raspberry Sugared Jellies (3 pcs.)\n• Vanilla Sea Salt Caramels (3 pcs.)\n• English Sea Salt Fudge (3 pcs.)\n• Butterscotch Candy (5 oz.)\n• Puff Pastry (1.7 oz.)\n• Chocolate Brownie (2 pcs.)\n• Lemon Cake (2 pcs.)\n• Limoncelli Cookies (4.23 oz.)\n• Caramel Popcorn (6 oz.)\n• Pastry (1.27 oz.)\n• Madeleine Cake (3 pcs.)\n• Gold & White Gift Tower\n• Personalized Gift Message",
+      "price": 211,
+      "currency": "USD",
+      "categorySlug": "orange-county-hampers",
+      "images": [
+        "/occasion-products/CH2026-06.png"
+      ],
+      "sku": "CH2026-06",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "hamper"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
+      "shippingKind": "hamper",
+      "seoTitle": "The Holiday Sweet Collection | Orange County product",
+      "seoDescription": "Unwrap the joy of the season with this festive holiday gift tower, thoughtfully filled with decadent treats to delight anyone on your list. Enjoy a rich mix of ",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 48,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "The Christmas Cozy Treats Basket",
+      "slug": "the-christmas-cozy-treats-basket-ch2026-07",
+      "description": "This fun and festive gift basket combines all your favorite flavors of the season and is the perfect way to send your thoughts to a friend, loved one, or host. Sweet chocolate truffles, delicious pastries, traditional shortbread cookies, and more are guaranteed to bring joy this holiday season.\n\nIncludes:\n• White Compound with Crushed Peppermint Pretzel (1 pc.)\n• Chocolate Brownie (1 pc.)\n• Cocoa Dusted Truffles (3 pcs.)\n• Hot Cocoa Mix (0.85 oz.)\n• Assorted Cookies (5 pcs.)\n• Lindt Lindor Milk Chocolate Truffles (2 pcs.)\n• Milk Chocolate with Hazelnut Praline (3 pcs.)\n• Bonne Maman Strawberry Preserves (1 oz.)\n• Spiced Waffle Cookies (2.82 oz.)\n• Cocoa Coated Wafer (0.88 oz.)\n• Apple & Cinnamon Strudel (4.4 oz.)\n• Vanilla Wafers (2.75 oz.)\n• Caramel Popcorn (6 oz.)\n• Fruit Filled Pastry (1.7 oz.)\n• Happy Holidays Gift Basket\n• Personalized Gift Message",
+      "price": 211,
+      "currency": "USD",
+      "categorySlug": "orange-county-hampers",
+      "images": [
+        "/occasion-products/CH2026-07.jpg"
+      ],
+      "sku": "CH2026-07",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "hamper"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
+      "shippingKind": "hamper",
+      "seoTitle": "The Christmas Cozy Treats Basket | Orange County product",
+      "seoDescription": "This fun and festive gift basket combines all your favorite flavors of the season and is the perfect way to send your thoughts to a friend, loved one, or host. ",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 48,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "Christmas Treat Delight - 15 Pieces",
+      "slug": "christmas-treat-delight-15-pieces-ch2026-08",
+      "description": "Send some holiday cheer with this nice assortment of holiday chocolate galore! The Christmas Treat Delight includes goodies dipped in Milk, Dark and White Belgian Chocolate. They are all hand-crafted and decorated with Holiday themed drizzles and candies and delivered in an elegant gift box.\n\nIncludes:\n• 6 Belgian Chocolate Covered Holiday Themed Pretzels\n• 3 Holiday Themed Belgian Chocolate Covered Rice Krispies®\n• 6 Holiday Themed Belgian Chocolate Covered OREO® Cookies\n• Delivered in a Reusable Cooler",
+      "price": 183,
+      "currency": "USD",
+      "categorySlug": "orange-county-hampers",
+      "images": [
+        "/occasion-products/CH2026-08.jpg"
+      ],
+      "sku": "CH2026-08",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "hamper"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 83.18,
+      "shippingKind": "hamper",
+      "seoTitle": "Christmas Treat Delight - 15 Pieces | Orange County product",
+      "seoDescription": "Send some holiday cheer with this nice assortment of holiday chocolate galore! The Christmas Treat Delight includes goodies dipped in Milk, Dark and White Belgi",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 48,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "Peppermint Striped Stargazer Lilies",
+      "slug": "peppermint-striped-stargazer-lilies-ch2026-09",
+      "description": "Transform your winter festivities into a floral wonderland with our Peppermint Striped Stargazer Lily Bouquet. Embrace the holiday spirit and order now to bring the magic of candy cane elegance to your home or surprise a loved one with a festive gift that blooms with seasonal joy. Don't miss out on this limited edition bouquet--send this stunning array to a friend, loved one, or neighbor to bring joy this holiday season.\n\nIncludes:\n• Striped Stargazer Lilies\n• Seasonal Greens\n• Glass Vase (optional)\n• Personalized Card Message",
+      "price": 183,
+      "currency": "USD",
+      "categorySlug": "orange-county-flowers",
+      "images": [
+        "/occasion-products/CH2026-09.png"
+      ],
+      "sku": "CH2026-09",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "flower"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 83.18,
+      "shippingKind": "flower",
+      "seoTitle": "Peppermint Striped Stargazer Lilies | Orange County product",
+      "seoDescription": "Transform your winter festivities into a floral wonderland with our Peppermint Striped Stargazer Lily Bouquet. Embrace the holiday spirit and order now to bring",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 24,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
+    },
+    {
+      "name": "Red Velvet Christmas Blooms",
+      "slug": "red-velvet-christmas-blooms-ch2026-10",
+      "description": "Deliver the magic of Christmas with a festive floral gift that's sure to delight. Rich red roses, premium white spray roses, red carnations, miniature carnations, and cheerful green poms are nestled among fresh seasonal greenery, pinecones, and holiday ornaments for a classic seasonal display. Arranged in a charming keepsake sleigh container, this joyful Christmas bouquet is the perfect way to send warm wishes, celebrate the season, or surprise someone special with a gift they'll remember long after the holidays.\n\nIncludes:\n• Red Roses (Deluxe & Premium Sizes Only)\n• White Spray Roses (Premium Size Only)\n• Red Carnations\n• Red Mini Carnations\n• Green Pompons\n• Seasonal Floral Greenery\n• Keepsake Sleigh Container\n• Personalized Card Message",
+      "price": 197,
+      "currency": "USD",
+      "categorySlug": "orange-county-flowers",
+      "images": [
+        "/occasion-products/CH2026-10.png"
+      ],
+      "sku": "CH2026-10",
+      "inventory": 500,
+      "tags": [
+        "orange-county-product",
+        "occasion-christmas",
+        "occasion-new-year",
+        "flower"
+      ],
+      "vendorSlug": "orange-county",
+      "vendorCost": 89.58,
+      "shippingKind": "flower",
+      "seoTitle": "Red Velvet Christmas Blooms | Orange County product",
+      "seoDescription": "Deliver the magic of Christmas with a festive floral gift that's sure to delight. Rich red roses, premium white spray roses, red carnations, miniature carnation",
+      "published": true,
+      "couponExcluded": true,
+      "weightOz": 24,
+      "lengthIn": 12,
+      "widthIn": 8,
+      "heightIn": 6
     }
   ]
 }

@@ -17,9 +17,11 @@ import { getDiscountPercent } from "@/lib/pricing";
 export function HomeProductCard({
   product,
   showFastSellingBadge = false,
+  hideFreeShipping = false,
 }: {
   product: Product;
   showFastSellingBadge?: boolean;
+  hideFreeShipping?: boolean;
 }) {
   const { format } = useCurrency();
   const [visible, setVisible] = useState(() => productHasListingImage(product));
@@ -57,8 +59,8 @@ export function HomeProductCard({
           <h3 className="font-semibold text-sm text-slate-900 line-clamp-2 min-h-[2.75rem] hover:text-nav">
             {product.name}
           </h3>
-          <div className="mt-2 flex items-center gap-2 w-full">
-            <span className="text-nav font-bold">{format(product.price, product.currency)}</span>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="text-sm font-bold text-nav sm:text-base">{format(product.price, product.currency)}</span>
             {product.compareAtPrice && product.compareAtPrice > product.price && (
               <span className="text-xs text-slate-400 line-through">
                 {format(product.compareAtPrice, product.currency)}
@@ -68,12 +70,11 @@ export function HomeProductCard({
               <span className="text-xs font-semibold text-green-600 ml-auto shrink-0">{discount}% OFF</span>
             )}
             {soldOut && (
-              <span className="text-xs font-bold uppercase tracking-wide text-slate-500 ml-auto shrink-0">
-                Sold out
-              </span>
+              <span className="text-xs font-semibold text-green-600 ml-auto shrink-0">Sold out</span>
             )}
           </div>
-          <OccasionShippingNote product={product} />
+          <OccasionShippingNote product={product} hideFree={hideFreeShipping} />
+          <p className="mt-1 text-xs text-slate-500">Ships inside the USA</p>
         </div>
       </Link>
       <div className="mt-auto px-3 pb-3">

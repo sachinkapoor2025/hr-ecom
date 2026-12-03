@@ -112,7 +112,7 @@ export const DEFAULT_PREMIUM_MARKETING_EMAIL_CONTENT: MarketingEmailContent = {
   promises: [
     { icon: "🇺🇸", title: "Ships From USA", description: "Domestic fulfillment — no customs delays." },
     { icon: "🎁", title: "Free Shipping Above $7", description: "Fast checkout savings on every order." },
-    { icon: "🚚", title: "5–7 Day USA Delivery", description: "Reliable shipping to all 50 states." },
+    { icon: "🚚", title: "Free shipping on $15+", description: "UsaRakhi orders of $15 or more ship free inside the USA." },
     { icon: "🔒", title: "Secure Razorpay checkout", description: "Pay safely in USD or INR." },
     { icon: "📍", title: "California Fulfillment", description: "Packed by our dedicated US team." },
     { icon: "💬", title: "WhatsApp Support", description: "Real humans before & after delivery." },

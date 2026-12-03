@@ -42,8 +42,16 @@ export function pickTopSellingHampers(
 }
 
 /**
- * Homepage Fast Selling list: pin the top-selling hampers, then other fast sellers.
+ * In-stock products with at least one paid unit, highest sales first.
+ * Products with no recorded sales are left out.
  */
+export function pickBestSellers(products: Product[], limit = 10): Product[] {
+  const cap = Math.min(10, Math.max(1, limit));
+  return products
+    .filter((product) => isStorefrontEligible(product) && getUnitsSold(product) > 0)
+    .sort(sortByUnitsSold)
+    .slice(0, cap);
+}
 export function pickFastSellingHomeProducts(products: Product[], limit = 10): Product[] {
   const topHampers = pickTopSellingHampers(products, FAST_SELLING_HAMPER_COUNT);
   const pinned = new Set(topHampers.map((product) => product.slug));

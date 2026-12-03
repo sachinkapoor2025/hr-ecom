@@ -66,19 +66,6 @@ export function FestivalCustomerReviews({ reviews }: { reviews: GoogleReview[] }
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
           {festival.map((review) => (
             <article key={review.id} className="flex flex-col">
-              <div className="relative w-full max-w-[220px] aspect-[2/3] rounded-[999px] overflow-hidden bg-slate-100 mb-5 mx-auto sm:mx-0">
-                {review.profilePhotoUrl ? (
-                  <img
-                    src={review.profilePhotoUrl}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-primary text-3xl font-bold text-white">
-                    {(review.authorName.trim().charAt(0) || "?").toUpperCase()}
-                  </div>
-                )}
-              </div>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
                 <h3 className="text-lg font-bold text-slate-800">{review.authorName}</h3>
                 <CustomerBadge />

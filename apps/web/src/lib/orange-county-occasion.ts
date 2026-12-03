@@ -19,9 +19,24 @@ export function loadOrangeCountyOccasionProducts(): Product[] {
   return products;
 }
 
+/** Christmas and New Year catalogue rows that must not appear on Valentine, homepage, or country pages. */
+export function isChristmasNewYearOnlyProduct(product: { tags?: string[] | null }): boolean {
+  const tags = product.tags ?? [];
+  const holiday = tags.includes("occasion-christmas") || tags.includes("occasion-new-year");
+  return holiday && !tags.includes("occasion-valentines");
+}
+
+export type OccasionCatalogScope = "christmas" | "new-year" | "valentine" | "storefront";
+
 /** Recently uploaded occasion gifts that have a photo. Blank cards stay off the page. */
-export function loadPicturedOrangeCountyOccasionProducts(): Product[] {
-  return products.filter(productHasListingImage);
+export function loadPicturedOrangeCountyOccasionProducts(scope?: OccasionCatalogScope): Product[] {
+  return products.filter(productHasListingImage).filter((product) => {
+    if (!scope) return true;
+    const tags = product.tags ?? [];
+    if (scope === "christmas") return tags.includes("occasion-christmas");
+    if (scope === "new-year") return tags.includes("occasion-new-year");
+    return !isChristmasNewYearOnlyProduct(product);
+  });
 }
 
 export function getOrangeCountyOccasionProduct(slug: string): Product | undefined {
@@ -32,7 +47,7 @@ export { isOrangeCountyOccasionProduct };
 
 export const orangeCountyOccasionSection = {
   id: "orange-county-products",
-  heading: "New gifts",
+  heading: "",
   intro:
     "Flowers, gourmet hampers, and cakes added recently. The price shown is the website price. Shipping for each flower, hamper, and cake is listed on the product.",
   match: isOrangeCountyOccasionProduct,

@@ -19,14 +19,14 @@ export type ValentineDayPage = {
 const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = {
   "rose-day": {
     label: "Rose Day",
-    title: "Rose Day Gifts to USA | Flowers, Cakes, and Hampers",
+    title: "Rose Day Gifts to USA",
     description:
       "Send Rose Day gifts to the USA. Shop flowers, cakes, and gourmet hampers with domestic delivery from UsaRakhi.",
     h1: "Rose Day Gifts to USA",
     dateLabel: "Saturday, February 7",
     intro: [
       "Rose Day opens Valentine's week. It is the day to send flowers to a partner, spouse, or someone you want to surprise at a United States address.",
-      "This page lists every flower arrangement, cake, and gourmet hamper in the current catalog. Flowers are listed first, then cakes, then hampers.",
+      "A bouquet is the usual Rose Day gift. A cake or a gourmet hamper can go with it when you want something they can share.",
     ],
     stories: [
       {
@@ -50,14 +50,14 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "propose-day": {
     label: "Propose Day",
-    title: "Propose Day Gifts to USA | Hampers, Flowers, and Cakes",
+    title: "Propose Day Gifts to USA",
     description:
       "Send Propose Day gifts to the USA. Shop gourmet hampers, flowers, and cakes with domestic delivery from UsaRakhi.",
     h1: "Propose Day Gifts to USA",
     dateLabel: "Sunday, February 8",
     intro: [
       "Propose Day is for a clear, personal gesture: a gift that says you are serious, whether you are asking someone to be yours or celebrating the person you already chose.",
-      "The same flowers, cakes, and hampers are here as on the other Valentine's week pages. On Propose Day the gourmet hampers are listed first, then flowers, then cakes.",
+      "A gourmet hamper is a strong Propose Day gift. Flowers and cakes are on the same page if you want to add one.",
     ],
     stories: [
       {
@@ -81,14 +81,14 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "chocolate-day": {
     label: "Chocolate Day",
-    title: "Chocolate Day Gifts to USA | Cakes, Hampers, and Flowers",
+    title: "Chocolate Day Gifts to USA",
     description:
       "Send Chocolate Day gifts to the USA. Shop cakes, gourmet hampers, and flowers with domestic delivery from UsaRakhi.",
     h1: "Chocolate Day Gifts to USA",
     dateLabel: "Monday, February 9",
     intro: [
       "Chocolate Day is the sweet day of Valentine's week. A cake is the most direct match, and several hampers include chocolate truffles alongside savory treats.",
-      "Cakes are listed first on this page, followed by hampers and then flowers. It is the full catalog, in a different order from Rose Day and Propose Day.",
+      "Cakes come first because they fit Chocolate Day. Chocolate hampers and flower arrangements are listed after them.",
     ],
     stories: [
       {
@@ -112,14 +112,14 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "teddy-day": {
     label: "Teddy Day",
-    title: "Teddy Day Gifts to USA | Flowers, Hampers, and Cakes",
+    title: "Teddy Day Gifts to USA",
     description:
       "Send Teddy Day gifts to the USA. Shop flowers, gourmet hampers, and cakes with domestic delivery from UsaRakhi.",
     h1: "Teddy Day Gifts to USA",
     dateLabel: "Tuesday, February 10",
     intro: [
       "Teddy Day is the soft, playful day of Valentine's week, usually marked with a plush. This shop does not carry a plush teddy, so the gifts you can send are flowers, hampers, and cakes.",
-      "On this page flowers come first, then hampers, then cakes. The starting product is not the same one that leads the Rose Day list.",
+      "There is no plush teddy in the catalog. Flowers, gourmet hampers, and cakes are the gifts you can send instead.",
     ],
     stories: [
       {
@@ -137,20 +137,20 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
       },
       {
         q: "Is the Teddy Day list different from the other days?",
-        a: "It is the same set of products in a different sequence. Flowers lead, starting further into the flower list than on Rose Day.",
+        a: "The catalog has flowers, gourmet hampers, and cakes. Flowers are listed first on Teddy Day.",
       },
     ],
   },
   "promise-day": {
     label: "Promise Day",
-    title: "Promise Day Gifts to USA | Cakes, Flowers, and Hampers",
+    title: "Promise Day Gifts to USA",
     description:
       "Send Promise Day gifts to the USA. Shop cakes, flowers, and gourmet hampers with domestic delivery from UsaRakhi.",
     h1: "Promise Day Gifts to USA",
     dateLabel: "Wednesday, February 11",
     intro: [
       "Promise Day is for a commitment you want someone in the United States to feel, even if you cannot say it in person. A gift gives that promise a physical form.",
-      "Cakes are listed first here, then flowers, then hampers. The cake that leads this page is not the first cake on Chocolate Day.",
+      "A cake is a clear way to mark Promise Day. Flower arrangements and gourmet hampers are listed with the cakes.",
     ],
     stories: [
       {
@@ -174,14 +174,14 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
   },
   "hug-day": {
     label: "Hug Day",
-    title: "Hug Day Gifts to USA | Hampers, Cakes, and Flowers",
+    title: "Hug Day Gifts to USA",
     description:
       "Send Hug Day gifts to the USA. Shop gourmet hampers, cakes, and flowers with domestic delivery from UsaRakhi.",
     h1: "Hug Day Gifts to USA",
     dateLabel: "Thursday, February 12",
     intro: [
       "Hug Day is the warm day of Valentine's week, for a partner, a parent, or a close friend you cannot reach in person. A delivered gift is the stand-in for that hug.",
-      "Hampers are listed first, then cakes, then flowers. The hamper at the top is not the same one that leads Propose Day.",
+      "A hamper is easy to share, which suits Hug Day. Cakes and flowers are listed with the hampers.",
     ],
     stories: [
       {
@@ -199,20 +199,20 @@ const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = 
       },
       {
         q: "Why does this page start with a different hamper?",
-        a: "Every Valentine's week page shows all flowers, cakes, and hampers. Hug Day rotates the list so the sequence is its own.",
+        a: "A hamper is the Hug Day suggestion because it is something they can open and share. Cakes and flowers are on the same page.",
       },
     ],
   },
   "kiss-day": {
     label: "Kiss Day",
-    title: "Kiss Day Gifts to USA | Flowers, Hampers, and Cakes",
+    title: "Kiss Day Gifts to USA",
     description:
       "Send Kiss Day gifts to the USA. Shop flowers, gourmet hampers, and cakes with domestic delivery from UsaRakhi.",
     h1: "Kiss Day Gifts to USA",
     dateLabel: "Friday, February 13",
     intro: [
       "Kiss Day is the day before Valentine's Day. It is affectionate and a little playful, and it is a good moment to send something that arrives as the weekend starts.",
-      "Flowers lead this page, then hampers, then cakes. The first flower is further down the flower list than on Rose Day or Teddy Day.",
+      "Flowers are the first gifts on this page, with gourmet hampers and cakes after them, for the day before Valentine's Day.",
     ],
     stories: [
       {
@@ -260,15 +260,16 @@ const CATEGORY_SHIFT: Record<ValentineDayId, number> = {
 export function valentineDayPages(): ValentineDayPage[] {
   return valentinesWeek.map((day) => ({
     id: day.id,
-    path: `/valentines-day/${day.id}`,
+    path: `/valentines-day/${day.id}-to-usa`,
     ...DAY_COPY[day.id],
   }));
 }
 
 export function getValentineDayPage(id: string): ValentineDayPage | undefined {
-  if (!(id in DAY_COPY)) return undefined;
-  const day = id as ValentineDayId;
-  return { id: day, path: `/valentines-day/${day}`, ...DAY_COPY[day] };
+  const dayId = id.endsWith("-to-usa") ? id.slice(0, -"-to-usa".length) : id;
+  if (!(dayId in DAY_COPY)) return undefined;
+  const day = dayId as ValentineDayId;
+  return { id: day, path: `/valentines-day/${day}-to-usa`, ...DAY_COPY[day] };
 }
 
 function rotate<T>(items: readonly T[], offset: number): T[] {

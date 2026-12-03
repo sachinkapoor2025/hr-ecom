@@ -10,7 +10,6 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { TrackingProvider } from "@/components/TrackingProvider";
 import { JsonLd } from "@/components/JsonLd";
-import { PricesDroppedStrip } from "@/components/PricesDroppedStrip";
 import { ClientDeferredWidgets } from "@/components/ClientDeferredWidgets";
 import { AnalyticsScripts, GoogleAnalytics } from "@/components/AnalyticsScripts";
 import { publicSiteDescription, site } from "@/lib/site";
@@ -111,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ) : null}
         {bingSiteVerification ? <meta name="msvalidate.01" content={bingSiteVerification} /> : null}
       </head>
-      <body className="min-h-screen antialiased flex flex-col">
+      <body className="min-h-screen overflow-x-hidden antialiased flex flex-col">
         {/* Analytics after body start — never beforeInteractive in <head> (blocks LCP). */}
         <GoogleAnalytics />
         <AnalyticsScripts />
@@ -123,9 +122,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <WishlistProvider>
             <CurrencyProvider>
             <TrackingProvider />
-            <PricesDroppedStrip />
             <HeaderShell />
-            <main className="flex-1">{children}</main>
+            <main className="min-w-0 flex-1">{children}</main>
             <FooterShell />
             <CurrencySwitcher />
             <ClientDeferredWidgets />

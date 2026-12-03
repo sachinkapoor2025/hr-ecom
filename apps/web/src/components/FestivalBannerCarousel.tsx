@@ -36,20 +36,22 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
 
   return (
     <section
-      className="relative w-full bg-white"
+      className="relative w-full bg-white px-4 sm:px-6"
       aria-roledescription="carousel"
       aria-label="Seasonal gifts"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <Link href={banner.href} className="block w-full">
+      <Link
+        href={banner.href}
+        className="relative block h-[min(40vw,calc(100svh-var(--site-header-height,8rem)))] w-full"
+      >
         <Image
           src={banner.imageSrc}
           alt={banner.imageAlt}
-          width={banner.width}
-          height={banner.height}
+          fill
           priority={index === 0}
-          className="h-auto w-full"
+          className="object-cover object-center"
           sizes="100vw"
         />
       </Link>
@@ -80,7 +82,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
                 aria-selected={i === index}
                 aria-label={item.imageAlt}
                 onClick={() => goTo(i)}
-                className={`h-2 rounded-full transition-all ${i === index ? "w-8 bg-white" : "w-2 bg-white/60 hover:bg-white/80"}`}
+                className={`h-2 rounded-full shadow-sm ring-1 ring-slate-900/25 transition-all ${i === index ? "w-8 bg-white" : "w-2 bg-white/70 hover:bg-white"}`}
               />
             ))}
           </div>

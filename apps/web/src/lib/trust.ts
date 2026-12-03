@@ -49,7 +49,6 @@ export const trustHighlights = [
 
 export const trustStripItems = [
   "Ships from within the USA",
-  "5–7 day delivery · all 50 states",
   "Order from India · pay INR/UPI",
   "Secure Razorpay and Stripe checkout",
   "WhatsApp +91 support",

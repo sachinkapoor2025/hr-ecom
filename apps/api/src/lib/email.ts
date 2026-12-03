@@ -1210,8 +1210,8 @@ export async function sendAbandonedCartEmail(input: {
   const totalLabel = `${input.currency} ${input.value.toFixed(2)}`;
   const reminderLine =
     input.reminder === 1
-      ? "You left some beautiful Rakhis in your cart."
-      : "Still thinking it over? Your cart is waiting — plus an extra nudge from us.";
+      ? "You left gifts in your cart."
+      : "Your cart is still saved on this device.";
 
   const text = `Hi ${input.name},
 
@@ -1223,10 +1223,11 @@ ${cartLines}
 Complete checkout with ${ABANDONED_CART_DISCOUNT_PERCENT}% off — use code ${input.couponCode} at checkout.
 Valid until: ${expiryLabel}
 
+Open the cart on the same phone or computer you used to shop:
 → https://www.usarakhi.com/cart
 → https://www.usarakhi.com/checkout
 
-Raksha Bandhan 2026 is August 28 — order early for on-time USA delivery.
+Shipping is confirmed at checkout. Cakes have a separate delivery charge.
 
 — ${SITE_NAME} Team
 order@usarakhi.com`;

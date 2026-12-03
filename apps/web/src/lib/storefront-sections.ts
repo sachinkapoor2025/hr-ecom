@@ -29,25 +29,25 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
     loadProducts({ category: "diwali" }).catch(() => [] as Product[]),
     loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]),
   ]);
-  const newGifts = loadPicturedOrangeCountyOccasionProducts();
+  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
 
   const sections: StorefrontSection[] = [
     {
       id: "home-flowers",
       title: "Flowers",
-      href: "/christmas",
+      href: "/flowers",
       products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-flowers")),
     },
     {
       id: "home-hampers",
       title: "Gourmet hampers",
-      href: "/christmas",
+      href: "/hampers",
       products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-hampers")),
     },
     {
       id: "home-cakes",
       title: "Cakes",
-      href: "/valentines-day",
+      href: "/cakes",
       products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-cakes")),
     },
     {

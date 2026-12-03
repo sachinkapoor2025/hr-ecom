@@ -15,9 +15,9 @@ export function TrustBadges({
   const items = [
     { icon: "🇺🇸", label: "Ships from USA" },
     { icon: "🔒", label: "SSL Secure Checkout" },
-    { icon: "🚚", label: "5–7 Day USA Delivery" },
+    { icon: "🚚", label: "Free shipping on $15+" },
     { icon: "✓", label: "Satisfaction Guarantee", href: "/returns" },
-  ].filter((item) => !(omitDelivery && item.label === "5–7 Day USA Delivery"));
+  ].filter((item) => !(omitDelivery && item.label === "Free shipping on $15+"));
 
   if (variant === "compact") {
     return (

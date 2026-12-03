@@ -1,7 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
 import { publicTestimonials } from "@/lib/site";
-import { resolveImageUrl } from "@/lib/images";
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -63,16 +61,6 @@ export function CustomerReviews({ showIntro = true }: CustomerReviewsProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
           {reviews.map((review) => (
             <article key={review.name} className="flex flex-col">
-              <div className="relative w-full max-w-[220px] aspect-[2/3] rounded-[999px] overflow-hidden bg-slate-100 mb-5 mx-auto sm:mx-0">
-                <Image
-                  src={resolveImageUrl(review.image)}
-                  alt={`${review.name} customer review`}
-                  fill
-                  className="object-cover"
-                  sizes="220px"
-                />
-              </div>
-
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
                 <h3 className="text-lg font-bold text-slate-800">{review.name}</h3>
                 <CustomerBadge />

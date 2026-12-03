@@ -15,7 +15,11 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "./catalog-fallback";
-import { getOrangeCountyOccasionProduct, isOrangeCountyOccasionProduct } from "./orange-county-occasion";
+import {
+  getOrangeCountyOccasionProduct,
+  isChristmasNewYearOnlyProduct,
+  isOrangeCountyOccasionProduct,
+} from "./orange-county-occasion";
 /**
  * Prefer last good API price over bundled catalog when the API blips.
  * Catalog JSON has historically diverged from DynamoDB (e.g. Om at $1.50 vs live $14.72)
@@ -119,7 +123,7 @@ export async function loadProducts(params?: {
       .filter((product) => !isRakhiSeasonPaused(product))
       .map(withRecordedRakhiStock);
     const visible = isOrangeCountyOccasionCategory(params?.category)
-      ? listed
+      ? listed.filter((product) => !isChristmasNewYearOnlyProduct(product))
       : listed.filter((product) => !isOrangeCountyOccasionProduct(product));
     return rememberProducts(visible);
   } catch {

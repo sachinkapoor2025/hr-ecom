@@ -13,9 +13,11 @@ import {
   rakhiSetsMenu,
   valentinesWeek,
   valentinesWeekHref,
+  whatsappChatUrl,
 } from "@/lib/site";
 import { SearchBar } from "@/components/SearchBar";
 import { SiteLogoLink } from "@/components/SiteLogo";
+import { MobileCurrencyToggle } from "@/components/CurrencySwitcher";
 
 function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -448,6 +450,7 @@ export function Header() {
         <div className="flex-1" />
 
         <div className="flex items-center shrink-0">
+          <MobileCurrencyToggle />
           <AccountLink className="text-nav hover:text-primary p-1.5" />
           <WishlistLink className="text-nav hover:text-primary p-1.5" />
           <CartLink className="p-1.5" />
@@ -512,7 +515,7 @@ export function Header() {
                   <RakhiSetsMenu key={item.href} active={isRakhiSetsActive || active} />
                 );
               }
-              if (item.href === "/valentines-day") {
+              if (item.href === "/valentines-day-gifts-to-usa") {
                 return <ValentinesMenu key={item.href} active={active} />;
               }
               return (
@@ -607,7 +610,7 @@ export function Header() {
                     </div>
                   );
                 }
-                if (item.href === "/valentines-day") {
+                if (item.href === "/valentines-day-gifts-to-usa") {
                   return (
                     <div key={item.href}>
                       <button
@@ -681,6 +684,27 @@ export function Header() {
                     ))}
                   </div>
                 )}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 px-1 pb-2">
+                <button
+                  type="button"
+                  className="rounded-lg bg-primary px-3 py-3 text-sm font-semibold text-white"
+                  onClick={() => {
+                    closeMenu();
+                    window.dispatchEvent(new Event("usarakhi-open-chat"));
+                  }}
+                >
+                  Chat
+                </button>
+                <a
+                  href={whatsappChatUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMenu}
+                  className="rounded-lg bg-[#25D366] px-3 py-3 text-center text-sm font-semibold text-white"
+                >
+                  WhatsApp
+                </a>
               </div>
             </nav>
           </aside>

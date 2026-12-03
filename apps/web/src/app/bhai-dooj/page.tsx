@@ -31,7 +31,7 @@ const copy: SeasonalPageCopy = {
   sections: [
     {
       id: "bhai-dooj-gifts",
-      heading: "Bhai Dooj gifts",
+      heading: "",
       intro:
         "In-stock Bhai Dooj boxes. Open a product to see the sweets, dry fruits, or chocolates listed for that gift.",
       match: isBhaiDoojLandingGift,

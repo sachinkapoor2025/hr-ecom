@@ -60,15 +60,18 @@ export const valentinesWeek = [
 ] as const;
 
 export function valentinesWeekHref(id: string): string {
-  if (id === "valentines-day" || id === "gifts" || id === "valentines-day-gifts") return "/valentines-day";
-  return `/valentines-day/${id}`;
+  if (id === "valentines-day" || id === "gifts" || id === "valentines-day-gifts") return "/valentines-day-gifts-to-usa";
+  return `/valentines-day/${id}-to-usa`;
 }
 
 export const navItems = [
   { label: "Home", href: "/" },
-  { label: "Christmas", href: "/christmas" },
-  { label: "New Year", href: "/new-year" },
-  { label: "Valentine's", href: "/valentines-day" },
+  { label: "Flowers", href: "/flowers" },
+  { label: "Cakes", href: "/cakes" },
+  { label: "Hampers", href: "/hampers" },
+  { label: "Christmas", href: "/christmas-gifts-to-usa" },
+  { label: "New Year", href: "/new-year-gifts-to-usa" },
+  { label: "Valentine's", href: "/valentines-day-gifts-to-usa" },
   { label: "Bhai Dooj", href: "/bhai-dooj" },
   { label: "Diwali", href: "/diwali" },
   { label: "Rakhi", href: "/raksha-bandhan" },
@@ -334,7 +337,7 @@ export const festivalFaqs = [
   },
   {
     q: "How long does USA delivery take?",
-    a: "Standard USA delivery is 5 business days to all 50 US states, with free shipping. Orange County products ship free. Mixed carts are calculated separately.",
+    a: "Standard delivery is 5 business days in transit to all 50 US states. UsaRakhi gifts ship free at $15 or more. Flowers, some hampers, and cakes have their own shipping charge, and cakes use a separate delivery method at checkout. The shipping page lists each rate.",
   },
   {
     q: "Can I order from India for a US address?",

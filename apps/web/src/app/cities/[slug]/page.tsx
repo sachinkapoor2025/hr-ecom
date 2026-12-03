@@ -75,7 +75,7 @@ export default async function CityPage({ params }: Props) {
         business days.
       </p>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
         {cityProducts.map((p) => (
           <HomeProductCard key={p.slug} product={p} />
         ))}

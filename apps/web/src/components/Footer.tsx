@@ -1,14 +1,11 @@
 import Link from "next/link";
 import {
   site,
-  homeCategoryOrder,
-  RAKHI_CATEGORY_LABELS,
+  navItems,
   usCityLinks,
   cityNavHref,
-  rakhiSetsMenu,
   whatsappChatUrl,
 } from "@/lib/site";
-import { categoryHref } from "@/lib/category-urls";
 import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { SiteLogoLink } from "@/components/SiteLogo";
 import { trustFacts } from "@/lib/trust";
@@ -16,13 +13,8 @@ import { trustFacts } from "@/lib/trust";
 const FACEBOOK_URL = "https://www.facebook.com/usarakhi/";
 const INSTAGRAM_URL = "https://www.instagram.com/usarakhi/";
 
-/** Rakhi category and guide links in the footer. Festival pages stay in the same Shop column. */
+/** Guide links in the footer. Shop links match the header buttons. */
 const SHOW_RAKHI_SEASON_FOOTER_LINKS = true;
-
-/** Footer Shop Rakhi labels only — append "to USA" without changing shared nav/URLs. */
-function shopRakhiFooterLabel(label: string): string {
-  return /to\s+usa$/i.test(label.trim()) ? label : `${label} to USA`;
-}
 
 /** Faint corner line florals. Decorative only — no links or copy. */
 function FooterFloralCorner({ className }: { className: string }) {
@@ -157,53 +149,15 @@ export function Footer() {
           <div className="min-w-0 lg:col-span-2 lg:px-6">
             <p className="font-semibold text-primary mb-3 sm:mb-4">Shop</p>
             <ul className="space-y-2 text-slate-600">
-              {SHOW_RAKHI_SEASON_FOOTER_LINKS &&
-                rakhiSetsMenu.items
-                  .filter((n) => !homeCategoryOrder.some((slug) => categoryHref(slug) === n.href))
-                  .map((n) => (
-                  <li key={n.href}>
-                    <Link href={n.href} className="hover:text-primary hover:underline">
-                      {shopRakhiFooterLabel(n.label)}
+              {navItems
+                .filter((item) => item.href !== "/")
+                .map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="hover:text-primary hover:underline">
+                      {item.label}
                     </Link>
                   </li>
                 ))}
-              {homeCategoryOrder.map((slug) => (
-                <li key={slug}>
-                  <Link href={categoryHref(slug)} className="hover:text-primary hover:underline">
-                    {shopRakhiFooterLabel(RAKHI_CATEGORY_LABELS[slug])}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/diwali" className="hover:text-primary hover:underline">
-                  Diwali
-                </Link>
-              </li>
-              <li>
-                <Link href="/bhai-dooj" className="hover:text-primary hover:underline">
-                  Bhai Dooj
-                </Link>
-              </li>
-              <li>
-                <Link href="/christmas" className="hover:text-primary hover:underline">
-                  Christmas Gifts
-                </Link>
-              </li>
-              <li>
-                <Link href="/valentines-day" className="hover:text-primary hover:underline">
-                  Valentine&apos;s Day
-                </Link>
-              </li>
-              <li>
-                <Link href="/new-year" className="hover:text-primary hover:underline">
-                  New Year Gifts
-                </Link>
-              </li>
-              <li>
-                <Link href="/products" className="hover:text-primary hover:underline">
-                  All Products
-                </Link>
-              </li>
             </ul>
           </div>
 

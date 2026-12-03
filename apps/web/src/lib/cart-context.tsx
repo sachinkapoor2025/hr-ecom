@@ -96,7 +96,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
             (added.addons?.reduce((s, a) => s + a.price * a.quantity, 0) ?? 0)) *
           added.quantity
         : undefined,
-      contact
+      contact,
+      added
+        ? {
+            item_id: productSlug,
+            item_name: added.name,
+            price: added.price,
+            quantity: added.quantity,
+          }
+        : undefined
     );
   };
 
