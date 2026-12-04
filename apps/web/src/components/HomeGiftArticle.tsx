@@ -26,9 +26,6 @@ export function HomeGiftArticle() {
                 ))}
               </ul>
             ) : null}
-            {"afterItems" in section
-              ? section.afterItems?.map((paragraph) => <p key={paragraph}>{linked(paragraph)}</p>)
-              : null}
           </div>
         </section>
       ))}
