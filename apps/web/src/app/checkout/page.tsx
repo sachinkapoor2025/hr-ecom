@@ -665,7 +665,7 @@ function CheckoutPageInner() {
         throw new Error("Please enter your name so the recipient knows who sent this gift.");
       }
       if (senderMessage.length < 10) {
-        throw new Error("Please write a short festive message (it will appear on the shipping label).");
+        throw new Error("Please write a short Christmas message (it will appear on the shipping label).");
       }
       if (!isValidEmailAddress(address.email)) {
         throw new Error(EMAIL_ADDRESS_MESSAGE);

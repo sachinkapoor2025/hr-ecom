@@ -377,7 +377,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminGuard>
-      <div className="min-h-screen bg-slate-50 lg:flex">
+      <div data-admin className="min-h-screen bg-slate-50 lg:flex">
         <aside
           className={`hidden lg:flex lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white transition-[width] duration-200 ${
             sidebarCollapsed ? "lg:w-16" : "lg:w-60"

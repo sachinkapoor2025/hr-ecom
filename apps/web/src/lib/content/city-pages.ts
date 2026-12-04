@@ -1,6 +1,6 @@
-/** SEO copy for USA city and state Diwali and Bhai Dooj gift landing pages. */
+/** SEO copy for USA city and state Christmas gift landing pages. */
 
-import { categoryHref } from "@/lib/category-urls";
+import { CHRISTMAS_CATEGORY_LINKS } from "@/lib/content/location-christmas";
 
 export interface CityPageContent {
   slug: string;
@@ -18,38 +18,11 @@ export interface CityPageContent {
   relatedCategories: { label: string; href: string; text: string }[];
 }
 
-const sharedCategories = [
-  {
-    label: "Diwali Gift Combos",
-    href: categoryHref("diwali"),
-    text: "Festive hampers with sweets, dry fruits, and Diwali treats.",
-  },
-  {
-    label: "Bhai Dooj Gifts",
-    href: categoryHref("bhai-dooj"),
-    text: "Sweets, chocolates, and gift boxes chosen for your brother.",
-  },
-  {
-    label: "Sweet Combos",
-    href: categoryHref("sweet-combos"),
-    text: "Traditional mithai boxes to share with family and friends.",
-  },
-  {
-    label: "Chocolate Combos",
-    href: categoryHref("chocolate-combos"),
-    text: "Festive chocolate boxes for Diwali and Bhai Dooj.",
-  },
-  {
-    label: "Dry Fruit Hampers",
-    href: categoryHref("dry-fruit-combos"),
-    text: "Almonds, cashews, pistachios, and mixed-nut gift boxes.",
-  },
-  {
-    label: "Pooja Sets",
-    href: categoryHref("pooja-sets"),
-    text: "Thali sets and festive essentials for the Diwali puja.",
-  },
-] as const;
+const sharedCategories = CHRISTMAS_CATEGORY_LINKS.map((link) => ({
+  label: link.label,
+  href: link.href,
+  text: link.text,
+}));
 
 function stateContent(
   slug: string,
@@ -61,17 +34,17 @@ function stateContent(
     slug,
     label,
     region: "state",
-    headline: `Send Diwali and Bhai Dooj Gifts to ${label}, USA`,
-    metaExtra: `Diwali gift combos and Bhai Dooj gifts delivered across ${label} in 5–7 business days. Order sweets, chocolates, and dry fruit hampers from India, the UK, or Canada.`,
+    headline: `Send Christmas Gifts to ${label}, USA`,
+    metaExtra: `Send Christmas gifts to ${label} from India or anywhere. Christmas flowers, cakes, and hampers are packed in the USA and delivered in about 5 business days.`,
     intro: [
-      `Celebrating Diwali or Bhai Dooj with family in ${label}? UsaRakhi delivers festive gift combos, sweets, chocolates, and dry fruit hampers across every city and town in ${label} — from major metros to suburban neighborhoods. Relatives in India, the UK, Canada, Australia, and worldwide can order online; we ship domestically within the United States so the gift arrives without international customs delays.`,
-      `Choose a Diwali gift combo, a Bhai Dooj hamper for your brother, traditional sweet boxes, chocolate assortments, or a dry fruit hamper. ${extraIntro ?? ""}`.trim(),
+      `Send Christmas gifts to ${label} from India or anywhere else. UsaRakhi packs flowers, cakes, and hampers in the United States and ships them to homes across ${label} as domestic parcels.`,
+      `Christmas flowers, Christmas cakes, and Christmas hampers are the gifts on this page. ${extraIntro ?? ""}`.trim(),
     ],
     delivery: {
-      heading: `Diwali and Bhai Dooj Gift Delivery Across ${label}`,
+      heading: `Christmas Gift Delivery Across ${label}`,
       paragraphs: [
-        `UsaRakhi ships to homes, apartments, offices, and university addresses across ${label}. Standard delivery takes 5–7 business days after dispatch. Orders placed before our daily cut-off ship the same business day when inventory allows.`,
-        `We use trusted US carriers with tracking. You receive an order confirmation by email, and our support team can help with address checks or delivery questions before Diwali (November 8, 2026) and Bhai Dooj (November 10, 2026).`,
+        `UsaRakhi ships to homes, apartments, and offices across ${label}. Flowers and hampers take about 5 business days after dispatch. Cakes use the delivery method you choose at checkout.`,
+        `Enter the full address and a phone number. Christmas Day 2026 is Friday, December 25, so order several business days before the date that matters.`,
       ],
     },
     areas: {
@@ -81,40 +54,39 @@ function stateContent(
     whyUs: {
       heading: `Why Families Choose UsaRakhi for ${label} Delivery`,
       bullets: [
-        "Domestic USA shipping, so gifts skip international customs",
-        "Diwali gift combos, sweet boxes, and dry fruit hampers",
-        "Bhai Dooj gifts with chocolates and festive treats",
-        "Pay in USD or INR with Razorpay from anywhere",
+        "Domestic USA shipping, so Christmas gifts skip international customs",
+        "Christmas flowers, Christmas cakes, and Christmas hampers",
+        "Pay in USD or INR from anywhere",
         "WhatsApp and email support for order help",
-        "Trusted by families sending festival gifts from India to the USA",
+        "Gifts that are listed on the website, and no invented products",
       ],
     },
     howTo: {
-      heading: `How to Send Diwali and Bhai Dooj Gifts to ${label}`,
+      heading: `How to Send Christmas Gifts to ${label}`,
       steps: [
-        "Browse the gifts above, or shop Diwali combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers.",
+        "Browse the Christmas flowers, cakes, and hampers above.",
         "Add your choice to the cart and enter the full US address in " + label + " at checkout.",
-        "Pay securely with Razorpay in USD or INR.",
-        "We pack and ship within the USA. Delivery usually takes 5–7 business days.",
-        "Your family opens a festive hamper in time for Diwali or Bhai Dooj.",
+        "Pay securely in USD or INR.",
+        "We pack and ship within the USA. Flowers and hampers take about 5 business days.",
+        "Your family opens a Christmas gift at a " + label + " address.",
       ],
     },
     faqs: [
       {
-        q: `How long does Diwali gift delivery take in ${label}?`,
-        a: `Most orders reach ${label} addresses in 5–7 business days after dispatch. Diwali 2026 is November 8 and Bhai Dooj is November 10, so order early enough for standard delivery.`,
+        q: `How long does Christmas delivery take in ${label}?`,
+        a: `Christmas flowers and hampers reach ${label} in about 5 business days after dispatch. Cakes use the delivery method chosen at checkout. Christmas Day 2026 is Friday, December 25.`,
       },
       {
-        q: `Can I send Bhai Dooj gifts to ${label} from India?`,
-        a: `Yes. Enter the ${label} shipping address at checkout. We accept orders worldwide and deliver domestically within the United States.`,
+        q: `Can I send Christmas gifts to ${label} from India?`,
+        a: `Yes. Enter the ${label} shipping address at checkout. The gift is packed in the United States and delivered inside the country.`,
       },
       {
-        q: `Do you deliver festive gifts to all cities in ${label}?`,
-        a: `Yes. We deliver Diwali and Bhai Dooj gifts to every city, town, and ZIP code in ${label} as part of our all-50-states USA coverage.`,
+        q: `Do you deliver Christmas gifts across ${label}?`,
+        a: `Yes. We deliver to cities and ZIP codes in ${label} as part of USA delivery.`,
       },
       {
-        q: `What can I send for Diwali and Bhai Dooj?`,
-        a: "Popular choices include Diwali gift combos, traditional sweet boxes, chocolate assortments, dry fruit hampers, and pooja sets. Each product page lists exactly what is inside.",
+        q: `What Christmas gifts can I send?`,
+        a: "Christmas flowers, Christmas cakes, and Christmas hampers that are listed on this page. Each product page states what is packed.",
       },
     ],
     relatedCategories: [...sharedCategories],
@@ -153,7 +125,7 @@ const cityPages: CityPageContent[] = [
     "Plano",
     "Irving",
     "Arlington",
-  ], "Families across Texas celebrate Diwali and Bhai Dooj with gift delivery to Houston, Dallas, Austin, and beyond."),
+  ], "Families across Texas send Christmas flowers, cakes, and hampers to Houston, Dallas, Austin, and beyond."),
   stateContent("florida", "Florida", [
     "Miami",
     "Orlando",
@@ -172,23 +144,23 @@ const cityPages: CityPageContent[] = [
     "Woodbridge",
     "Iselin",
     "Fort Lee",
-  ], "Many sisters in India send gifts to brothers in New Jersey's vibrant Indian-American communities — Edison, Iselin, and Jersey City are popular delivery areas."),
+  ], "Christmas gifts from India are a common order for Edison, Iselin, and Jersey City addresses."),
   {
     slug: "los-angeles",
     label: "Los Angeles",
     region: "city",
     state: "California",
-    headline: "Send Diwali and Bhai Dooj Gifts to Los Angeles, California",
-    metaExtra: "Send Diwali gift combos and Bhai Dooj gifts to LA, Hollywood, Pasadena, Irvine, and Los Angeles County. 5–7 day USA delivery.",
+    headline: "Send Christmas Gifts to Los Angeles, California",
+    metaExtra: "Send Christmas gifts to LA, Hollywood, Pasadena, Irvine, and Los Angeles County. Flowers, cakes, and hampers are packed in the USA.",
     intro: [
-      "Los Angeles is home to one of America's largest Indian diaspora communities. If your family lives in LA — Downtown, the San Fernando Valley, West LA, or nearby Orange County — a Diwali hamper or Bhai Dooj gift from UsaRakhi keeps the celebration close.",
-      "Order from India, the UK, Canada, or anywhere in the world. We ship domestically within the USA, delivering sweets, chocolates, and dry fruit hampers to Los Angeles addresses in 5–7 business days with tracking and careful packaging.",
+      "Los Angeles spreads from Downtown and the San Fernando Valley to West LA and nearby Orange County. A Christmas bouquet, cake, or hamper from UsaRakhi is packed in the United States and delivered to that LA address.",
+      "Christmas gifts from India still ship inside the USA. Flowers and hampers take about 5 business days. A Christmas cake uses the delivery method you choose at checkout.",
     ],
     delivery: {
-      heading: "Diwali and Bhai Dooj Delivery in Los Angeles",
+      heading: "Christmas delivery in Los Angeles",
       paragraphs: [
-        "We deliver to all Los Angeles neighborhoods, LA County cities, and nearby Southern California areas. Standard shipping is 5–7 business days. Same-day dispatch applies to orders placed before our daily cut-off.",
-        "Whether your brother is in an apartment near UCLA, a home in Pasadena, or an office in Downtown LA, enter the complete US address at checkout for reliable delivery.",
+        "We deliver to Los Angeles neighborhoods, LA County cities, and nearby Southern California areas. Flowers and hampers take about 5 business days after dispatch.",
+        "Whether the address is an apartment near UCLA, a home in Pasadena, or an office in Downtown LA, enter the complete street address and unit number.",
       ],
     },
     areas: {
@@ -206,34 +178,34 @@ const cityPages: CityPageContent[] = [
       heading: "Why Los Angeles Families Trust UsaRakhi",
       bullets: [
         "Domestic USA shipping to Los Angeles",
-        "Diwali gift combos and chocolate boxes",
-        "Bhai Dooj gifts with sweets and dry fruits",
-        "Order from India with INR payment via Razorpay",
+        "Christmas flowers for a Los Angeles table",
+        "Christmas cakes and hampers that are in the catalogue",
+        "Order from India and pay in INR or USD",
         "Dedicated WhatsApp support",
       ],
     },
     howTo: {
-      heading: "Send Diwali Gifts to Los Angeles in 5 Easy Steps",
+      heading: "Send Christmas gifts to Los Angeles",
       steps: [
-        "Pick a Diwali combo, Bhai Dooj gift, sweet box, or dry fruit hamper above.",
+        "Choose a Christmas flower, cake, or hamper from the products above.",
         "Add it to the cart and enter the Los Angeles delivery address.",
         "Choose USD or INR payment at checkout.",
         "We ship within the USA, so the parcel skips international customs.",
-        "The gift arrives in 5–7 business days.",
+        "Flowers and hampers arrive in about 5 business days.",
       ],
     },
     faqs: [
       {
-        q: "Do you deliver Diwali gifts to Los Angeles from India?",
-        a: "Yes. Order on UsaRakhi.com from India, enter the LA delivery address, and pay in INR. We ship domestically within America.",
+        q: "Can I send Christmas gifts to Los Angeles from India?",
+        a: "Yes. Order on UsaRakhi, enter the LA delivery address, and pay in INR or USD. The gift ships inside the United States.",
       },
       {
-        q: "How fast is Bhai Dooj gift delivery to LA?",
-        a: "Typically 5–7 business days after dispatch to Los Angeles and most Southern California addresses.",
+        q: "How long does Christmas delivery to LA take?",
+        a: "Christmas flowers and hampers usually take about 5 business days after dispatch to Los Angeles and most Southern California addresses. Cakes use the checkout delivery method.",
       },
       {
-        q: "Can I send chocolates and sweets to Los Angeles for Diwali?",
-        a: "Yes. Browse Diwali gift combos, sweet boxes, and chocolate combos for Ferrero Rocher, traditional mithai, and festive hampers.",
+        q: "Which Christmas gifts can I send to Los Angeles?",
+        a: "Christmas flowers, Christmas cakes, and Christmas hampers shown on this page. Open a product to see exactly what is packed.",
       },
     ],
     relatedCategories: [...sharedCategories],
@@ -243,17 +215,17 @@ const cityPages: CityPageContent[] = [
     label: "San Francisco",
     region: "city",
     state: "California",
-    headline: "Send Diwali and Bhai Dooj Gifts to San Francisco and the Bay Area",
-    metaExtra: "Diwali and Bhai Dooj gift delivery to San Francisco, Oakland, San Jose, and the Bay Area. Order sweets, chocolates, and dry fruit hampers from India.",
+    headline: "Send Christmas Gifts to San Francisco and the Bay Area",
+    metaExtra: "Send Christmas gifts to San Francisco, Oakland, San Jose, and the Bay Area. Flowers, cakes, and hampers are packed in the USA.",
     intro: [
-      "The San Francisco Bay Area — including San Francisco, Oakland, San Jose, and Silicon Valley — has a thriving Indian-American community. UsaRakhi helps families send Diwali gift combos and Bhai Dooj gifts across the Bay Area with dependable US delivery.",
-      "Order from anywhere worldwide. We fulfill and ship within the United States, so a Bay Area hamper avoids international shipping uncertainty.",
+      "The San Francisco Bay Area — San Francisco, Oakland, San Jose, and Silicon Valley — can receive Christmas flowers, cakes, and hampers as domestic USA parcels.",
+      "Order from anywhere. A Bay Area Christmas gift is packed in the United States, so it is not an international shipment.",
     ],
     delivery: {
-      heading: "Diwali and Bhai Dooj Delivery in the Bay Area",
+      heading: "Christmas delivery in the Bay Area",
       paragraphs: [
-        "We deliver to San Francisco city, the Peninsula, East Bay (Oakland, Fremont), and South Bay (San Jose, Sunnyvale). Delivery takes 5–7 business days after dispatch.",
-        "Families, students, and professionals in the Bay Area often receive Diwali sweets and Bhai Dooj hampers from relatives abroad. We pack each order for a festival-ready unboxing.",
+        "We deliver to San Francisco, the Peninsula, the East Bay (Oakland, Fremont), and the South Bay (San Jose, Sunnyvale). Flowers and hampers take about 5 business days after dispatch.",
+        "Students and families in the Bay Area often receive Christmas hampers from relatives abroad. The product page lists what is inside the box.",
       ],
     },
     areas: {
@@ -263,31 +235,31 @@ const cityPages: CityPageContent[] = [
     whyUs: {
       heading: "Why Choose UsaRakhi for San Francisco Delivery",
       bullets: [
-        "Bay Area delivery in 5–7 business days",
-        "Diwali gift combos and pooja hampers",
-        "Bhai Dooj gifts with chocolates and dry fruits",
+        "Bay Area delivery in about 5 business days for flowers and hampers",
+        "Christmas flowers and Christmas hampers",
+        "Christmas cakes with the delivery method chosen at checkout",
         "INR and USD checkout",
         "Email and WhatsApp order support",
       ],
     },
     howTo: {
-      heading: "How to Send Diwali Gifts to San Francisco",
+      heading: "How to send Christmas gifts to San Francisco",
       steps: [
-        "Choose a Diwali combo, Bhai Dooj gift, sweet box, or dry fruit hamper.",
+        "Choose a Christmas flower, cake, or hamper.",
         "Enter the Bay Area US address at checkout.",
-        "Pay with Razorpay in USD or INR.",
+        "Pay in USD or INR.",
         "We ship domestically within the USA.",
-        "Delivery takes 5–7 business days.",
+        "Flowers and hampers take about 5 business days.",
       ],
     },
     faqs: [
       {
-        q: "Do you deliver Diwali gifts to Silicon Valley?",
-        a: "Yes. We deliver to San Jose, Sunnyvale, Mountain View, Palo Alto, and all Bay Area cities.",
+        q: "Do you deliver Christmas gifts to Silicon Valley?",
+        a: "Yes. We deliver Christmas flowers, cakes, and hampers to San Jose, Sunnyvale, Mountain View, Palo Alto, and other Bay Area cities.",
       },
       {
-        q: "Can I send Bhai Dooj gifts to my brother in San Francisco from Delhi?",
-        a: "Yes. UsaRakhi accepts orders from India and worldwide for delivery to San Francisco addresses.",
+        q: "Can I send Christmas gifts to San Francisco from Delhi?",
+        a: "Yes. UsaRakhi accepts orders from India for San Francisco addresses. The parcel ships inside the United States.",
       },
     ],
     relatedCategories: [...sharedCategories],
@@ -297,17 +269,17 @@ const cityPages: CityPageContent[] = [
     label: "Chicago",
     region: "city",
     state: "Illinois",
-    headline: "Send Diwali and Bhai Dooj Gifts to Chicago, Illinois",
-    metaExtra: "Send Diwali gift combos and Bhai Dooj gifts to Chicago, Naperville, Schaumburg, and Chicagoland. Domestic USA delivery from UsaRakhi.",
+    headline: "Send Christmas Gifts to Chicago, Illinois",
+    metaExtra: "Send Christmas gifts to Chicago, Naperville, Schaumburg, and Chicagoland. Flowers, cakes, and hampers ship inside the USA.",
     intro: [
-      "Chicago and the greater Chicagoland area — including Naperville, Schaumburg, and Evanston — have strong Indian-American communities. Send Diwali sweets, chocolate boxes, and Bhai Dooj hampers to Chicago with UsaRakhi's domestic US shipping.",
-      "Families across India and the diaspora order here for Diwali and Bhai Dooj. We deliver to Illinois addresses in 5–7 business days.",
+      "Chicago and the greater Chicagoland area — Naperville, Schaumburg, and Evanston — can receive Christmas flowers, cakes, and hampers through UsaRakhi's domestic US shipping.",
+      "Christmas gifts from India are packed in the United States. Illinois addresses are delivered in about 5 business days for flowers and hampers.",
     ],
     delivery: {
-      heading: "Diwali and Bhai Dooj Delivery in Chicago",
+      heading: "Christmas delivery in Chicago",
       paragraphs: [
-        "We ship to Chicago proper, suburban Cook County, DuPage County, and greater Illinois. Orders dispatch quickly and arrive in 5–7 business days.",
-        "Each hamper is packed for the celebration, whether you are sending mithai for Diwali or a chocolate and dry fruit box for Bhai Dooj.",
+        "We ship to Chicago, suburban Cook County, DuPage County, and greater Illinois. Flowers and hampers take about 5 business days after dispatch.",
+        "A Chicago Christmas hamper is the boxed gift. A bouquet is the flower order. A cake follows the delivery method selected at checkout.",
       ],
     },
     areas: {
@@ -317,27 +289,27 @@ const cityPages: CityPageContent[] = [
     whyUs: {
       heading: "Why Chicago Families Choose UsaRakhi",
       bullets: [
-        "Illinois delivery in 5–7 business days",
-        "Diwali combos, sweet boxes, and dry fruit hampers",
+        "Illinois delivery in about 5 business days for flowers and hampers",
+        "Christmas flowers, cakes, and hampers",
         "Order from India with ease",
         "Secure online payment",
         "Festival-ready packaging",
       ],
     },
     howTo: {
-      heading: "Send Diwali Gifts to Chicago",
+      heading: "Send Christmas gifts to Chicago",
       steps: [
-        "Browse Diwali combos, Bhai Dooj gifts, sweets, and dry fruit hampers, then add your choice to the cart.",
+        "Choose a Christmas flower, cake, or hamper, then add it to the cart.",
         "Enter the Chicago-area US address.",
         "Check out with USD or INR.",
-        "We ship inside the USA and share tracking after dispatch.",
-        "The gift arrives in time for Diwali or Bhai Dooj when you order early.",
+        "We ship inside the USA.",
+        "Order several business days before Christmas Day, Friday, December 25, 2026.",
       ],
     },
     faqs: [
       {
-        q: "How long to deliver gifts to Chicago?",
-        a: "Typically 5–7 business days after dispatch to Chicago and most Illinois addresses.",
+        q: "How long does Christmas delivery to Chicago take?",
+        a: "Christmas flowers and hampers usually take about 5 business days after dispatch to Chicago and most Illinois addresses.",
       },
       {
         q: "Do you deliver to Chicago suburbs?",
@@ -351,17 +323,17 @@ const cityPages: CityPageContent[] = [
     label: "Houston",
     region: "city",
     state: "Texas",
-    headline: "Send Diwali and Bhai Dooj Gifts to Houston, Texas",
-    metaExtra: "Diwali and Bhai Dooj gift delivery to Houston, Sugar Land, Katy, and Greater Houston. Order sweets and dry fruit hampers from India to the USA.",
+    headline: "Send Christmas Gifts to Houston, Texas",
+    metaExtra: "Send Christmas gifts to Houston, Sugar Land, Katy, and Greater Houston. Flowers, cakes, and hampers are packed in the USA.",
     intro: [
-      "Houston is one of the fastest-growing Indian-American hubs in Texas. Whether your family lives in Sugar Land, Katy, the Energy Corridor, or central Houston, UsaRakhi delivers Diwali gift combos and Bhai Dooj hampers with dependable US shipping.",
-      "Order from India, the UK, Canada, or anywhere. We ship domestically within America to Houston addresses in 5–7 business days.",
+      "Whether your family lives in Sugar Land, Katy, the Energy Corridor, or central Houston, UsaRakhi delivers Christmas flowers, cakes, and hampers as US parcels.",
+      "Christmas gifts from India to Houston are packed in the United States. Flowers and hampers take about 5 business days.",
     ],
     delivery: {
-      heading: "Diwali and Bhai Dooj Delivery in Houston",
+      heading: "Christmas delivery in Houston",
       paragraphs: [
-        "We deliver throughout Houston, Harris County, and nearby Texas communities. Standard delivery is 5–7 business days with email confirmation.",
-        "A popular choice for families in India sending Diwali sweets and Bhai Dooj hampers to relatives in Houston's tech, medical, and energy sectors.",
+        "We deliver throughout Houston, Harris County, and nearby Texas communities. Flowers and hampers take about 5 business days after dispatch.",
+        "Families sending to Houston's tech, medical, and energy neighborhoods can choose a bouquet, a cake, or a hamper from the products listed above.",
       ],
     },
     areas: {
@@ -371,21 +343,21 @@ const cityPages: CityPageContent[] = [
     whyUs: {
       heading: "Why Houston Families Choose UsaRakhi",
       bullets: [
-        "Texas delivery in 5–7 business days",
-        "Bhai Dooj gifts, chocolate boxes, and sweet combos",
-        "Dry fruit hampers for Diwali sharing",
+        "Texas delivery in about 5 business days for flowers and hampers",
+        "Christmas hampers and Christmas flowers",
+        "Christmas cakes with checkout delivery options",
         "INR payment for India-based sisters",
         "Responsive customer support",
       ],
     },
     howTo: {
-      heading: "How to Send Diwali Gifts to Houston",
+      heading: "How to send Christmas gifts to Houston",
       steps: [
-        "Choose a Diwali combo, Bhai Dooj gift, sweet box, or dry fruit hamper.",
+        "Choose a Christmas flower, cake, or hamper.",
         "Enter the Houston US address at checkout.",
         "Pay securely online.",
         "We ship within the USA.",
-        "Delivery takes 5–7 business days.",
+        "Flowers and hampers take about 5 business days.",
       ],
     },
     faqs: [

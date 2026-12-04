@@ -225,7 +225,7 @@ export function ShippingAddressForm({
           />
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Your Festive Message
+              Your Christmas Message
             </label>
             <textarea
               value={value.senderMessage ?? ""}
@@ -233,7 +233,7 @@ export function ShippingAddressForm({
               required
               rows={4}
               maxLength={500}
-              placeholder="Write a festive note — it will appear on the shipping label"
+              placeholder="Write a Christmas note — it will appear on the shipping label"
               className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent text-sm leading-relaxed"
             />
             <p className="text-xs text-slate-500 mt-1">

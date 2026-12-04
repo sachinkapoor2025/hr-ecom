@@ -170,41 +170,18 @@ export function Footer() {
                   Send Christmas Gifts from India
                 </Link>
               </li>
-              <li>
-                <Link href="/send-new-year-gifts-worldwide" className="hover:text-primary hover:underline">
-                  Send New Year Gifts Worldwide
-                </Link>
-              </li>
-              <li>
-                <Link href="/send-christmas-gifts-worldwide" className="hover:text-primary hover:underline">
-                  Send Christmas Gifts Worldwide
-                </Link>
-              </li>
-              <li>
-                <Link href="/send-new-year-gifts-from-india" className="hover:text-primary hover:underline">
-                  Send New Year Gifts from India
-                </Link>
-              </li>
               {SHOW_RAKHI_SEASON_FOOTER_LINKS && (
-                <>
-                  <li>
-                    <Link href="/send-rakhi-from-india" className="hover:text-primary hover:underline">
-                      Send Rakhi from India
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/raksha-bandhan" className="hover:text-primary hover:underline">
-                      Raksha Bandhan 2026
-                    </Link>
-                  </li>
-                </>
+                <li>
+                  <Link href="/send-rakhi-from-india" className="hover:text-primary hover:underline">
+                    Send Rakhi from India
+                  </Link>
+                </li>
               )}
               <li><Link href="/blog" className="hover:text-primary hover:underline">Blog &amp; Guides</Link></li>
               <li><Link href="/shipping" className="hover:text-primary hover:underline">Shipping &amp; Delivery</Link></li>
               <li><Link href="/faq" className="hover:text-primary hover:underline">FAQ</Link></li>
               <li><Link href="/reviews" className="hover:text-primary hover:underline">Customer Reviews</Link></li>
               <li><Link href="/about" className="hover:text-primary hover:underline">About Us</Link></li>
-              <li><Link href="/returns" className="hover:text-primary hover:underline">Returns &amp; Guarantee</Link></li>
               <li><Link href="/contact" className="hover:text-primary hover:underline">Contact Us</Link></li>
               <li>
                 <Link href="/terms" className="hover:text-primary hover:underline">

@@ -35,20 +35,22 @@ export function getSeoLocation(slug: string): SeoLocation | undefined {
   return locationBySlug.get(slug);
 }
 
-/** City and state pages keep their existing phrases and also name Bhai Dooj and Diwali. */
+/** Location pages use Christmas phrases. Older Diwali and Bhai Dooj keywords are left off. */
 export function locationSeoKeywords(location: SeoLocation): string[] {
   const place = location.name.toLowerCase();
   const required = [
-    `diwali gifts ${place}`,
-    `bhai dooj gifts ${place}`,
-    `send diwali gifts to ${place}`,
-    `send bhai dooj gifts to ${place}`,
+    `send christmas gifts to ${place}`,
+    `christmas gifts from india ${place}`,
+    `christmas flowers to usa ${place}`,
+    `christmas cakes to usa ${place}`,
+    `christmas hampers to usa ${place}`,
   ];
   const seen = new Set<string>();
   const out: string[] = [];
   const push = (keyword: string) => {
     const key = keyword.toLowerCase().replace(/\s+/g, " ").trim();
     if (!key || seen.has(key)) return;
+    if (/diwali|bhai dooj|bhai-dooj/.test(key)) return;
     seen.add(key);
     out.push(key);
   };

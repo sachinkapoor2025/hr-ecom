@@ -20,6 +20,21 @@ type Candidate = {
 };
 
 const FESTIVE_CATEGORY_LINKS: Candidate[] = [
+  { phrase: "Christmas Cottage Charm", href: "/products/christmas-cottage-charm-ch2026-01", priority: 1 },
+  { phrase: "Crimson Christmas", href: "/products/crimson-christmas-ch2026-02", priority: 1 },
+  { phrase: "Peppermint Striped Stargazer Lilies", href: "/products/peppermint-striped-stargazer-lilies-ch2026-09", priority: 1 },
+  { phrase: "Merry Strawberry Chocolate Box", href: "/products/merry-strawberry-chocolate-box-ch2026-04", priority: 1 },
+  { phrase: "The Holiday Dessert Tower", href: "/products/the-holiday-dessert-tower-ch2026-05", priority: 1 },
+  { phrase: "New York Cheesecake", href: "/products/new-york-cheesecake-tfbw26-2", priority: 1 },
+  { phrase: "Send Christmas Gifts to USA", href: "/christmas-gifts-to-usa", priority: 1 },
+  { phrase: "Christmas gifts from India", href: "/christmas-gifts-to-usa", priority: 1 },
+  { phrase: "Christmas flowers to USA", href: "/flower-to-usa", priority: 1 },
+  { phrase: "Christmas flowers", href: "/flower-to-usa", priority: 1 },
+  { phrase: "Christmas cakes to USA", href: "/cakes-to-usa", priority: 1 },
+  { phrase: "Christmas cakes", href: "/cakes-to-usa", priority: 1 },
+  { phrase: "Christmas hampers to USA", href: "/hampers-to-usa", priority: 1 },
+  { phrase: "Christmas hampers", href: "/hampers-to-usa", priority: 1 },
+  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa", priority: 1 },
   { phrase: "Diwali gift combos", href: categoryHref("diwali"), priority: 1 },
   { phrase: "Diwali gift hampers", href: categoryHref("diwali"), priority: 1 },
   { phrase: "Diwali gifts", href: categoryHref("diwali"), priority: 1 },
@@ -177,7 +192,7 @@ export function nextLocationLink(slug: string): ContextualLink | null {
   const next = getSeoLocation(slugs[(index + 1) % slugs.length]);
   if (!next) return null;
   return {
-    phrase: `Diwali gifts to ${next.name}`,
+    phrase: `Christmas gifts to ${next.name}`,
     href: locationPublicPath(next.slug),
   };
 }
@@ -191,10 +206,9 @@ export function countryPreference(slug: string): string[] {
 }
 
 const LOCATION_FILL_LINKS: ContextualLink[] = [
-  { phrase: "Sweet combos", href: categoryHref("sweet-combos") },
-  { phrase: "Chocolate combos", href: categoryHref("chocolate-combos") },
-  { phrase: "Dry fruit hampers", href: categoryHref("dry-fruit-combos") },
-  { phrase: "Pooja sets", href: categoryHref("pooja-sets") },
+  { phrase: "Christmas flowers", href: "/flower-to-usa" },
+  { phrase: "Christmas cakes", href: "/cakes-to-usa" },
+  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
   { phrase: "Shipping", href: "/shipping" },
 ];
 
@@ -258,16 +272,16 @@ export function productExploreLinks(productSlug: string, categorySlug?: string |
   const location = getSeoLocation(locations[hash % locations.length]!);
   const links = picked.map((key) => ({ phrase: EXPLORE_LABELS[key]!, href: categoryHref(key) }));
   if (location) {
-    links.push({ phrase: `Diwali gifts to ${location.name}`, href: locationPublicPath(location.slug) });
+    links.push({ phrase: `Christmas gifts to ${location.name}`, href: locationPublicPath(location.slug) });
   }
   return links.slice(0, MAX_CONTEXTUAL_LINKS);
 }
 
 const BLOG_FALLBACK_LINKS: ContextualLink[] = [
-  { phrase: "Diwali gifts", href: categoryHref("diwali") },
-  { phrase: "Bhai Dooj gifts", href: categoryHref("bhai-dooj") },
+  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa" },
+  { phrase: "Christmas flowers", href: "/flower-to-usa" },
+  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
   { phrase: "shipping policy", href: "/shipping" },
-  { phrase: "gift shop", href: "/products" },
   { phrase: "FAQ", href: "/faq" },
 ];
 

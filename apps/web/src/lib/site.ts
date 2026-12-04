@@ -1,6 +1,5 @@
 import { cdnUploadUrl, isRakhiContentHidden, textMentionsRakhi } from "@hr-ecom/shared";
 import { categoryHref } from "./category-urls";
-import { seoLocations } from "./content/seo-data";
 import {
   HOME_BANNER_DELIVERY_NOTE,
   PRICES_DROPPED_ACCENT,
@@ -125,19 +124,9 @@ export function isUsCityNavLink(link: CityNavLink): boolean {
 
 export const usCityLinks = cityLinks.filter(isUsCityNavLink);
 
-/** Header location menu: country landings plus every city and state page. */
+/** Header Location menu. Same cities, names, and order as the footer Deliver to list. */
 export function locationMenuLinks(): CityNavLink[] {
-  const bySlug = new Map<string, CityNavLink>();
-  for (const link of cityLinks) bySlug.set(link.slug, link);
-  for (const location of seoLocations) {
-    if (bySlug.has(location.slug)) continue;
-    bySlug.set(location.slug, { label: location.name, slug: location.slug });
-  }
-  const countries = cityLinks.filter((link) => link.href);
-  const places = [...bySlug.values()]
-    .filter((link) => !link.href)
-    .sort((a, b) => a.label.localeCompare(b.label));
-  return [...countries, ...places];
+  return [...usCityLinks];
 }
 
 /** Shown on every homepage hero slide (image caption + text panel + pill). */

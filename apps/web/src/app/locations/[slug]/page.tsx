@@ -22,6 +22,7 @@ import {
 import { loadStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, serviceAreaJsonLd } from "@/lib/seo";
 import { buildLocationContent } from "@/components/SeoLocationLanding";
+import { christmasKeywords, christmasMeta } from "@/lib/content/location-christmas";
 import { site } from "@/lib/site";
 
 interface Props {
@@ -36,73 +37,21 @@ export function generateStaticParams() {
   return allSeoLocationSlugs().map((slug) => ({ slug }));
 }
 
-/** Exact titles and descriptions for the specified gift-location pages. */
+/** Titles and descriptions for the footer location pages. Each local clause is different. */
 const specifiedLocationSeo: Record<string, { title: string; description: string }> = {
-  "fairfax-virginia": {
-    title: "Send Gifts to Fairfax, Virginia | UsaRakhi",
-    description:
-      "Send gifts to Fairfax, Virginia, with UsaRakhi. Explore Indian sweets, chocolates, dry fruit combos and Diwali and Bhai Dooj gifts for family.",
-  },
-  atlanta: {
-    title: "Send Gifts to Atlanta, Georgia | UsaRakhi",
-    description:
-      "Send gifts to Atlanta, Georgia, with UsaRakhi. Discover Indian sweets, chocolate combos and festive hampers for Diwali, Bhai Dooj and special occasions.",
-  },
-  austin: {
-    title: "Send Gifts to Austin, Texas | UsaRakhi",
-    description:
-      "Send gifts to Austin, Texas, with UsaRakhi. Shop Indian sweets, dry fruit gifts, chocolates and festive combos for Diwali and Bhai Dooj.",
-  },
-  dallas: {
-    title: "Send Gifts to Dallas, Texas | UsaRakhi",
-    description:
-      "Send gifts to Dallas, Texas, with UsaRakhi. Explore traditional Indian sweets, dry fruit hampers and chocolate gifts for Diwali and Bhai Dooj.",
-  },
-  houston: {
-    title: "Send Gifts to Houston, Texas | UsaRakhi",
-    description:
-      "Send gifts to Houston, Texas, with UsaRakhi. Find Indian sweets, chocolates and festive gift combos for Diwali, Bhai Dooj and family celebrations.",
-  },
-  chicago: {
-    title: "Send Gifts to Chicago, Illinois | UsaRakhi",
-    description:
-      "Send gifts to Chicago, Illinois, with UsaRakhi. Discover Indian mithai, dry fruit combos, chocolates and festive hampers for Diwali and Bhai Dooj.",
-  },
-  "san-francisco": {
-    title: "Send Gifts to San Francisco, CA | UsaRakhi",
-    description:
-      "Send gifts to San Francisco with UsaRakhi. Shop Indian sweets, chocolates, dry fruits and festive gift hampers for Diwali, Bhai Dooj and loved ones.",
-  },
-  "los-angeles": {
-    title: "Send Gifts to Los Angeles, CA | UsaRakhi",
-    description:
-      "Send gifts to Los Angeles with UsaRakhi. Explore Indian sweets, chocolate combos and dry fruit hampers for Diwali, Bhai Dooj and special occasions.",
-  },
-  "new-jersey": {
-    title: "Send Gifts to New Jersey, USA | UsaRakhi",
-    description:
-      "Send gifts to New Jersey with UsaRakhi. Find Indian sweets, chocolates, dry fruit combos and festive hampers for Diwali and Bhai Dooj.",
-  },
-  california: {
-    title: "Send Gifts to California, USA | UsaRakhi",
-    description:
-      "Send gifts across California with UsaRakhi. Explore Indian sweets, dry fruit combos, chocolates and festive hampers for Diwali and Bhai Dooj.",
-  },
-  "new-york": {
-    title: "Send Gifts to New York, USA | UsaRakhi",
-    description:
-      "Send gifts to New York with UsaRakhi. Shop Indian sweets, chocolate combos, dry fruit gifts and festive hampers for Diwali and Bhai Dooj.",
-  },
-  texas: {
-    title: "Send Gifts to Texas, USA | UsaRakhi",
-    description:
-      "Send gifts across Texas with UsaRakhi. Discover Indian sweets, chocolates, dry fruit combos and Diwali and Bhai Dooj gift hampers.",
-  },
-  florida: {
-    title: "Send Gifts to Florida, USA | UsaRakhi",
-    description:
-      "Send gifts to Florida with UsaRakhi. Explore Indian sweets, chocolates, dry fruit combos and festive hampers for Diwali, Bhai Dooj and family.",
-  },
+  "fairfax-virginia": christmasMeta("Fairfax, Virginia", "Northern Virginia addresses,"),
+  atlanta: christmasMeta("Atlanta, Georgia", "Metro Atlanta,"),
+  austin: christmasMeta("Austin, Texas", "Austin and nearby Travis County,"),
+  dallas: christmasMeta("Dallas, Texas", "Dallas–Fort Worth,"),
+  houston: christmasMeta("Houston, Texas", "Houston, Sugar Land, and Katy,"),
+  chicago: christmasMeta("Chicago, Illinois", "Chicago and Chicagoland,"),
+  "san-francisco": christmasMeta("San Francisco, CA", "San Francisco and the Bay Area,"),
+  "los-angeles": christmasMeta("Los Angeles, CA", "Los Angeles County,"),
+  "new-jersey": christmasMeta("New Jersey, USA", "New Jersey, including Edison and Jersey City,"),
+  california: christmasMeta("California, USA", "California, from the Bay Area to Southern California,"),
+  "new-york": christmasMeta("New York, USA", "New York City and New York State,"),
+  texas: christmasMeta("Texas, USA", "Texas, including Houston, Dallas, and Austin,"),
+  florida: christmasMeta("Florida, USA", "Florida, including Miami, Orlando, and Tampa,"),
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -124,12 +73,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cityContent = getCityContent(slug);
   if (isExpressMetro(slug) && cityContent) {
     return pageMetadata({
-      title: `Send Diwali and Bhai Dooj Gifts to ${cityContent.label}, USA | Fast Delivery`,
+      title: `Send Christmas Gifts to ${cityContent.label}, USA | UsaRakhi`,
       description:
         cityContent.metaExtra ??
-        `Send Diwali gifts and Bhai Dooj gifts to ${cityContent.label}, USA with ${site.name}. Festive gift combos, sweets, chocolates, and dry fruit hampers with standard USA delivery.`,
+        `Send Christmas gifts to ${cityContent.label}, USA from India or anywhere. Christmas flowers, cakes, and hampers are packed in the USA.`,
       path,
-      keywords: `diwali gifts ${cityContent.label}, bhai dooj gifts ${cityContent.label}, sweet combos, dry fruit hampers, UsaRakhi`,
+      keywords: christmasKeywords(cityContent.label).join(", "),
       absoluteTitle: true,
     });
   }
@@ -138,10 +87,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (secondary) {
     const place = `${secondary.name}, ${secondary.state}`;
     return pageMetadata({
-      title: `Send Diwali and Bhai Dooj Gifts to ${place} | ${site.name}`,
-      description: `Send Diwali gifts and Bhai Dooj gifts to ${place} with ${site.name}. Domestic USA shipping for sweet combos, chocolates, and dry fruit hampers. Razorpay checkout.`,
+      title: `Send Christmas Gifts to ${place} | ${site.name}`,
+      description: `Send Christmas gifts to ${place} from India or anywhere. Christmas flowers, cakes, and hampers are packed in the USA and delivered in about 5 business days.`,
       path,
-      keywords: `diwali gifts ${secondary.name}, bhai dooj gifts ${secondary.name}, ${secondary.state}, sweet combos, dry fruit hampers`,
+      keywords: christmasKeywords(place).join(", "),
       absoluteTitle: true,
     });
   }
@@ -162,31 +111,50 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       : " Domestic USA shipping nationwide — no customs delays.";
   const regionNote =
     location.region === "state"
-      ? `Browse Diwali gift combos, sweet boxes, chocolate combos, and dry fruit hampers for addresses across ${location.name}.`
-      : `Order online for doorstep delivery in ${place}${location.state ? ` and nearby ${location.state} metros` : ""}.`;
+      ? `Christmas flowers, cakes, and hampers for addresses across ${location.name}.`
+      : `Doorstep Christmas delivery in ${place}${location.state ? `, ${location.state}` : ""}.`;
 
   return pageMetadata({
-    title: `Send Diwali and Bhai Dooj Gifts to ${place} | ${site.name}`,
-    description: `Send Diwali gifts and Bhai Dooj gifts to ${place} with ${site.name}.${warehouseNote} ${regionNote} Secure Razorpay checkout.`,
+    title: `Send Christmas Gifts to ${place} | ${site.name}`,
+    description: `Send Christmas gifts to ${place} from India or anywhere with ${site.name}.${warehouseNote} ${regionNote}`,
     path,
     keywords: locationSeoKeywords(location).join(", "),
     absoluteTitle: true,
   });
 }
 
+const christmasSectionCopy: Record<string, { title: string; href: string }> = {
+  "home-flowers": { title: "Christmas Flowers to USA", href: "/flower-to-usa" },
+  "home-cakes": { title: "Christmas Cakes to USA", href: "/cakes-to-usa" },
+  "home-hampers": { title: "Christmas Hampers to USA", href: "/hampers-to-usa" },
+};
+
 function LocationProductSections({ sections }: { sections: StorefrontSection[] }) {
-  if (sections.length === 0) {
+  const christmas = ["home-flowers", "home-cakes", "home-hampers"]
+    .map((id) => {
+      const section = sections.find((item) => item.id === id);
+      const copy = christmasSectionCopy[id];
+      if (!section || !copy) return null;
+      const products = section.products.filter((product) =>
+        (product.tags ?? []).includes("occasion-christmas")
+      );
+      if (products.length === 0) return null;
+      return { ...section, title: copy.title, href: copy.href, products };
+    })
+    .filter((section): section is StorefrontSection => Boolean(section));
+
+  if (christmas.length === 0) {
     return (
       <p className="text-slate-500 mb-8">
-        <Link href="/products" className="text-nav hover:underline">
-          Browse gifts
+        <Link href="/christmas-gifts-to-usa" className="text-nav hover:underline">
+          Browse Christmas gifts
         </Link>
       </p>
     );
   }
   return (
     <div className="mb-8">
-      {sections.map((section) => (
+      {christmas.map((section) => (
         <HomeProductTypeSection
           key={section.id}
           id={`${section.id}`}
@@ -231,12 +199,12 @@ export default async function SeoLocationPage({ params }: Props) {
         />
         <Breadcrumbs items={crumbs} />
         <h1 className="text-3xl font-bold text-primary mb-6">
-          Send Diwali and Bhai Dooj Gifts to {cityContent.label}, USA
+          Send Christmas Gifts to {cityContent.label}, USA
         </h1>
         <LocationProductSections sections={sections} />
         <p className="text-slate-600 mb-8">
           {cityContent.metaExtra ??
-            `Diwali gift combos and Bhai Dooj gifts for ${cityContent.label}. Domestic USA shipping for sweets, chocolates, and dry fruit hampers.`}
+            `Christmas flowers, cakes, and hampers for ${cityContent.label}. Packed in the USA and shipped as a domestic parcel.`}
         </p>
         <CityContentSection content={cityContent} />
       </div>
@@ -265,7 +233,7 @@ export default async function SeoLocationPage({ params }: Props) {
         />
         <Breadcrumbs items={crumbs} />
         <h1 className="text-3xl font-bold text-primary mb-6">
-          Send Diwali and Bhai Dooj Gifts to {place}
+          Send Christmas Gifts to {place}
         </h1>
         <LocationProductSections sections={sections} />
         <p className="text-slate-600 mb-8">
@@ -306,12 +274,12 @@ export default async function SeoLocationPage({ params }: Props) {
       />
       <Breadcrumbs items={crumbs} />
       <h1 className="text-3xl font-bold text-primary mb-6">
-        Send Diwali and Bhai Dooj Gifts to {place}
+        Send Christmas Gifts to {place}
       </h1>
       <LocationProductSections sections={sections} />
       <p className="text-slate-600 mb-8">
-        Send Diwali gift combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers to {place}{" "}
-        with {site.name}. Domestic USA shipping and secure checkout.
+        Send Christmas gifts to {place} with {site.name}. Christmas flowers, cakes, and hampers are packed
+        in the USA and shipped as domestic parcels.
       </p>
       <SeoLocationLanding location={location} />
     </div>

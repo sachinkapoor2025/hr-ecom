@@ -7,10 +7,26 @@ import {
 } from "@/lib/seasonal-gifts";
 import { orangeCountyOccasionSection } from "@/lib/orange-county-occasion";
 import type { GiftTypePageCopy } from "@/lib/content/gift-type-pages";
+import catalog from "@/data/orange-county-occasion-products.json";
 
 function product(phrase: string, slug: string) {
   return { phrase, href: `/products/${slug}` };
 }
+
+type CatalogRow = { slug?: string; published?: boolean; images?: string[] | null };
+
+/** Slugs the storefront can actually open: published rows that have a photo. */
+const availableProductSlugs = new Set(
+  ((catalog as { products?: CatalogRow[] }).products ?? [])
+    .filter(
+      (row) =>
+        row.published !== false &&
+        typeof row.slug === "string" &&
+        row.slug.length > 0 &&
+        (row.images ?? []).some((image) => typeof image === "string" && image.trim().length > 0)
+    )
+    .map((row) => row.slug as string)
+);
 
 /** Product names from the catalog. Each destination is linked once on a page. */
 export const catalogProductLinks = [
@@ -63,7 +79,11 @@ const pageLinks = [
 ];
 
 function links() {
-  return [...pageLinks, ...catalogProductLinks];
+  const products = catalogProductLinks.filter((link) => {
+    const slug = link.href.replace(/^\/products\//, "");
+    return availableProductSlugs.has(slug);
+  });
+  return [...pageLinks, ...products];
 }
 
 export const flowersPageCopy: GiftTypePageCopy = {

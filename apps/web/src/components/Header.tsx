@@ -9,7 +9,6 @@ import {
   navItems,
   locationMenuLinks,
   cityNavHref,
-  cityNavMenuLabel,
   rakhiSetsMenu,
   valentinesWeek,
   valentinesWeekHref,
@@ -90,7 +89,7 @@ function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
                   onNavigate?.();
                 }}
               >
-                {cityNavMenuLabel(c)}
+                {c.label}
               </Link>
             ))}
             </div>
@@ -681,7 +680,7 @@ export function Header() {
                         onClick={closeMenu}
                         className="block rounded-lg px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-nav"
                       >
-                        {cityNavMenuLabel(c)}
+                        {c.label}
                       </Link>
                     ))}
                   </div>
