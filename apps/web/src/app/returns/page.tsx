@@ -4,6 +4,7 @@ import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export const metadata: Metadata = pageMetadata({
   title: "Returns & Satisfaction Guarantee",
@@ -17,6 +18,7 @@ export default function ReturnsPage() {
   const budget = createInlineLinkBudget(1);
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
+      <PageBreadcrumb current="Returns" />
       <h1 className="text-3xl font-bold text-primary mb-6">Returns &amp; Satisfaction Guarantee</h1>
       <div className="space-y-6 text-slate-700 leading-relaxed text-sm sm:text-base">
         <p>

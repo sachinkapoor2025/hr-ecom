@@ -7,23 +7,9 @@ import { useCurrency } from "@/lib/currency-context";
 import { SecureCheckoutBadge } from "@/components/SecureCheckoutBadge";
 import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
-import { TrustBadges } from "@/components/TrustBadges";
-import { LastMinuteDeliveryTemplate } from "@/components/LastMinuteDeliveryTemplate";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
-import { StandardShippingMinimumNote } from "@/components/StandardShippingMinimumNote";
-import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
-import {
-  cartLineUnitTotal,
-  cartHasMultipleShippingVendors,
-  cartIsOrangeCountyOnly,
-  checkoutShippingOptionsForCart,
-  expeditedOptionPriceInCurrency,
-  quoteAddressShipmentShipping,
-  orangeCountyCakeQuantity,
-  resolveCheckoutShippingCharge,
-  shippingOptionServiceName,
-  type CartItem,
-} from "@hr-ecom/shared";
+import { cartLineUnitTotal, type CartItem } from "@hr-ecom/shared";
 import type { DisplayCurrency } from "@/lib/currency-context";
 
 function TrashIcon() {
@@ -118,11 +104,8 @@ function AddonList({ item, format }: { item: CartItem; format: (n: number, c: Di
 
 export default function CartPage() {
   const { cart, loading } = useCart();
-  const { format, convert, displayCurrency, usdInrRate } = useCurrency();
+  const { format, convert, displayCurrency } = useCurrency();
   const items = cart?.items ?? [];
-  const shippingOptions = checkoutShippingOptionsForCart(items);
-  const shippingOptionIds = shippingOptions.map((o) => o.id);
-  const [shippingOption, setShippingOption] = useCheckoutShippingOption(shippingOptionIds, items);
 
   if (loading) return <div className="p-10 text-center text-slate-600">Loading cart...</div>;
 
@@ -133,34 +116,16 @@ export default function CartPage() {
     return sum + convert(cartLineUnitTotal(i) * i.quantity, lineCurrency);
   }, 0);
   const currency = displayCurrency;
-  const multiVendor = cartHasMultipleShippingVendors(items);
-  const orangeCountyOnly = cartIsOrangeCountyOnly(items);
-  const standardShippingCharge = quoteAddressShipmentShipping({
-    items: items.map((item) => ({
-      price: item.price,
-      quantity: item.quantity,
-      vendorSlug: item.vendorSlug,
-      image: item.image,
-      productSlug: item.productSlug,
-      sku: item.sku,
-      freeStandardShipping: item.freeStandardShipping,
-      addons: item.addons?.map((a) => ({ price: a.price, quantity: a.quantity })),
-    })),
-    currency,
-    usdInrRate,
-  }).totalCharge;
-  const cakeQuantity = orangeCountyCakeQuantity(items);
-  const shippingCharge = resolveCheckoutShippingCharge({
-    optionId: shippingOption,
-    standardCharge: standardShippingCharge,
-    currency,
-    usdInrRate,
-    cakeQuantity,
-  });
-  const estimatedTotal = total + shippingCharge;
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Shop", href: "/products" },
+          { label: "Cart" },
+        ]}
+      />
       {items.length === 0 ? (
         <div className="text-center py-16">
           <h1 className="text-2xl font-bold text-primary mb-4">Your Cart</h1>
@@ -238,21 +203,6 @@ export default function CartPage() {
                 );
               })}
             </ul>
-
-            <LastMinuteDeliveryTemplate
-              value={shippingOption}
-              onChange={setShippingOption}
-              standardCharge={standardShippingCharge}
-              formatMoney={format}
-              currency={currency}
-              usdInrRate={usdInrRate}
-              className="mt-8"
-              options={shippingOptions}
-              name="last-minute-delivery-cart"
-              multiVendor={multiVendor}
-              orangeCountyOnly={orangeCountyOnly}
-              cakeQuantity={cakeQuantity}
-            />
           </div>
 
           <aside className="border border-slate-200 rounded-lg bg-white p-5 sm:p-6 lg:sticky lg:top-24">
@@ -263,29 +213,10 @@ export default function CartPage() {
                 <span className="text-slate-700">Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})</span>
                 <span className="font-medium text-slate-900">{format(total, currency)}</span>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-slate-700">
-                  Shipping
-                  <span className="block text-xs text-slate-500 font-normal mt-0.5">
-                    {shippingOptionServiceName(shippingOption)}
-                  </span>
-                </span>
-                <span className="font-medium text-slate-900">{format(shippingCharge, currency)}</span>
-              </div>
-              {shippingOptions.some((o) => o.id === "standard") && shippingOption === "standard" ? (
-                <StandardShippingMinimumNote
-                  topUpAmount={standardShippingCharge}
-                  formatMoney={format}
-                  currency={currency}
-                  className="text-xs"
-                  compact
-                  multiVendor={multiVendor}
-                  orangeCountyOnly={orangeCountyOnly}
-                />
-              ) : null}
+              <p className="text-xs text-slate-500">Shipping is confirmed at checkout.</p>
               <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
-                <span className="font-bold text-slate-900">Estimated total</span>
-                <span className="font-bold text-accent text-base">{format(estimatedTotal, currency)}</span>
+                <span className="font-bold text-slate-900">Subtotal</span>
+                <span className="font-bold text-accent text-base">{format(total, currency)}</span>
               </div>
             </div>
 
@@ -295,8 +226,6 @@ export default function CartPage() {
               </p>
               <PaymentMethodIcons />
             </div>
-
-            <TrustBadges variant="compact" className="mb-4" />
 
             <Link
               href="/checkout"

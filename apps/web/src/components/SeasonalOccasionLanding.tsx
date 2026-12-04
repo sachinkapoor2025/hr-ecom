@@ -81,6 +81,7 @@ export function SeasonalOccasionLanding({
   const jsonLd = [
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
+      { name: "Shop", path: "/products" },
       { name: copy.breadcrumb, path: copy.path },
     ]),
     faqJsonLd(copy.faqs),
@@ -97,7 +98,13 @@ export function SeasonalOccasionLanding({
     <div>
       <JsonLd data={jsonLd} />
       <div className="max-w-7xl mx-auto px-4 pt-6">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: copy.breadcrumb }]} />
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Shop", href: "/products" },
+            { label: copy.breadcrumb },
+          ]}
+        />
         <h1 className="mt-6 text-3xl font-bold text-primary">{copy.h1}</h1>
       </div>
 

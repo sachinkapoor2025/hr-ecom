@@ -8,6 +8,7 @@ import { PublishedReviewsLoader } from "@/components/PublishedReviewsLoader";
 import { JsonLd } from "@/components/JsonLd";
 import { publicTestimonials, site, testimonials } from "@/lib/site";
 import { pageMetadata, canonical } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export const metadata: Metadata = pageMetadata({
   title: "Customer Reviews — Diwali and Bhai Dooj Gifts USA",
@@ -51,6 +52,7 @@ export default async function ReviewsPage() {
     <div>
       <JsonLd data={reviewsPageJsonLd(avg, count)} />
       <section className="max-w-3xl mx-auto px-4 pt-12 pb-6">
+        <PageBreadcrumb current="Reviews" />
         <h1 className="text-3xl font-bold text-primary mb-3">Customer Reviews</h1>
         <p className="text-slate-600 leading-relaxed mb-2">
           Families order Diwali gift combos and Bhai Dooj gifts from UsaRakhi for delivery across the United States.

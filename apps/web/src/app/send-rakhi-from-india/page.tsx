@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { categoryHref } from "@/lib/category-urls";
 import { site, whatsappChatUrl } from "@/lib/site";
 import { faqJsonLd, pageMetadata, canonical } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 const PATH = "/send-rakhi-from-india";
 
@@ -88,6 +89,9 @@ export default function SendRakhiFromIndiaPage() {
     <div className="bg-gradient-to-b from-slate-50 to-white">
       <JsonLd data={[faqJsonLd([...faqs]), howToFromIndiaJsonLd()]} />
 
+      <div className="max-w-7xl mx-auto px-4 pt-8">
+        <PageBreadcrumb current="Send Rakhi from India" />
+      </div>
       <section className="relative overflow-hidden border-b border-slate-200">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#4876e818,_transparent_55%)]" />
         <div className="relative max-w-4xl mx-auto px-4 py-14 md:py-20 text-center">

@@ -149,7 +149,8 @@ export default async function ProductsPage({ searchParams }: Props) {
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
-          ...(category ? [{ label: h1 }] : [{ label: "Shop" }]),
+          search || category ? { label: "Shop", href: "/products" } : { label: "Shop" },
+          ...(search ? [{ label: `Search: ${search}` }] : category ? [{ label: h1 }] : []),
         ]}
       />
       <div className="mb-4">

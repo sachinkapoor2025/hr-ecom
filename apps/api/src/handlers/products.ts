@@ -200,7 +200,7 @@ export async function listProducts(event: APIGatewayProxyEventV2) {
     category === "orange-county-flowers" ||
     category === "orange-county-hampers" ||
     category === "orange-county-cakes";
-  if (!occasionCategory) {
+  if (!occasionCategory && !search) {
     items = items.filter((product) => !isOrangeCountyOccasionProduct(product));
   }
 
@@ -210,6 +210,8 @@ export async function listProducts(event: APIGatewayProxyEventV2) {
       (p) =>
         p.name.toLowerCase().includes(search) ||
         p.description.toLowerCase().includes(search) ||
+        p.sku?.toLowerCase().includes(search) ||
+        p.slug.toLowerCase().includes(search) ||
         p.tags?.some((t) => t.toLowerCase().includes(search))
     );
   }

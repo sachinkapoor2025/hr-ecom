@@ -63,6 +63,7 @@ import {
   type ShippingAddress,
 } from "@hr-ecom/shared";
 import { VariantImg } from "@/components/VariantImg";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 const EMPTY_CART_ITEMS: Array<{ vendorSlug?: string }> = [];
 
@@ -846,29 +847,19 @@ function CheckoutPageInner() {
         }
       />
       <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Shop", href: "/products" },
+            { label: "Checkout" },
+          ]}
+        />
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Checkout</h1>
         {isRetry && (
           <p className="text-sm text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 mb-4">
             Retrying payment for order <span className="font-mono">{retryOrder!.orderId.slice(0, 8)}…</span>
           </p>
         )}
-        {!isRetry && shippingQuote.settingsMode !== "pass_through" ? (
-          <LastMinuteDeliveryTemplate
-            value={shippingOption}
-            onChange={setShippingOption}
-            standardCharge={standardShippingCharge}
-            formatMoney={format}
-            currency={displayCurrency}
-            usdInrRate={usdInrRate}
-            className="mb-6"
-            options={checkoutShippingOptions}
-            name="last-minute-delivery-checkout"
-            multiVendor={cartHasMultipleShippingVendors(checkoutItems)}
-            orangeCountyOnly={cartIsOrangeCountyOnly(checkoutItems)}
-            cakeQuantity={orangeCountyCakeQuantity(checkoutItems)}
-          />
-        ) : null}
-
         <form
           onSubmit={handleCheckout}
           className="grid lg:grid-cols-[1fr_minmax(280px,360px)] gap-8 lg:gap-10 items-start"
@@ -881,6 +872,22 @@ function CheckoutPageInner() {
               saveForLater={saveForLater}
               onSaveForLaterChange={setSaveForLater}
             />
+
+            {!isRetry && shippingQuote.settingsMode !== "pass_through" ? (
+              <LastMinuteDeliveryTemplate
+                value={shippingOption}
+                onChange={setShippingOption}
+                standardCharge={standardShippingCharge}
+                formatMoney={format}
+                currency={displayCurrency}
+                usdInrRate={usdInrRate}
+                options={checkoutShippingOptions}
+                name="last-minute-delivery-checkout"
+                multiVendor={cartHasMultipleShippingVendors(checkoutItems)}
+                orangeCountyOnly={cartIsOrangeCountyOnly(checkoutItems)}
+                cakeQuantity={orangeCountyCakeQuantity(checkoutItems)}
+              />
+            ) : null}
 
             {showSplitDelivery && (
               <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
@@ -983,10 +990,22 @@ function CheckoutPageInner() {
                 const lineKey = item.lineId ?? item.productSlug;
                 return (
                 <li key={lineKey} className="space-y-1">
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-700 line-clamp-2">
-                      {item.name} × {item.quantity}
-                    </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 gap-3">
+                      {"image" in item && item.image ? (
+                        <VariantImg
+                          src={item.image}
+                          variant="thumb"
+                          alt=""
+                          className="h-14 w-14 shrink-0 rounded-md border border-slate-100 object-cover"
+                          width={56}
+                          height={56}
+                        />
+                      ) : null}
+                      <span className="text-slate-700 line-clamp-2">
+                        {item.name} × {item.quantity}
+                      </span>
+                    </div>
                     <span className="font-medium text-slate-900 shrink-0">
                       {format(cartLineUnitTotal(item) * item.quantity, lineCurrency)}
                     </span>
@@ -1078,7 +1097,7 @@ function CheckoutPageInner() {
             )}
 
             <div>
-              <p className="text-sm font-semibold text-slate-700 mb-3">Payment method</p>
+              <h2 className="text-sm font-semibold text-slate-700 mb-3">3. Payment</h2>
               <PaymentMethodPicker
                 value={paymentMethod}
                 onChange={(method) => {

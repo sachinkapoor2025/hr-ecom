@@ -19,7 +19,6 @@ import {
   isExpressMetro,
   secondaryCityIntro,
 } from "@/lib/content/city-delivery-tiers";
-import { LocationOccasionCopy } from "@/components/LocationOccasionCopy";
 import { loadStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, serviceAreaJsonLd } from "@/lib/seo";
 import { buildLocationContent } from "@/components/SeoLocationLanding";
@@ -216,6 +215,7 @@ export default async function SeoLocationPage({ params }: Props) {
   if (isExpressMetro(slug) && cityContent) {
     const crumbs = [
       { label: "Home", href: "/" },
+      { label: "Shop", href: "/products" },
       { label: `Send Gifts to ${cityContent.label}` },
     ];
     return (
@@ -230,15 +230,14 @@ export default async function SeoLocationPage({ params }: Props) {
           ]}
         />
         <Breadcrumbs items={crumbs} />
-        <LocationOccasionCopy />
-        <h1 className="text-3xl font-bold text-primary mb-2">
+        <h1 className="text-3xl font-bold text-primary mb-6">
           Send Diwali and Bhai Dooj Gifts to {cityContent.label}, USA
         </h1>
+        <LocationProductSections sections={sections} />
         <p className="text-slate-600 mb-8">
           {cityContent.metaExtra ??
             `Diwali gift combos and Bhai Dooj gifts for ${cityContent.label}. Domestic USA shipping for sweets, chocolates, and dry fruit hampers.`}
         </p>
-        <LocationProductSections sections={sections} />
         <CityContentSection content={cityContent} />
       </div>
     );
@@ -250,6 +249,7 @@ export default async function SeoLocationPage({ params }: Props) {
     const place = `${secondary.name}, ${secondary.state}`;
     const crumbs = [
       { label: "Home", href: "/" },
+      { label: "Shop", href: "/products" },
       { label: `Send Gifts to ${secondary.name}` },
     ];
     return (
@@ -264,14 +264,13 @@ export default async function SeoLocationPage({ params }: Props) {
           ]}
         />
         <Breadcrumbs items={crumbs} />
-        <LocationOccasionCopy />
-        <h1 className="text-3xl font-bold text-primary mb-2">
+        <h1 className="text-3xl font-bold text-primary mb-6">
           Send Diwali and Bhai Dooj Gifts to {place}
         </h1>
+        <LocationProductSections sections={sections} />
         <p className="text-slate-600 mb-8">
           {secondaryCityIntro(secondary.slug, secondary.name, secondary.state)}
         </p>
-        <LocationProductSections sections={sections} />
         <SecondaryCityLanding city={secondary} />
       </div>
     );
@@ -292,6 +291,7 @@ export default async function SeoLocationPage({ params }: Props) {
 
   const crumbs = [
     { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
     { label: `Send Gifts to ${place}` },
   ];
 
@@ -305,17 +305,14 @@ export default async function SeoLocationPage({ params }: Props) {
         ]}
       />
       <Breadcrumbs items={crumbs} />
-      <LocationOccasionCopy />
-      <h1 className="text-3xl font-bold text-primary mb-2">
+      <h1 className="text-3xl font-bold text-primary mb-6">
         Send Diwali and Bhai Dooj Gifts to {place}
       </h1>
+      <LocationProductSections sections={sections} />
       <p className="text-slate-600 mb-8">
         Send Diwali gift combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers to {place}{" "}
         with {site.name}. Domestic USA shipping and secure checkout.
       </p>
-
-      <LocationProductSections sections={sections} />
-
       <SeoLocationLanding location={location} />
     </div>
   );

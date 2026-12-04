@@ -14,7 +14,7 @@ const highlights = [
   {
     icon: "🇺🇸",
     title: "Rakhi delivery across the USA",
-    detail: `${deliveryClaims.standard}. Ships from within the USA with domestic fulfillment, so the parcel is not an international customs shipment.`,
+    detail: `${deliveryClaims.standard}. The parcel is packed for a United States address.`,
   },
   {
     icon: "🎁",

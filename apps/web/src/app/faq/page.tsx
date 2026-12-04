@@ -4,6 +4,7 @@ import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { publicFaqs, site } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export function generateMetadata(): Metadata {
   const hidden = isRakhiContentHidden();
@@ -21,6 +22,7 @@ export default function FaqPage() {
   const hidden = isRakhiContentHidden();
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
+      <PageBreadcrumb current="FAQ" />
       <JsonLd data={faqJsonLd(faqs)} />
       <h1 className="text-3xl font-bold text-primary mb-2">Frequently Asked Questions</h1>
       <p className="text-slate-600 mb-8">

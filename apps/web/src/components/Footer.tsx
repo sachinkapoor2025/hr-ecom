@@ -165,6 +165,26 @@ export function Footer() {
           <div className="min-w-0 lg:col-span-2 lg:px-6">
             <p className="font-semibold text-primary mb-3 sm:mb-4">Help &amp; Info</p>
             <ul className="space-y-2 text-slate-600">
+              <li>
+                <Link href="/send-christmas-gifts-from-india" className="hover:text-primary hover:underline">
+                  Send Christmas Gifts from India
+                </Link>
+              </li>
+              <li>
+                <Link href="/send-new-year-gifts-worldwide" className="hover:text-primary hover:underline">
+                  Send New Year Gifts Worldwide
+                </Link>
+              </li>
+              <li>
+                <Link href="/send-christmas-gifts-worldwide" className="hover:text-primary hover:underline">
+                  Send Christmas Gifts Worldwide
+                </Link>
+              </li>
+              <li>
+                <Link href="/send-new-year-gifts-from-india" className="hover:text-primary hover:underline">
+                  Send New Year Gifts from India
+                </Link>
+              </li>
               {SHOW_RAKHI_SEASON_FOOTER_LINKS && (
                 <>
                   <li>
@@ -197,6 +217,19 @@ export function Footer() {
           {/* Cities — 3 columns so footer height stays balanced */}
           <div className="col-span-2 lg:col-span-5 min-w-0 lg:pl-6">
             <p className="font-semibold text-primary mb-3 sm:mb-4">Deliver to</p>
+            <ul className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-slate-600 sm:grid-cols-3">
+              {[
+                { label: "Flowers", href: "/flowers" },
+                { label: "Cakes", href: "/cakes" },
+                { label: "Hampers", href: "/hampers" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="font-medium hover:text-primary hover:underline">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-slate-600">
               {usCityLinks.map((c) => (
                 <li key={c.slug}>

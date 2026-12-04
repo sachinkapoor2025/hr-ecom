@@ -6,6 +6,7 @@ import { loadBlogPostsWithImages } from "@/lib/blog-images";
 import { isRakhiContentHidden, textMentionsRakhi } from "@hr-ecom/shared";
 import { applyInlineLinks } from "@/lib/inline-links";
 import { pageMetadata } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 /** Keep blog list fresh when admin updates hero images. */
 export const revalidate = 60;
@@ -31,6 +32,7 @@ export default async function BlogPage() {
   });
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 overflow-x-hidden">
+      <PageBreadcrumb current="Blog" />
       <h1 className="text-3xl font-bold text-primary mb-2">
         {hidden ? "Diwali & Bhai Dooj guides" : "Rakhi Guides & Blog"}
       </h1>

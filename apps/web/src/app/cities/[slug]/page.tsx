@@ -53,6 +53,7 @@ export default async function CityPage({ params }: Props) {
 
   const crumbs = [
     { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
     { label: `Gifts to ${city.label}` },
   ];
 
@@ -66,15 +67,9 @@ export default async function CityPage({ params }: Props) {
         ]}
       />
       <Breadcrumbs items={crumbs} />
-      <h1 className="text-3xl font-bold text-primary mb-2">
+      <h1 className="text-3xl font-bold text-primary mb-6">
         Send Diwali and Bhai Dooj Gifts to {city.label}, USA
       </h1>
-      <p className="text-slate-600 mb-8">
-        Diwali gift combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers for {city.label}.
-        Order from India, the UK, Canada, or anywhere. We ship domestically within America in 5–7
-        business days.
-      </p>
-
       <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
         {cityProducts.map((p) => (
           <HomeProductCard key={p.slug} product={p} />
@@ -89,6 +84,11 @@ export default async function CityPage({ params }: Props) {
         </p>
       )}
 
+      <p className="mt-8 text-slate-600">
+        Diwali gift combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers for {city.label}.
+        Order from India, the UK, Canada, or anywhere. We ship domestically within America in 5–7
+        business days.
+      </p>
       <CityContentSection content={content} />
 
       <section className="mt-12 p-6 bg-slate-50 rounded-xl text-sm text-slate-600">

@@ -54,6 +54,7 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
   const products = loadDayProducts(day);
   const crumbs = [
     { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
     { label: "Valentine's Day", href: "/valentines-day-gifts-to-usa" },
     { label: day.label },
   ];

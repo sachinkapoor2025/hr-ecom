@@ -27,6 +27,7 @@ export function CountryGiftLanding({
   const faqBudget = createInlineLinkBudget(page.id === "uk" ? 1 : 0);
   const crumbs = [
     { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
     { label: page.menuLabel },
   ];
 

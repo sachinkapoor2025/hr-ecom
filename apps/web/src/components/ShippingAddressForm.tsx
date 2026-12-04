@@ -142,7 +142,7 @@ export function ShippingAddressForm({
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">Shipping Address</h2>
+        <h2 className="text-lg font-bold text-slate-900">1. Delivery details</h2>
         <p className="text-sm text-slate-600 mt-1">
           Enter the US delivery address for your recipient. We ship domestically within all 50 states.
         </p>

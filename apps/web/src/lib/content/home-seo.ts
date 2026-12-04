@@ -76,7 +76,6 @@ export const homeSeoContent = {
     heading: "Why Sisters Choose UsaRakhi — USA Rakhi Shop Online",
     bullets: [
       "Domestic USA shipping — rakhi delivery from within America, without customs hassle for your brother",
-      "Order from India with INR / UPI (Razorpay) or pay in USD",
       "Single Rakhi, Bhaiya-Bhabhi sets, Rakhi Combos, Hampers, Kids Rakhi, and Lumba Rakhi",
       "Roli and chawal included on most orders",
       "5 business day rakhi delivery USA to all 50 states, with free shipping",

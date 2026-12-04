@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { loadProductsByCategory } from "@/lib/product-loader";
 import { productHasListingImage } from "@/lib/product-listing";
 import { faqJsonLd, pageMetadata, rakshaBandhanEventJsonLd } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { resolveImageUrl } from "@/lib/images";
 import { sortAvailableProductsFirst } from "@hr-ecom/shared";
 
@@ -45,6 +46,7 @@ export default async function RakshaBandhanPage() {
       <JsonLd data={[faqJsonLd(rakshaBandhanFaqs), rakshaBandhanEventJsonLd()]} />
 
       <div className="max-w-7xl mx-auto px-4 pt-10">
+        <PageBreadcrumb current="Raksha Bandhan" />
         <h1 className="text-3xl font-bold text-primary">Raksha Bandhan 2026 — Send Rakhi to USA</h1>
       </div>
 

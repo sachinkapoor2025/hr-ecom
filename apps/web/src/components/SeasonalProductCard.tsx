@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Product } from "@hr-ecom/shared";
 import { AddToCartControl } from "@/components/AddToCartControl";
-import { OccasionShippingNote } from "@/components/OccasionShippingNote";
 import { ProductImageRotator } from "@/components/ProductImageRotator";
 import { WishlistButton } from "@/components/WishlistButton";
 import { useCart } from "@/lib/cart-context";
@@ -58,7 +57,6 @@ export function SeasonalProductCard({
       {discount !== null && !soldOut && (
         <span className="text-xs font-semibold text-green-600">{discount}% OFF</span>
       )}
-      <OccasionShippingNote product={product} className="basis-full text-xs leading-snug text-slate-600" />
     </div>
   );
 
