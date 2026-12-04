@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import type { Product } from "@hr-ecom/shared";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -29,8 +28,8 @@ export function GiftTypeCatalog({
   copy: GiftTypePageCopy;
   products: Product[];
 }) {
-  const budget = createInlineLinkBudget(40);
-  const links = copy.links ?? [];
+  const budget = createInlineLinkBudget(5);
+  const links = (copy.links ?? []).filter((link) => link.href !== copy.path);
   const linked = (text: string) => applyInlineLinks(text, links, budget);
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -88,18 +87,6 @@ export function GiftTypeCatalog({
           </div>
         </section>
       ))}
-
-      <div className="mt-8 flex flex-wrap gap-2">
-        {copy.related.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary hover:border-nav hover:text-nav"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </div>
 
       <section className="mt-12 max-w-3xl">
         <h2 className="text-2xl font-bold text-primary">Frequently Asked Questions</h2>

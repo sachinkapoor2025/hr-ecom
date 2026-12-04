@@ -7,83 +7,10 @@ import {
 } from "@/lib/seasonal-gifts";
 import { orangeCountyOccasionSection } from "@/lib/orange-county-occasion";
 import type { GiftTypePageCopy } from "@/lib/content/gift-type-pages";
-import catalog from "@/data/orange-county-occasion-products.json";
-
-function product(phrase: string, slug: string) {
-  return { phrase, href: `/products/${slug}` };
-}
-
-type CatalogRow = { slug?: string; published?: boolean; images?: string[] | null };
-
-/** Slugs the storefront can actually open: published rows that have a photo. */
-const availableProductSlugs = new Set(
-  ((catalog as { products?: CatalogRow[] }).products ?? [])
-    .filter(
-      (row) =>
-        row.published !== false &&
-        typeof row.slug === "string" &&
-        row.slug.length > 0 &&
-        (row.images ?? []).some((image) => typeof image === "string" && image.trim().length > 0)
-    )
-    .map((row) => row.slug as string)
-);
-
-/** Product names from the catalog. Each destination is linked once on a page. */
-export const catalogProductLinks = [
-  product("Luxury Bloom Vase Hamper (Not Real)", "luxury-bloom-vase-hamper-not-real-tfff2601"),
-  product("Luxury Bloom Vase Hamper", "luxury-bloom-vase-hamper-not-real-tfff2601"),
-  product("Sweet Moments Bouquet", "sweet-moments-bouquet-tfff2602"),
-  product("Blush & Bloom Bouquet", "blush-and-bloom-bouquet-tfff2603"),
-  product("Pink Love Bouquet", "pink-love-bouquet-tfff2605"),
-  product("Love in Full Bloom", "love-in-full-bloom-tfff2613"),
-  product("Summer Sunshine", "summer-sunshine-tfff2612"),
-  product("Color Splash Bouquet", "color-splash-bouquet-tfff2619"),
-  product("Golden Sunset Blooms", "golden-sunset-blooms-tfff2618"),
-  product("Love Bloom & Chocolate", "love-bloom-and-chocolate-tfff2617"),
-  product("Christmas Cottage Charm", "christmas-cottage-charm-ch2026-01"),
-  product("Crimson Christmas", "crimson-christmas-ch2026-02"),
-  product("Peppermint Striped Stargazer Lilies", "peppermint-striped-stargazer-lilies-ch2026-09"),
-  product("New York Cheesecake", "new-york-cheesecake-tfbw26-2"),
-  product("Cookies and Cream Cheesecake", "cookies-and-cream-cheesecake-tfbw26-3"),
-  product("Carrot Cake", "carrot-cake-tfbw26-4"),
-  product("Tiramisu Classico Cake", "tiramisu-classico-cake-tfbw26-5"),
-  product("Red Velvet Chocolate Cake", "red-velvet-chocolate-cake-tfbw26-6"),
-  product("Triple Chocolate Enrobed Brownie Cake", "triple-chocolate-enrobed-brownie-cake-tfbw26-7"),
-  product("Festive Flavors Collection", "festive-flavors-collection-tfcc2608"),
-  product("Festive Flavors & Gold", "festive-flavors-and-gold-tfcc2609"),
-  product("Happy Candy Box", "happy-candy-box-tfwgc2616"),
-  product("The Ultimate Chocolate Treat", "the-ultimate-chocolate-treat-tfwgc2617"),
-  product("Gourmet Bliss Gift Basket", "gourmet-bliss-gift-basket-tfwgc2619"),
-  product("Merry Strawberry Chocolate Box", "merry-strawberry-chocolate-box-ch2026-04"),
-  product("The Holiday Dessert Tower", "the-holiday-dessert-tower-ch2026-05"),
-  product("The Holiday Sweet Collection", "the-holiday-sweet-collection-ch2026-06"),
-  product("The Christmas Cozy Treats Basket", "the-christmas-cozy-treats-basket-ch2026-07"),
-  product("Christmas Treat Delight - 15 Pieces", "christmas-treat-delight-15-pieces-ch2026-08"),
-];
-
-const pageLinks = [
-  { phrase: "guide to ordering from India", href: "/send-rakhi-from-india" },
-  { phrase: "Valentine's Day range", href: "/valentines-day-gifts-to-usa" },
-  { phrase: "send Christmas flowers to USA", href: "/flower-to-usa" },
-  { phrase: "Christmas gift hamper to USA", href: "/hampers-to-usa" },
-  { phrase: "New Year cakes to USA", href: "/cakes-to-usa" },
-  { phrase: "New Year gift hamper to USA", href: "/hampers-to-usa" },
-  { phrase: "Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
-  { phrase: "New Year gifts to USA", href: "/new-year-gifts-to-usa" },
-  { phrase: "gourmet hampers to USA", href: "/hampers-to-usa" },
-  { phrase: "gift hamper to USA", href: "/hampers-to-usa" },
-  { phrase: "send flowers to USA", href: "/flower-to-usa" },
-  { phrase: "flowers to USA", href: "/flower-to-usa" },
-  { phrase: "cakes to USA", href: "/cakes-to-usa" },
-  { phrase: "shipping policy", href: "/shipping" },
-];
+import { mainContentLinks } from "@/lib/contextual-links";
 
 function links() {
-  const products = catalogProductLinks.filter((link) => {
-    const slug = link.href.replace(/^\/products\//, "");
-    return availableProductSlugs.has(slug);
-  });
-  return [...pageLinks, ...products];
+  return [...mainContentLinks];
 }
 
 export const flowersPageCopy: GiftTypePageCopy = {
@@ -161,7 +88,6 @@ export const flowersPageCopy: GiftTypePageCopy = {
     { href: "/cakes-to-usa", label: "Cakes" },
     { href: "/hampers-to-usa", label: "Hampers" },
     { href: "/christmas-gifts-to-usa", label: "Christmas gifts" },
-    { href: "/shipping", label: "Shipping policy" },
   ],
   links: links(),
 };
@@ -244,7 +170,6 @@ export const cakesPageCopy: GiftTypePageCopy = {
     { href: "/flower-to-usa", label: "Flowers" },
     { href: "/hampers-to-usa", label: "Hampers" },
     { href: "/new-year-gifts-to-usa", label: "New Year gifts" },
-    { href: "/shipping", label: "Shipping policy" },
   ],
   links: links(),
 };
@@ -328,7 +253,6 @@ export const hampersPageCopy: GiftTypePageCopy = {
     { href: "/cakes-to-usa", label: "Cakes" },
     { href: "/christmas-gifts-to-usa", label: "Christmas gifts" },
     { href: "/new-year-gifts-to-usa", label: "New Year gifts" },
-    { href: "/shipping", label: "Shipping policy" },
   ],
   links: links(),
 };

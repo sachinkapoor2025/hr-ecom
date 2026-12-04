@@ -42,28 +42,18 @@ export default function FaqPage() {
         ))}
       </div>
       <p className="mt-10 text-sm text-slate-500">
-        More guides:{" "}
-        {hidden ? (
-          <Link href="/diwali-to-usa" className="text-nav hover:underline">
-            Diwali gifts
-          </Link>
-        ) : (
-          <Link href="/send-rakhi-from-india" className="text-nav hover:underline">
-            Send Rakhi from India
-          </Link>
-        )}
-        {" · "}
-        <Link href="/bhai-dooj-to-usa" className="text-nav hover:underline">
-          Bhai Dooj gifts
+        Shop:{" "}
+        <Link href="/flower-to-usa" className="text-nav hover:underline">
+          Flowers
         </Link>
         {" · "}
-        <Link href="/sweet-combos-to-usa" className="text-nav hover:underline">
-          Sweet combos
+        <Link href="/cakes-to-usa" className="text-nav hover:underline">
+          Cakes
         </Link>
         {" · "}
-        <Link href="/blog" className="text-nav hover:underline">Blog</Link>
-        {" · "}
-        <Link href="/shipping" className="text-nav hover:underline">Shipping</Link>
+        <Link href="/hampers-to-usa" className="text-nav hover:underline">
+          Hampers
+        </Link>
       </p>
     </div>
   );

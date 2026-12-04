@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { SecondaryCity } from "@/lib/content/city-delivery-tiers";
 import { secondaryCityGiftNote } from "@/lib/content/city-delivery-tiers";
 import { CHRISTMAS_CATEGORY_LINKS, christmasFaqs } from "@/lib/content/location-christmas";
-import { locationPublicPath } from "@/lib/content/seo-data";
 import { locationEditorialLinks } from "@/lib/contextual-links";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site, whatsappChatUrl } from "@/lib/site";
@@ -29,12 +28,7 @@ export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
   const shopLine =
     "Shop Christmas flowers, Christmas cakes, and Christmas hampers. Each product page lists what is packed, and checkout shows the shipping amount before you pay.";
   const articleText = [intro, shopLine, ...faqs.map((faq) => faq.a)].join("\n");
-  const editorial = locationEditorialLinks(city.slug, articleText, {
-    nearby: {
-      phrase: `${city.nearbyMetroLabel} gifts delivery`,
-      href: locationPublicPath(city.nearbyMetroSlug),
-    },
-  });
+  const editorial = locationEditorialLinks(city.slug, articleText);
   const budget = createInlineLinkBudget(editorial.topical.length);
 
   return (

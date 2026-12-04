@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { applyInlineLinks } from "@/lib/inline-links";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { ReviewForm } from "@/components/ReviewForm";
@@ -90,22 +89,12 @@ export default async function ReviewsPage() {
       <section className="max-w-3xl mx-auto px-4 pb-4 text-slate-700 leading-relaxed">
         <h2 className="text-xl font-bold text-primary mb-3">How to read reviews before you order</h2>
         <p className="mb-4">
-          {applyInlineLinks(
-            `This page collects feedback on ${site.name} Diwali and Bhai Dooj gift delivery to US addresses. Google reviews appear when they are available, followed by reviews published on the site. The form is for customers who have already received an order and want to describe that delivery in their own words.`,
-            [
-              { phrase: "Diwali", href: "/diwali-to-usa" },
-              { phrase: "Bhai Dooj", href: "/bhai-dooj-to-usa" },
-            ]
-          )}
+          This page collects feedback on {site.name} Diwali and Bhai Dooj gift delivery to US addresses. Google reviews appear when they are available, followed by reviews published on the site. The form is for customers who have already received an order and want to describe that delivery in their own words.
         </p>
         <p>
           Use the comments to judge packaging, communication, and whether the hamper matched its listing. Product
           photos, price, and what is included still come from each product page. Delivery timing and Free
-          Shipping are spelled out on the{" "}
-          <Link href="/shipping" className="text-nav font-semibold hover:underline">
-            shipping page
-          </Link>
-          .
+          Shipping are spelled out on the shipping page.
         </p>
       </section>
 

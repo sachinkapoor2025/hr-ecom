@@ -1,6 +1,6 @@
 import { deliveryClaims } from "@/lib/ai-recommendation";
-import { categoryHref } from "@/lib/category-urls";
-import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
+import { mainContentLinks } from "@/lib/contextual-links";
+import { applyInlineLinks } from "@/lib/inline-links";
 import { site, whatsappChatUrl } from "@/lib/site";
 import { TrustBadges } from "@/components/TrustBadges";
 
@@ -53,10 +53,7 @@ export function WhyTrustUsSection() {
           <p className="text-slate-600 text-sm md:text-base leading-relaxed">
             {applyInlineLinks(
               `Send Rakhi to a brother in the United States. ${site.name} lists designer rakhis, combos, and hampers you can order online, with domestic shipping, secure checkout, and support if you need help with the address or the order.`,
-              [
-                { phrase: "designer rakhis", href: categoryHref("single-rakhi") },
-                { phrase: "hampers", href: categoryHref("rakhi-hampers") },
-              ]
+              mainContentLinks
             )}
           </p>
         </div>
@@ -69,16 +66,7 @@ export function WhyTrustUsSection() {
                   {item.icon}
                 </span>
                 <h3 className="font-bold text-primary text-sm mb-1.5">{item.title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  {applyInlineLinks(
-                    item.detail,
-                    [
-                      { phrase: "roli chawal", href: categoryHref("single-rakhi") },
-                      { phrase: "domestic fulfillment", href: "/shipping" },
-                    ],
-                    createInlineLinkBudget(1)
-                  )}
-                </p>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.detail}</p>
               </>
             );
             if ("href" in item && item.href && "external" in item && item.external) {

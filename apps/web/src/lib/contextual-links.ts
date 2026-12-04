@@ -1,6 +1,6 @@
 import { isRakhiContentHidden, isRakhiPublicPath } from "@hr-ecom/shared";
 import { categoryHref } from "@/lib/category-urls";
-import { allSeoLocationSlugs, getSeoLocation, locationPublicPath, seoLocations } from "@/lib/content/seo-data";
+import { locationPublicPath } from "@/lib/content/seo-data";
 
 /** In-content links on a public page. Menus, the site footer, and product grids are separate. */
 export const MIN_CONTEXTUAL_LINKS = 3;
@@ -19,78 +19,43 @@ type Candidate = {
   priority: number;
 };
 
-const FESTIVE_CATEGORY_LINKS: Candidate[] = [
-  { phrase: "Christmas Cottage Charm", href: "/products/christmas-cottage-charm-ch2026-01", priority: 1 },
-  { phrase: "Crimson Christmas", href: "/products/crimson-christmas-ch2026-02", priority: 1 },
-  { phrase: "Peppermint Striped Stargazer Lilies", href: "/products/peppermint-striped-stargazer-lilies-ch2026-09", priority: 1 },
-  { phrase: "Merry Strawberry Chocolate Box", href: "/products/merry-strawberry-chocolate-box-ch2026-04", priority: 1 },
-  { phrase: "The Holiday Dessert Tower", href: "/products/the-holiday-dessert-tower-ch2026-05", priority: 1 },
-  { phrase: "New York Cheesecake", href: "/products/new-york-cheesecake-tfbw26-2", priority: 1 },
-  { phrase: "Send Christmas Gifts to USA", href: "/christmas-gifts-to-usa", priority: 1 },
-  { phrase: "Christmas gifts from India", href: "/christmas-gifts-to-usa", priority: 1 },
-  { phrase: "Christmas flowers to USA", href: "/flower-to-usa", priority: 1 },
-  { phrase: "Christmas flowers", href: "/flower-to-usa", priority: 1 },
-  { phrase: "Christmas cakes to USA", href: "/cakes-to-usa", priority: 1 },
-  { phrase: "Christmas cakes", href: "/cakes-to-usa", priority: 1 },
-  { phrase: "Christmas hampers to USA", href: "/hampers-to-usa", priority: 1 },
-  { phrase: "Christmas hampers", href: "/hampers-to-usa", priority: 1 },
-  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa", priority: 1 },
-  { phrase: "Diwali gift combos", href: categoryHref("diwali"), priority: 1 },
-  { phrase: "Diwali gift hampers", href: categoryHref("diwali"), priority: 1 },
-  { phrase: "Diwali gifts", href: categoryHref("diwali"), priority: 1 },
-  { phrase: "Diwali hampers", href: categoryHref("diwali"), priority: 1 },
-  { phrase: "Diwali combos", href: categoryHref("diwali"), priority: 1 },
-  { phrase: "Diwali", href: categoryHref("diwali"), priority: 1 },
-  { phrase: "Bhai Dooj gifts", href: categoryHref("bhai-dooj"), priority: 1 },
-  { phrase: "Bhai Dooj hampers", href: categoryHref("bhai-dooj"), priority: 1 },
-  { phrase: "Bhai Dooj hamper", href: categoryHref("bhai-dooj"), priority: 1 },
-  { phrase: "Bhai Dooj combos", href: categoryHref("bhai-dooj"), priority: 1 },
-  { phrase: "Bhai Dooj", href: categoryHref("bhai-dooj"), priority: 1 },
-  { phrase: "traditional sweet boxes", href: categoryHref("sweet-combos"), priority: 1 },
-  { phrase: "Indian sweet combos", href: categoryHref("sweet-combos"), priority: 1 },
-  { phrase: "sweet combos", href: categoryHref("sweet-combos"), priority: 1 },
-  { phrase: "sweet boxes", href: categoryHref("sweet-combos"), priority: 1 },
-  { phrase: "Indian sweets", href: categoryHref("sweet-combos"), priority: 1 },
-  { phrase: "dry fruit hampers", href: categoryHref("dry-fruit-combos"), priority: 1 },
-  { phrase: "dry fruit hamper", href: categoryHref("dry-fruit-combos"), priority: 1 },
-  { phrase: "dry fruit combos", href: categoryHref("dry-fruit-combos"), priority: 1 },
-  { phrase: "dry fruits", href: categoryHref("dry-fruit-combos"), priority: 1 },
-  { phrase: "chocolate assortments", href: categoryHref("chocolate-combos"), priority: 1 },
-  { phrase: "chocolate gift boxes", href: categoryHref("chocolate-combos"), priority: 1 },
-  { phrase: "chocolate combos", href: categoryHref("chocolate-combos"), priority: 1 },
-  { phrase: "Chocolate combos", href: categoryHref("chocolate-combos"), priority: 1 },
-  { phrase: "chocolates", href: categoryHref("chocolate-combos"), priority: 1 },
-  { phrase: "pooja sets", href: categoryHref("pooja-sets"), priority: 1 },
-  { phrase: "pooja set", href: categoryHref("pooja-sets"), priority: 1 },
-  { phrase: "Pooja sets", href: categoryHref("pooja-sets"), priority: 1 },
-  { phrase: "the UK", href: "/gifts-from-uk", priority: 1 },
-  { phrase: "United Kingdom", href: "/gifts-from-uk", priority: 1 },
-  { phrase: "Canada", href: "/gifts-from-canada", priority: 1 },
-  { phrase: "shipping policy", href: "/shipping", priority: 2 },
-  { phrase: "shipping page", href: "/shipping", priority: 2 },
-  { phrase: "standard USA delivery", href: "/shipping", priority: 2 },
-  { phrase: "domestic USA shipping", href: "/shipping", priority: 2 },
-  { phrase: "5–7 business days", href: "/shipping", priority: 2 },
-  { phrase: "5-7 business days", href: "/shipping", priority: 2 },
-  { phrase: "5 business days", href: "/shipping", priority: 2 },
+/** In-sentence links. One destination per page, and only these shop categories. */
+export const mainContentLinks: readonly ContextualLink[] = [
+  { phrase: "Christmas flowers to USA", href: "/flower-to-usa" },
+  { phrase: "Christmas flowers", href: "/flower-to-usa" },
+  { phrase: "flowers to the USA", href: "/flower-to-usa" },
+  { phrase: "flowers to USA", href: "/flower-to-usa" },
+  { phrase: "send flowers", href: "/flower-to-usa" },
+  { phrase: "Flowers", href: "/flower-to-usa" },
+  { phrase: "flowers", href: "/flower-to-usa" },
+  { phrase: "flower", href: "/flower-to-usa" },
+  { phrase: "Christmas cakes to USA", href: "/cakes-to-usa" },
+  { phrase: "Christmas cakes", href: "/cakes-to-usa" },
+  { phrase: "cakes to the USA", href: "/cakes-to-usa" },
+  { phrase: "cakes to USA", href: "/cakes-to-usa" },
+  { phrase: "Cakes", href: "/cakes-to-usa" },
+  { phrase: "cakes", href: "/cakes-to-usa" },
+  { phrase: "cake", href: "/cakes-to-usa" },
+  { phrase: "Christmas hampers to USA", href: "/hampers-to-usa" },
+  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
+  { phrase: "hampers to the USA", href: "/hampers-to-usa" },
+  { phrase: "hampers to USA", href: "/hampers-to-usa" },
+  { phrase: "gourmet hampers", href: "/hampers-to-usa" },
+  { phrase: "gift hampers", href: "/hampers-to-usa" },
+  { phrase: "gift hamper", href: "/hampers-to-usa" },
+  { phrase: "Hampers", href: "/hampers-to-usa" },
+  { phrase: "hampers", href: "/hampers-to-usa" },
+  { phrase: "hamper", href: "/hampers-to-usa" },
+  { phrase: "Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
+  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa" },
+  { phrase: "New Year gifts to USA", href: "/new-year-gifts-to-usa" },
+  { phrase: "New Year gifts", href: "/new-year-gifts-to-usa" },
+  { phrase: "Valentine's Day gifts", href: "/valentines-day-gifts-to-usa" },
+  { phrase: "Valentine's Day", href: "/valentines-day-gifts-to-usa" },
+  { phrase: "Valentine's", href: "/valentines-day-gifts-to-usa" },
 ];
 
-const LOCATION_CANDIDATES: Candidate[] = seoLocations.map((location) => ({
-  phrase: location.name,
-  href: locationPublicPath(location.slug),
-  priority: 2,
-}));
-
-const CANDIDATES: Candidate[] = [...FESTIVE_CATEGORY_LINKS, ...LOCATION_CANDIDATES];
-
-const EXPLORE_LABELS: Record<string, string> = {
-  diwali: "Diwali gift combos",
-  "bhai-dooj": "Bhai Dooj gifts",
-  "sweet-combos": "Sweet combos",
-  "dry-fruit-combos": "Dry fruit hampers",
-  "chocolate-combos": "Chocolate combos",
-  "pooja-sets": "Pooja sets",
-};
+const CANDIDATES: Candidate[] = mainContentLinks.map((link) => ({ ...link, priority: 1 }));
 
 export function hashString(value: string): number {
   let h = 2166136261;
@@ -185,39 +150,12 @@ export function pickTopicalLinks(
   return chosen;
 }
 
-export function nextLocationLink(slug: string): ContextualLink | null {
-  const slugs = allSeoLocationSlugs();
-  const index = slugs.indexOf(slug);
-  if (index < 0 || slugs.length < 2) return null;
-  const next = getSeoLocation(slugs[(index + 1) % slugs.length]);
-  if (!next) return null;
-  return {
-    phrase: `Christmas gifts to ${next.name}`,
-    href: locationPublicPath(next.slug),
-  };
-}
-
-/** First two location pages reserve a country-landing link so those pages are not orphans. */
-export function countryPreference(slug: string): string[] {
-  const slugs = allSeoLocationSlugs();
-  if (slug === slugs[0]) return ["/gifts-from-uk"];
-  if (slug === slugs[1]) return ["/gifts-from-canada"];
-  return [];
-}
-
-const LOCATION_FILL_LINKS: ContextualLink[] = [
-  { phrase: "Christmas flowers", href: "/flower-to-usa" },
-  { phrase: "Christmas cakes", href: "/cakes-to-usa" },
-  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
-  { phrase: "Shipping", href: "/shipping" },
-];
-
 export function locationEditorialLinks(
   slug: string,
   text: string,
   options?: {
     nearby?: ContextualLink | null;
-    /** Slots already used by a support button such as Contact. */
+    /** Kept so existing callers compile. Extra city and support links are not rendered. */
     extraReserved?: number;
     blockedHrefs?: readonly string[];
   }
@@ -227,63 +165,22 @@ export function locationEditorialLinks(
   nearby: ContextualLink | null;
   extras: ContextualLink[];
 } {
-  const cycle = nextLocationLink(slug);
-  const nearby = options?.nearby ?? null;
-  const nearbyCounts = Boolean(nearby && cycle && normalizeHref(nearby.href) !== normalizeHref(cycle.href));
-  const reserved = (cycle ? 1 : 0) + (nearbyCounts ? 1 : 0) + (options?.extraReserved ?? 0);
-  const blocked = [...(options?.blockedHrefs ?? []), cycle?.href, nearby?.href].filter(
-    (href): href is string => Boolean(href)
-  );
   const topical = pickTopicalLinks(text, {
     selfHref: locationPublicPath(slug),
-    max: Math.max(0, MAX_CONTEXTUAL_LINKS - reserved),
+    max: MAX_CONTEXTUAL_LINKS,
     salt: hashString(slug),
-    blockedHrefs: blocked,
-    preferHrefs: countryPreference(slug),
+    blockedHrefs: options?.blockedHrefs,
   });
-  const used = new Set(
-    [...topical, ...(cycle ? [cycle] : []), ...(nearbyCounts && nearby ? [nearby] : [])].map((link) =>
-      normalizeHref(link.href)
-    )
-  );
-  const extras: ContextualLink[] = [];
-  let total = topical.length + reserved;
-  for (const candidate of LOCATION_FILL_LINKS) {
-    if (total >= MIN_CONTEXTUAL_LINKS || total >= MAX_CONTEXTUAL_LINKS) break;
-    const path = normalizeHref(candidate.href);
-    if (used.has(path) || path === normalizeHref(locationPublicPath(slug))) continue;
-    extras.push(candidate);
-    used.add(path);
-    total += 1;
-  }
-  return { topical, cycle, nearby: nearbyCounts ? nearby : null, extras };
+  return { topical, cycle: null, nearby: null, extras: [] };
 }
 
-export function productExploreLinks(productSlug: string, categorySlug?: string | null): ContextualLink[] {
-  const keys = Object.keys(EXPLORE_LABELS).filter((slug) => slug !== categorySlug);
-  if (keys.length < 2) return [];
-  const hash = hashString(productSlug);
-  const picked: string[] = [];
-  for (let i = 0; i < keys.length && picked.length < 4; i++) {
-    const key = keys[(hash + i) % keys.length]!;
-    if (!picked.includes(key)) picked.push(key);
-  }
-  const locations = allSeoLocationSlugs();
-  const location = getSeoLocation(locations[hash % locations.length]!);
-  const links = picked.map((key) => ({ phrase: EXPLORE_LABELS[key]!, href: categoryHref(key) }));
-  if (location) {
-    links.push({ phrase: `Christmas gifts to ${location.name}`, href: locationPublicPath(location.slug) });
-  }
-  return links.slice(0, MAX_CONTEXTUAL_LINKS);
+export function productExploreLinks(_productSlug?: string, _categorySlug?: string | null): ContextualLink[] {
+  return [
+    { phrase: "Flowers", href: "/flower-to-usa" },
+    { phrase: "Cakes", href: "/cakes-to-usa" },
+    { phrase: "Hampers", href: "/hampers-to-usa" },
+  ];
 }
-
-const BLOG_FALLBACK_LINKS: ContextualLink[] = [
-  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa" },
-  { phrase: "Christmas flowers", href: "/flower-to-usa" },
-  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
-  { phrase: "shipping policy", href: "/shipping" },
-  { phrase: "FAQ", href: "/faq" },
-];
 
 export function blogInlineLinks(slug: string, text: string): ContextualLink[] {
   return pickTopicalLinks(text, {
@@ -293,23 +190,9 @@ export function blogInlineLinks(slug: string, text: string): ContextualLink[] {
   });
 }
 
-/** Extra links shown only when the article body matched fewer than the minimum. */
-export function blogFallbackLinks(slug: string, inline: readonly ContextualLink[]): ContextualLink[] {
-  if (inline.length >= MIN_CONTEXTUAL_LINKS) return [];
-  const usedHrefs = new Set(inline.map((link) => normalizeHref(link.href)));
-  const usedAnchors = new Set(inline.map((link) => link.phrase.toLowerCase()));
-  const extra: ContextualLink[] = [];
-  for (const candidate of BLOG_FALLBACK_LINKS) {
-    if (inline.length + extra.length >= MIN_CONTEXTUAL_LINKS) break;
-    const path = normalizeHref(candidate.href);
-    const anchor = candidate.phrase.toLowerCase();
-    if (usedHrefs.has(path) || usedAnchors.has(anchor) || path === `/blog/${slug}`) continue;
-    if (isRakhiContentHidden() && isRakhiPublicPath(path)) continue;
-    extra.push(candidate);
-    usedHrefs.add(path);
-    usedAnchors.add(anchor);
-  }
-  return extra;
+/** No extra link row. Category words in the article are the only in-content links. */
+export function blogFallbackLinks(_slug: string, _inline: readonly ContextualLink[]): ContextualLink[] {
+  return [];
 }
 
 export function categoryInlineLinks(slug: string, text: string): ContextualLink[] {

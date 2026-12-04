@@ -61,20 +61,6 @@ function FooterFloralCorner({ className }: { className: string }) {
   );
 }
 
-/** Corner art only. Sits beside the bottom row so it does not cover copy. */
-function FooterCornerArt({ side, className = "" }: { side: "left" | "right"; className?: string }) {
-  const isLeft = side === "left";
-  return (
-    <img
-      src={isLeft ? "/footer/diya-left.png" : "/footer/gift-right.png"}
-      alt=""
-      className={`pointer-events-none w-auto shrink-0 ${
-        isLeft ? "h-16 max-w-[42%] lg:h-20" : "h-[4.5rem] max-w-[46%] lg:mr-14 lg:h-24"
-      } ${className}`}
-    />
-  );
-}
-
 export function Footer() {
   return (
     <footer
@@ -220,9 +206,8 @@ export function Footer() {
         </div>
 
         {/* Payments, company line, and copyright — one compact band */}
-        <div className="mt-6 border-t border-[#e6dcc8] pt-4 flex flex-col gap-3 text-xs text-slate-500 lg:flex-row lg:items-end lg:gap-4">
-          <FooterCornerArt side="left" className="hidden lg:block" />
-          <div className="min-w-0 flex-1 space-y-2 lg:py-1">
+        <div className="mt-6 border-t border-[#e6dcc8] pt-4 text-xs text-slate-500">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">Accepted payments</p>
@@ -264,12 +249,7 @@ export function Footer() {
               </p>
             </div>
           </div>
-          <FooterCornerArt side="right" className="hidden lg:block" />
         </div>
-      </div>
-      <div className="relative z-0 flex items-end justify-between pl-2 pr-20 lg:hidden" aria-hidden>
-        <FooterCornerArt side="left" />
-        <FooterCornerArt side="right" />
       </div>
     </footer>
   );

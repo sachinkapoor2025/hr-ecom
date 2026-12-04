@@ -1,6 +1,5 @@
 import type { Product } from "@hr-ecom/shared";
 import type { SeasonalPageCopy } from "@/components/SeasonalOccasionLanding";
-import { categoryHref } from "@/lib/category-urls";
 
 export { christmasPageCopy, newYearPageCopy } from "./document-pages";
 
@@ -21,10 +20,10 @@ export const valentinePageCopy: SeasonalPageCopy = {
     "Flower shipping is $5 per arrangement. Some hampers ship free and some have their own hamper charge. Cakes are not included in free shipping — you choose Next Day, 2nd Day, or Saturday Next Day at checkout. The week of February 7 through February 13 has its own pages, linked below.",
   ],
   introLinks: [
-    { phrase: "flower arrangements", href: "/valentines-day-gifts-to-usa#flowers" },
-    { phrase: "gourmet hampers", href: "/valentines-day-gifts-to-usa#hampers" },
-    { phrase: "cakes", href: "/valentines-day-gifts-to-usa#cakes" },
-    { phrase: "checkout", href: "/shipping" },
+    { phrase: "flowers", href: "/flower-to-usa" },
+    { phrase: "gourmet hampers", href: "/hampers-to-usa" },
+    { phrase: "hampers", href: "/hampers-to-usa" },
+    { phrase: "cakes", href: "/cakes-to-usa" },
   ],
   sections: [
     {

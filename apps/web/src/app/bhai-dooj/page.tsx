@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { SeasonalOccasionLanding, type SeasonalPageCopy } from "@/components/SeasonalOccasionLanding";
-import { categoryHref } from "@/lib/category-urls";
 import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import { productHasListingImage } from "@/lib/product-listing";
@@ -24,10 +23,7 @@ const copy: SeasonalPageCopy = {
     "This page lists Bhai Dooj products only. Each box keeps its catalog name, photo, price, and included list. Rakhi collections and Diwali hampers stay on their own pages.",
     "Checkout is the same as the rest of UsaRakhi: Razorpay in USD or INR, including UPI, and Stripe for USD cards. The full Bhai Dooj category stays at the Bhai Dooj gift collection.",
   ],
-  introLinks: [
-    { phrase: "Bhai Dooj products", href: categoryHref("bhai-dooj") },
-    { phrase: "Bhai Dooj gift collection", href: categoryHref("bhai-dooj") },
-  ],
+  introLinks: [],
   sections: [
     {
       id: "bhai-dooj-gifts",

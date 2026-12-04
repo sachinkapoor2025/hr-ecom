@@ -1,4 +1,3 @@
-import { categoryHref } from "@/lib/category-urls";
 import { locationPublicPath } from "@/lib/content/seo-data";
 
 /** SEO-rich homepage copy — Rakhi shopping and Rakhi delivery in the USA. */
@@ -12,39 +11,38 @@ export const homeSeoContent = {
     ],
   },
   categories: {
-    heading: "Shop Rakhi by Category — Buy Rakhi Online USA",
-    intro:
-      "Browse curated collections for every sibling — from traditional single rakhis to chocolate combos and full Rakhi hamper gift boxes with sweets and dry fruits. Nationwide rakhi delivery USA on every order.",
+    heading: "Shop by category",
+    intro: "Flowers, cakes, and hampers that are available to order for a United States address.",
     links: [
       {
-        label: "Single Rakhi to USA",
-        href: categoryHref("single-rakhi"),
-        text: "Buy designer rakhi, Om, pearl, silver, and traditional rakhis for your brother.",
+        label: "Flowers",
+        href: "/flower-to-usa",
+        text: "Bouquets packed in the United States.",
       },
       {
-        label: "Bhaiya-Bhabhi Rakhi to USA",
-        href: categoryHref("bhaiya-bhabhi-rakhi"),
-        text: "Send a matching rakhi pair for Bhaiya and Bhabhi, with a Lumba rakhi.",
+        label: "Cakes",
+        href: "/cakes-to-usa",
+        text: "Celebration cakes. The delivery method is chosen at checkout.",
       },
       {
-        label: "Rakhi Combos to USA",
-        href: categoryHref("rakhi-combo"),
-        text: "Send rakhi with chocolates — Ferrero Rocher, Lindt, and Hershey's gift sets.",
+        label: "Hampers",
+        href: "/hampers-to-usa",
+        text: "Gift hampers from the current catalogue.",
       },
       {
-        label: "Rakhi Hampers to USA",
-        href: categoryHref("rakhi-hampers"),
-        text: "Premium gift boxes with rakhi, kaju katli, dry fruits, and festive sweets.",
+        label: "Christmas gifts",
+        href: "/christmas-gifts-to-usa",
+        text: "Christmas flowers, cakes, and hampers.",
       },
       {
-        label: "Kids Rakhi to USA",
-        href: categoryHref("kids-rakhi"),
-        text: "Cartoon and colorful rakhis made for little brothers.",
+        label: "New Year gifts",
+        href: "/new-year-gifts-to-usa",
+        text: "New Year flowers, cakes, and hampers.",
       },
       {
-        label: "Lumba Rakhi to USA",
-        href: categoryHref("lumba-rakhi"),
-        text: "Elegant bracelet-style Lumba rakhis for your sister-in-law.",
+        label: "Valentine's Day gifts",
+        href: "/valentines-day-gifts-to-usa",
+        text: "Valentine's flowers, cakes, and hampers.",
       },
     ],
   },

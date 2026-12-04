@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { publicSiteDescription, site } from "@/lib/site";
 import { aboutPageJsonLd, pageMetadata } from "@/lib/seo";
@@ -22,14 +20,6 @@ export function generateMetadata(): Metadata {
 
 export default function AboutPage() {
   if (isRakhiContentHidden()) {
-    const budget = createInlineLinkBudget(5);
-    const links = [
-      { phrase: "5 business days", href: "/shipping" },
-      { phrase: "Diwali gift combos", href: "/diwali-to-usa" },
-      { phrase: "contact page", href: "/contact" },
-      { phrase: "customer reviews", href: "/reviews" },
-      { phrase: "Press kit", href: "/press" },
-    ];
     return (
       <div className="max-w-7xl mx-auto px-4 py-12">
         <PageBreadcrumb current="About" />
@@ -40,15 +30,11 @@ export default function AboutPage() {
             the United States. Sweets, dry fruits, chocolates, and pooja sets ship from within America.
           </p>
           <p>
-            {applyInlineLinks(
-              "Order from India, the UK, Canada, or anywhere else. Pay in INR or USD, enter a US delivery address, and we ship domestically. Standard USA delivery is 5 business days, with free shipping. Orange County products ship free.",
-              links,
-              budget
-            )}
+            Order from India, the UK, Canada, or anywhere else. Pay in INR or USD, enter a US delivery address, and we ship domestically. Standard USA delivery is 5 business days, with free shipping. Orange County products ship free.
           </p>
           <h2 className="text-xl font-bold text-primary pt-4">What you can send</h2>
           <ul className="list-disc list-inside space-y-2">
-            <li>{applyInlineLinks("Diwali gift combos and pooja sets", links, budget)}</li>
+            <li>Diwali gift combos and pooja sets</li>
             <li>Bhai Dooj gift boxes</li>
             <li>Sweet, dry fruit, and chocolate hampers</li>
             <li>Secure payments via Razorpay (USD and INR) and Stripe (USD)</li>
@@ -64,23 +50,11 @@ export default function AboutPage() {
           <p>
             Gifts ship from within the United States, so they are not held in international customs. Standard delivery
             is 5 business days. Free Shipping applies, and Orange County products ship free.
-            Details are on the{" "}
-            <Link href="/shipping" className="text-nav font-semibold hover:underline">
-              shipping page
-            </Link>
-            . If a box arrives damaged or is not what you ordered, write within 48 hours with the order number and
-            photos. The{" "}
-            <Link href="/returns" className="text-nav font-semibold hover:underline">
-              returns page
-            </Link>{" "}
-            explains that process.
+            Details are on the shipping page. If a box arrives damaged or is not what you ordered, write within 48 hours with the order number and
+            photos. The returns page explains that process.
           </p>
           <p>
-            {applyInlineLinks(
-              `${site.name} is operated by Divit Global Ventures (DGV) with a California fulfillment team. Questions: WhatsApp ${site.whatsappDisplay}, email ${site.supportEmail}, or the contact page. Read customer reviews from recent deliveries, or use the Press kit for media requests.`,
-              links,
-              budget
-            )}
+            {site.name} is operated by Divit Global Ventures (DGV) with a California fulfillment team. Questions: WhatsApp {site.whatsappDisplay}, email {site.supportEmail}, or the contact page. Read customer reviews from recent deliveries, or use the Press kit for media requests.
           </p>
         </div>
       </div>
@@ -131,14 +105,7 @@ export default function AboutPage() {
           orders.
         </p>
         <p>
-          {applyInlineLinks(
-            `Questions? Reach us on WhatsApp (${site.whatsappDisplay}), email ${site.supportEmail}, or visit our contact page. Media inquiries: Press kit. Recent orders are described in customer reviews.`,
-            [
-              { phrase: "contact page", href: "/contact" },
-              { phrase: "Press kit", href: "/press" },
-              { phrase: "customer reviews", href: "/reviews" },
-            ]
-          )}
+          Questions? Reach us on WhatsApp ({site.whatsappDisplay}), email {site.supportEmail}, or visit our contact page. Media inquiries: Press kit. Recent orders are described in customer reviews.
         </p>
       </div>
     </div>

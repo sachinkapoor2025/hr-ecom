@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { SeasonalOccasionLanding, type SeasonalPageCopy } from "@/components/SeasonalOccasionLanding";
-import { categoryHref } from "@/lib/category-urls";
 import { resolveImageUrl } from "@/lib/images";
 import { pageMetadata } from "@/lib/seo";
 import { productHasListingImage } from "@/lib/product-listing";
@@ -25,8 +24,7 @@ const copy: SeasonalPageCopy = {
     "Checkout is the same as the rest of UsaRakhi: Razorpay in USD or INR, including UPI, and Stripe for USD cards. The full Diwali category stays at the Diwali combos collection.",
   ],
   introLinks: [
-    { phrase: "Diwali hampers", href: categoryHref("diwali") },
-    { phrase: "Diwali combos collection", href: categoryHref("diwali") },
+    { phrase: "hampers", href: "/hampers-to-usa" },
   ],
   sections: [
     {

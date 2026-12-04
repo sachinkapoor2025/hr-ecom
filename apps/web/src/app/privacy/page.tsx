@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -11,7 +10,6 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function PrivacyPage() {
-  const budget = createInlineLinkBudget(4);
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold text-primary mb-6">Privacy Policy</h1>
@@ -22,22 +20,14 @@ export default function PrivacyPage() {
         </p>
         <h2 className="text-xl font-bold text-primary">Information we collect</h2>
         <p>
-          {applyInlineLinks(
-            "When you shop or contact us, we may collect your name, email, phone number, shipping address, order details, and payment status from our payment partner (Razorpay). We do not store full card numbers.",
-            [
-              { phrase: "shop", href: "/products" },
-              { phrase: "contact us", href: "/contact" },
-              { phrase: "shipping address", href: "/shipping" },
-            ],
-            budget
-          )}
+          When you shop or contact us, we may collect your name, email, phone number, shipping address, order details, and payment status from our payment partner (Razorpay). We do not store full card numbers.
         </p>
         <h2 className="text-xl font-bold text-primary">How we use information</h2>
         <ul className="list-disc pl-5 space-y-2">
           <li>Process and deliver your orders</li>
           <li>Send order updates and respond to support requests</li>
           <li>Improve our website and customer experience</li>
-          <li>{applyInlineLinks("Comply with legal obligations", [{ phrase: "legal obligations", href: "/terms" }], budget)}</li>
+          <li>Comply with legal obligations</li>
         </ul>
         <h2 className="text-xl font-bold text-primary">Orders</h2>
         <p>
