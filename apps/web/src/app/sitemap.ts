@@ -38,9 +38,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/send-christmas-gifts-worldwide`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/send-new-year-gifts-from-india`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${siteUrl}/send-new-year-gifts-worldwide`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${siteUrl}/flowers`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${siteUrl}/cakes`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${siteUrl}/hampers`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/flower-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/cakes-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/hampers-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/christmas-gifts-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/valentines-day-gifts-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     ...valentineDayPages().map((day) => ({

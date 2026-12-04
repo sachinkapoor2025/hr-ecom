@@ -70,6 +70,14 @@ export default async function HomePage() {
       null
     : null;
   const flashCombo = flashCandidate && !isRakhiPrimaryProduct(flashCandidate) ? flashCandidate : null;
+  const giftSectionTitles: Record<string, string> = {
+    "home-flowers": "Flower to USA",
+    "home-cakes": "Cakes to USA",
+    "home-hampers": "Hamper to USA",
+  };
+  const giftSections = ["home-flowers", "home-cakes", "home-hampers"]
+    .map((id) => sections.find((section) => section.id === id))
+    .filter((section): section is (typeof sections)[number] => Boolean(section));
   const homeSections = sections
     .filter(
       (section) =>
@@ -144,6 +152,15 @@ export default async function HomePage() {
           },
         ]}
       />
+      {giftSections.map((section) => (
+        <HomeProductTypeSection
+          key={section.id}
+          id={section.id}
+          title={giftSectionTitles[section.id] ?? section.title}
+          href={section.href}
+          products={section.products}
+        />
+      ))}
       {homeSections.map((section) => (
         <HomeProductTypeSection
           key={section.id}

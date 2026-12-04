@@ -67,9 +67,9 @@ export function valentinesWeekHref(id: string): string {
 
 export const navItems = [
   { label: "Home", href: "/" },
-  { label: "Flowers", href: "/flowers" },
-  { label: "Cakes", href: "/cakes" },
-  { label: "Hampers", href: "/hampers" },
+  { label: "Flowers", href: "/flower-to-usa" },
+  { label: "Cakes", href: "/cakes-to-usa" },
+  { label: "Hampers", href: "/hampers-to-usa" },
   { label: "Christmas", href: "/christmas-gifts-to-usa" },
   { label: "New Year", href: "/new-year-gifts-to-usa" },
   { label: "Valentine's", href: "/valentines-day-gifts-to-usa" },

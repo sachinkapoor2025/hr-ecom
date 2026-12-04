@@ -48,17 +48,17 @@ export const catalogProductLinks = [
 const pageLinks = [
   { phrase: "guide to ordering from India", href: "/send-rakhi-from-india" },
   { phrase: "Valentine's Day range", href: "/valentines-day-gifts-to-usa" },
-  { phrase: "send Christmas flowers to USA", href: "/flowers" },
-  { phrase: "Christmas gift hamper to USA", href: "/hampers" },
-  { phrase: "New Year cakes to USA", href: "/cakes" },
-  { phrase: "New Year gift hamper to USA", href: "/hampers" },
+  { phrase: "send Christmas flowers to USA", href: "/flower-to-usa" },
+  { phrase: "Christmas gift hamper to USA", href: "/hampers-to-usa" },
+  { phrase: "New Year cakes to USA", href: "/cakes-to-usa" },
+  { phrase: "New Year gift hamper to USA", href: "/hampers-to-usa" },
   { phrase: "Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
   { phrase: "New Year gifts to USA", href: "/new-year-gifts-to-usa" },
-  { phrase: "gourmet hampers to USA", href: "/hampers" },
-  { phrase: "gift hamper to USA", href: "/hampers" },
-  { phrase: "send flowers to USA", href: "/flowers" },
-  { phrase: "flowers to USA", href: "/flowers" },
-  { phrase: "cakes to USA", href: "/cakes" },
+  { phrase: "gourmet hampers to USA", href: "/hampers-to-usa" },
+  { phrase: "gift hamper to USA", href: "/hampers-to-usa" },
+  { phrase: "send flowers to USA", href: "/flower-to-usa" },
+  { phrase: "flowers to USA", href: "/flower-to-usa" },
+  { phrase: "cakes to USA", href: "/cakes-to-usa" },
   { phrase: "shipping policy", href: "/shipping" },
 ];
 
@@ -67,7 +67,7 @@ function links() {
 }
 
 export const flowersPageCopy: GiftTypePageCopy = {
-  path: "/flowers",
+  path: "/flower-to-usa",
   breadcrumb: "Flowers",
   h1: "Send Flowers to USA",
   paragraphs: [
@@ -138,8 +138,8 @@ export const flowersPageCopy: GiftTypePageCopy = {
     },
   ],
   related: [
-    { href: "/cakes", label: "Cakes" },
-    { href: "/hampers", label: "Hampers" },
+    { href: "/cakes-to-usa", label: "Cakes" },
+    { href: "/hampers-to-usa", label: "Hampers" },
     { href: "/christmas-gifts-to-usa", label: "Christmas gifts" },
     { href: "/shipping", label: "Shipping policy" },
   ],
@@ -147,7 +147,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
 };
 
 export const cakesPageCopy: GiftTypePageCopy = {
-  path: "/cakes",
+  path: "/cakes-to-usa",
   breadcrumb: "Cakes",
   h1: "Send Cakes to USA",
   paragraphs: [
@@ -221,8 +221,8 @@ export const cakesPageCopy: GiftTypePageCopy = {
     },
   ],
   related: [
-    { href: "/flowers", label: "Flowers" },
-    { href: "/hampers", label: "Hampers" },
+    { href: "/flower-to-usa", label: "Flowers" },
+    { href: "/hampers-to-usa", label: "Hampers" },
     { href: "/new-year-gifts-to-usa", label: "New Year gifts" },
     { href: "/shipping", label: "Shipping policy" },
   ],
@@ -230,7 +230,7 @@ export const cakesPageCopy: GiftTypePageCopy = {
 };
 
 export const hampersPageCopy: GiftTypePageCopy = {
-  path: "/hampers",
+  path: "/hampers-to-usa",
   breadcrumb: "Hampers",
   h1: "Send Gift Hampers to USA",
   paragraphs: [
@@ -304,8 +304,8 @@ export const hampersPageCopy: GiftTypePageCopy = {
     },
   ],
   related: [
-    { href: "/flowers", label: "Flowers" },
-    { href: "/cakes", label: "Cakes" },
+    { href: "/flower-to-usa", label: "Flowers" },
+    { href: "/cakes-to-usa", label: "Cakes" },
     { href: "/christmas-gifts-to-usa", label: "Christmas gifts" },
     { href: "/new-year-gifts-to-usa", label: "New Year gifts" },
     { href: "/shipping", label: "Shipping policy" },

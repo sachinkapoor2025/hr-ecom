@@ -219,9 +219,9 @@ export function Footer() {
             <p className="font-semibold text-primary mb-3 sm:mb-4">Deliver to</p>
             <ul className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-slate-600 sm:grid-cols-3">
               {[
-                { label: "Flowers", href: "/flowers" },
-                { label: "Cakes", href: "/cakes" },
-                { label: "Hampers", href: "/hampers" },
+                { label: "Flowers", href: "/flower-to-usa" },
+                { label: "Cakes", href: "/cakes-to-usa" },
+                { label: "Hampers", href: "/hampers-to-usa" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="font-medium hover:text-primary hover:underline">

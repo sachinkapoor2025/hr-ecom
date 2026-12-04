@@ -22,14 +22,14 @@ export { flowersPageCopy, cakesPageCopy, hampersPageCopy } from "./document-page
 
 const christmasRelated = [
   { href: "/christmas-gifts-to-usa", label: "Christmas gifts" },
-  { href: "/flowers", label: "Flowers" },
-  { href: "/hampers", label: "Hampers" },
+  { href: "/flower-to-usa", label: "Flowers" },
+  { href: "/hampers-to-usa", label: "Hampers" },
 ];
 
 const newYearRelated = [
   { href: "/new-year-gifts-to-usa", label: "New Year gifts" },
-  { href: "/cakes", label: "Cakes" },
-  { href: "/hampers", label: "Hampers" },
+  { href: "/cakes-to-usa", label: "Cakes" },
+  { href: "/hampers-to-usa", label: "Hampers" },
 ];
 
 export const sendChristmasFromIndiaCopy: GiftTypePageCopy = {
