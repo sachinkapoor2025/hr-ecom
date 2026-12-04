@@ -5,11 +5,11 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata = giftTypeMetadata({
-  title: "Flowers to USA",
+  title: "Send Flowers to USA from India | Flower Delivery USA | UsaRakhi",
   description:
-    "Send flower arrangements to a United States address. Photos, names, and prices match the product pages. Shipping is confirmed in the cart.",
+    "Send flowers to the USA from India or anywhere. Bouquets and Christmas arrangements packed in the USA and shipped as domestic parcels. Pay in USD or INR.",
   path: "/flowers",
-  keywords: "flowers to USA, send flowers to USA, flower arrangements USA, UsaRakhi",
+  keywords: "send flowers to USA, flower delivery USA, flowers to USA from India",
 });
 
 export default function FlowersPage() {

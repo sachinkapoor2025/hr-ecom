@@ -5,11 +5,11 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata = giftTypeMetadata({
-  title: "Cakes to USA",
+  title: "Send Cake to USA from India | Cake Delivery USA | UsaRakhi",
   description:
-    "Send cakes to a United States address. Choose Next Day, 2nd Day, or Saturday Next Day delivery at checkout.",
+    "Send cake to the USA online: cheesecakes, red velvet, carrot, tiramisu and brownie cake. Choose Next Day, 2nd Day or Saturday Next Day delivery at checkout.",
   path: "/cakes",
-  keywords: "cakes to USA, send cakes to USA, cheesecake USA delivery, UsaRakhi",
+  keywords: "send cake to USA, cake delivery USA, cakes to USA from India",
 });
 
 export default function CakesPage() {

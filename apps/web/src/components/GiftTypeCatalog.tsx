@@ -6,6 +6,7 @@ import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import type { GiftTypePageCopy } from "@/lib/content/gift-type-pages";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
+import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export function giftTypeProducts(categorySlug: string): Product[] {
@@ -18,7 +19,7 @@ export function giftTypeMetadata(input: {
   path: string;
   keywords: string;
 }): Metadata {
-  return pageMetadata(input);
+  return pageMetadata({ ...input, absoluteTitle: true });
 }
 
 export function GiftTypeCatalog({
@@ -28,6 +29,9 @@ export function GiftTypeCatalog({
   copy: GiftTypePageCopy;
   products: Product[];
 }) {
+  const budget = createInlineLinkBudget(40);
+  const links = copy.links ?? [];
+  const linked = (text: string) => applyInlineLinks(text, links, budget);
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <JsonLd
@@ -60,7 +64,7 @@ export function GiftTypeCatalog({
 
       <div className="mt-12 max-w-3xl space-y-4 text-slate-700 leading-relaxed">
         {copy.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}>{linked(paragraph)}</p>
         ))}
       </div>
 
@@ -69,7 +73,17 @@ export function GiftTypeCatalog({
           <h2 className="text-2xl font-bold text-primary">{section.heading}</h2>
           <div className="mt-3 space-y-4 text-slate-700 leading-relaxed">
             {section.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{linked(paragraph)}</p>
+            ))}
+            {section.items && section.items.length > 0 ? (
+              <ul className="list-disc space-y-2 pl-5">
+                {section.items.map((item) => (
+                  <li key={item}>{linked(item)}</li>
+                ))}
+              </ul>
+            ) : null}
+            {section.afterItems?.map((paragraph) => (
+              <p key={paragraph}>{linked(paragraph)}</p>
             ))}
           </div>
         </section>
@@ -88,7 +102,7 @@ export function GiftTypeCatalog({
       </div>
 
       <section className="mt-12 max-w-3xl">
-        <h2 className="text-2xl font-bold text-primary">Frequently asked questions</h2>
+        <h2 className="text-2xl font-bold text-primary">Frequently Asked Questions</h2>
         <div className="mt-4 space-y-3">
           {copy.faqs.map((faq) => (
             <details key={faq.q} className="rounded-lg border border-slate-200 bg-white p-5 group">
@@ -98,7 +112,7 @@ export function GiftTypeCatalog({
                   +
                 </span>
               </summary>
-              <p className="mt-3 leading-relaxed text-slate-600">{faq.a}</p>
+              <p className="mt-3 leading-relaxed text-slate-600">{linked(faq.a)}</p>
             </details>
           ))}
         </div>

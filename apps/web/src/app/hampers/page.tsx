@@ -5,11 +5,11 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata = giftTypeMetadata({
-  title: "Hampers to USA",
+  title: "Send Gift Hampers to USA | Gourmet & Chocolate Hampers | UsaRakhi",
   description:
-    "Send gourmet hampers to a United States address. Open a hamper to see what is packed. Shipping is confirmed in the cart.",
+    "Send gourmet hampers, chocolate boxes and Christmas hampers to the USA. Packed in the USA and delivered as domestic parcels in about 5 business days.",
   path: "/hampers",
-  keywords: "hampers to USA, gift hampers USA, gourmet hampers USA, UsaRakhi",
+  keywords: "send gift hampers to USA, gourmet hampers, chocolate hampers, Christmas hampers",
 });
 
 export default function HampersPage() {
