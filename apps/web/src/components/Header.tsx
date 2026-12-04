@@ -7,9 +7,8 @@ import { useCart } from "@/lib/cart-context";
 import { categoryHref } from "@/lib/category-urls";
 import {
   navItems,
-  cityLinks,
+  locationMenuLinks,
   cityNavHref,
-  cityNavMenuLabel,
   rakhiSetsMenu,
   valentinesWeek,
   valentinesWeekHref,
@@ -78,8 +77,9 @@ function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
       </button>
       {open && (
         <div className="fixed z-[100] pt-1.5" style={{ top: menuPos.top, right: menuPos.right }}>
-          <div className="min-w-[220px] max-h-[min(70vh,360px)] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
-            {cityLinks.map((c) => (
+          <div className="max-h-[min(70vh,560px)] w-[min(92vw,560px)] overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
+            <div className="grid sm:grid-cols-2">
+            {locationMenuLinks().map((c) => (
               <Link
                 key={c.slug}
                 href={cityNavHref(c)}
@@ -89,9 +89,10 @@ function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
                   onNavigate?.();
                 }}
               >
-                {cityNavMenuLabel(c)}
+                {c.label}
               </Link>
             ))}
+            </div>
           </div>
         </div>
       )}
@@ -672,14 +673,14 @@ export function Header() {
                 </button>
                 {citiesOpen && (
                   <div className="mt-1 ml-2 border-l-2 border-slate-100 pl-2 space-y-1">
-                    {cityLinks.map((c) => (
+                    {locationMenuLinks().map((c) => (
                       <Link
                         key={c.slug}
                         href={cityNavHref(c)}
                         onClick={closeMenu}
                         className="block rounded-lg px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-nav"
                       >
-                        {cityNavMenuLabel(c)}
+                        {c.label}
                       </Link>
                     ))}
                   </div>

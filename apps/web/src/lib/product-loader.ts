@@ -19,6 +19,7 @@ import {
   getOrangeCountyOccasionProduct,
   isChristmasNewYearOnlyProduct,
   isOrangeCountyOccasionProduct,
+  loadOrangeCountyOccasionProducts,
 } from "./orange-county-occasion";
 /**
  * Prefer last good API price over bundled catalog when the API blips.
@@ -99,6 +100,27 @@ export async function loadProduct(slug: string): Promise<Product | null> {
   }
 }
 
+function productSearchHaystack(product: Product): string {
+  return [product.name, product.sku, product.slug, product.description, product.categorySlug, ...(product.tags ?? [])]
+    .filter((part) => Boolean(part))
+    .join(" ")
+    .toLowerCase();
+}
+
+/** Local catalog search. Flower, cake, and hamper rows stay searchable when the product API is slow. */
+export function searchStorefrontProducts(query: string): Product[] {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return [];
+  const bySlug = new Map<string, Product>();
+  for (const product of [...getCatalogProducts(), ...loadOrangeCountyOccasionProducts()]) {
+    if (product.published === false || isRakhiSeasonPaused(product)) continue;
+    const haystack = productSearchHaystack(product);
+    if (!terms.every((term) => haystack.includes(term))) continue;
+    bySlug.set(product.slug, sanitizePublicProductCopy(product));
+  }
+  return [...bySlug.values()];
+}
+
 function isOrangeCountyOccasionCategory(category?: string): boolean {
   return (
     category === "orange-county-flowers" ||
@@ -117,16 +139,32 @@ export async function loadProducts(params?: {
   if (params?.search) query.set("search", params.search);
   const qs = query.toString() ? `?${query.toString()}` : "";
 
+  const localSearch = params?.search ? searchStorefrontProducts(params.search) : [];
+
   try {
-    const data = await api<{ products: Product[] }>(`/products${qs}`, FRESH_PRODUCT_FETCH);
+    const data = await api<{ products: Product[] }>(`/products${qs}`, {
+      ...FRESH_PRODUCT_FETCH,
+      signal: params?.search ? AbortSignal.timeout(2500) : undefined,
+    });
     const listed = data.products
       .filter((product) => !isRakhiSeasonPaused(product))
       .map(withRecordedRakhiStock);
-    const visible = isOrangeCountyOccasionCategory(params?.category)
-      ? listed.filter((product) => !isChristmasNewYearOnlyProduct(product))
-      : listed.filter((product) => !isOrangeCountyOccasionProduct(product));
-    return rememberProducts(visible);
+    const visible = params?.search
+      ? listed.filter((product) => {
+          const haystack = productSearchHaystack(product);
+          return params.search!
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean)
+            .every((term) => haystack.includes(term));
+        })
+      : isOrangeCountyOccasionCategory(params?.category)
+        ? listed.filter((product) => !isChristmasNewYearOnlyProduct(product))
+        : listed.filter((product) => !isOrangeCountyOccasionProduct(product));
+    return rememberProducts(mergeProductsPreferExisting(visible, localSearch));
   } catch {
+    if (params?.search) return localSearch;
     const catalog = params?.category
       ? getCatalogProductsByCategory(params.category)
       : getCatalogProducts();

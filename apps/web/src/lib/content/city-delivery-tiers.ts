@@ -82,10 +82,10 @@ function slugVariantIndex(slug: string, modulo: number): number {
 export function secondaryCityIntro(slug: string, city: string, state: string): string {
   const place = `${city}, ${state}`;
   const variants = [
-    `UsaRakhi delivers Diwali and Bhai Dooj gifts to ${place} in 5–7 business days. Order from India, the UK, Canada, or anywhere else — the parcel ships inside the United States.`,
-    `Sending sweets, dry fruits, or a festive hamper to ${place}? UsaRakhi fulfills the order in America, so it is not an international parcel.`,
-    `${place} deliveries use the standard USA window of 5–7 business days after dispatch. Pay in INR or USD and enter the local address at checkout.`,
-    `Diwali and Bhai Dooj gifts for ${place} are packed as the product page describes and shipped domestically across the United States.`,
+    `Send Christmas gifts to ${place} from India or anywhere else. The order is packed in the United States and delivered as a domestic parcel.`,
+    `${place} Christmas orders use the gifts listed above: flowers, cakes, and hampers that are actually in the catalogue.`,
+    `Christmas gifts from India to ${place} still ship inside the United States. Enter the local street address, apartment number, and a phone number.`,
+    `A Christmas delivery to ${place} is not an international parcel. Flowers and hampers take about 5 business days. Cakes use the method you choose at checkout.`,
   ];
   return variants[slugVariantIndex(slug, variants.length)]!;
 }
@@ -94,10 +94,10 @@ export function secondaryCityIntro(slug: string, city: string, state: string): s
 export function secondaryCityGiftNote(slug: string, city: string, state: string): string {
   const place = `${city}, ${state}`;
   const variants = [
-    `For ${place}, a Bhai Dooj box is the direct gift for a brother. The product name is the contents, such as kaju katli, nuts, chocolate, or kumkum. A Diwali combo is the better fit when the hamper should include a pooja piece or decor with sweets or dry fruits.`,
-    `Shoppers sending to ${place} usually start with the occasion. Bhai Dooj listings are brother gifts. Diwali listings pair a thali, toran, rangoli, or Shubh Labh with food. Sweet, dry fruit, chocolate, and pooja pages regroup the same boxes by what is inside.`,
-    `A gift for ${place} is a fixed hamper, not a custom box. Open the product page for the included list before checkout. Weights and piece counts appear only when that listing states them.`,
-    `Orders for ${place} need a full US address at checkout. Carts of $15 or more qualify for free shipping, Orange County products ship free, and a mixed-vendor cart is calculated separately.`,
+    `In ${place}, Christmas flowers are the bouquet, Christmas cakes are the dessert, and Christmas hampers are the box the household shares. Open each product page before you add it to the cart.`,
+    `Shoppers sending to ${place} usually start with the person opening the gift. A bouquet suits a host, a cake suits a birthday that falls in the holidays, and a hamper suits a family table.`,
+    `${place} orders need a complete US address. Christmas Day 2026 is Friday, December 25, so leave several business days before the date that matters.`,
+    `The ${city} page only links to Christmas flowers, cakes, and hampers that are on the website now. If a gift is not in the catalogue, it is not offered here.`,
   ];
   return variants[slugVariantIndex(slug, variants.length)]!;
 }

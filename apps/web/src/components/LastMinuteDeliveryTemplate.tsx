@@ -68,7 +68,7 @@ export function LastMinuteDeliveryTemplate({
           id="last-minute-delivery-heading"
           className="mt-1 text-lg sm:text-xl font-bold text-primary leading-snug"
         >
-          Delivery
+          2. Shipping method
         </h2>
         <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
           {cakeChoices.length

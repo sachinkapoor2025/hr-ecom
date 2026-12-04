@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function CityContentSection({ content }: Props) {
-  const festivalNote = `Diwali fills the home with light, sweets, and time together. Bhai Dooj, a couple of days later, honors the bond between brothers and sisters. When you cannot celebrate in person, a Diwali gift combo or a Bhai Dooj hamper delivered to ${content.label} still puts mithai, chocolates, or dry fruits on the table. ${site.name} ships these festive gifts within the United States so your family can open them in time for the celebrations.`;
+  const festivalNote = `Christmas in ${content.label} is easier to share when the gift is already in the house. ${site.name} packs Christmas flowers, cakes, and hampers in the United States and ships them to a ${content.label} address as a domestic parcel. Flowers and hampers take about 5 business days. Cakes use the delivery method chosen at checkout.`;
   const articleText = [...content.intro, ...content.delivery.paragraphs, festivalNote, ...content.faqs.map((faq) => faq.a)].join(
     "\n"
   );
@@ -56,7 +56,7 @@ export function CityContentSection({ content }: Props) {
 
           <section>
             <h3 className="text-xl font-semibold text-primary mb-3">
-              Diwali and Bhai Dooj in {content.label}
+              Christmas gifts in {content.label}
             </h3>
             <p className="mb-3">{applyInlineLinks(festivalNote, editorial.topical, budget)}</p>
             {editorial.cycle || editorial.extras.length > 0 ? (
@@ -116,11 +116,13 @@ export function CityContentSection({ content }: Props) {
           </section>
 
           <section className="bg-white border border-slate-200 rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-primary mb-4">Shop Diwali and Bhai Dooj gifts</h3>
+            <h3 className="text-lg font-semibold text-primary mb-4">Shop Christmas gifts</h3>
             <ul className="space-y-3 text-sm">
               {content.relatedCategories.map((cat) => (
                 <li key={cat.href}>
-                  <span className="font-medium text-primary">{cat.label}</span>
+                  <Link href={cat.href} className="font-medium text-primary hover:text-nav hover:underline">
+                    {cat.label}
+                  </Link>
                   <p className="text-slate-500 mt-0.5">{cat.text}</p>
                 </li>
               ))}
@@ -131,7 +133,7 @@ export function CityContentSection({ content }: Props) {
             <h3 className="text-lg font-semibold mb-2">Need help with your {content.label} order?</h3>
             <p className="text-sm text-white/90 mb-4">
               Our team helps families ordering from India and worldwide. Ask about delivery timing,
-              address format, or which Diwali or Bhai Dooj gift to choose.
+              address format, or which Christmas gift to choose.
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
               <Link
@@ -141,7 +143,7 @@ export function CityContentSection({ content }: Props) {
                 Contact us
               </Link>
               <a
-                href={whatsappChatUrl(`Hi, I want to send Diwali or Bhai Dooj gifts to ${content.label}.`)}
+                href={whatsappChatUrl(`Hi, I want to send Christmas gifts to ${content.label}.`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="border border-white/60 px-4 py-2 rounded-lg hover:bg-white/10"
@@ -156,7 +158,7 @@ export function CityContentSection({ content }: Props) {
       {/* Full-width FAQ — uses both columns visually */}
       <section className="mt-10 pt-8 border-t border-slate-200">
         <h3 className="text-xl font-semibold text-primary mb-6">
-          Frequently Asked Questions — Diwali and Bhai Dooj Gifts to {content.label}
+          Frequently asked questions — Christmas gifts to {content.label}
         </h3>
         <div className="grid md:grid-cols-2 gap-6">
           {content.faqs.map((faq) => (

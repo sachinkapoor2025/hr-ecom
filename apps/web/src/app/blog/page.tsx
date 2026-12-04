@@ -6,19 +6,16 @@ import { loadBlogPostsWithImages } from "@/lib/blog-images";
 import { isRakhiContentHidden, textMentionsRakhi } from "@hr-ecom/shared";
 import { applyInlineLinks } from "@/lib/inline-links";
 import { pageMetadata } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 /** Keep blog list fresh when admin updates hero images. */
 export const revalidate = 60;
 
 export function generateMetadata(): Metadata {
-  const hidden = isRakhiContentHidden();
   return pageMetadata({
-    title: hidden
-      ? "Diwali & Bhai Dooj Guides — Festive Gifts USA"
-      : "Rakhi Blog — Guides, Tips & Raksha Bandhan USA",
-    description: hidden
-      ? "Guides for sending Diwali and Bhai Dooj gifts in the USA: hampers, sweets, dry fruits, and domestic delivery."
-      : "Raksha Bandhan guides: send Rakhi to USA from India, best Rakhi combos, Bhaiya Bhabhi sets, and 2026 festival tips from UsaRakhi.",
+    title: "Christmas Gift Guides — Send Christmas Gifts to the USA",
+    description:
+      "Guides for sending Christmas gifts to the USA: Christmas flowers, Christmas cakes, Christmas hampers, and when to order.",
     path: "/blog",
   });
 }
@@ -31,33 +28,38 @@ export default async function BlogPage() {
   });
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 overflow-x-hidden">
-      <h1 className="text-3xl font-bold text-primary mb-2">
-        {hidden ? "Diwali & Bhai Dooj guides" : "Rakhi Guides & Blog"}
-      </h1>
-      <p className={`text-slate-600 max-w-3xl ${hidden ? "mb-4" : "mb-8"}`}>
-        {hidden
-          ? "Guides for Diwali and Bhai Dooj gifts delivered in the United States — sweets, dry fruits, chocolates, and pooja sets."
-          : "Expert guides on sending Rakhi to USA, Raksha Bandhan traditions, and choosing the perfect Rakhi for your brother."}
+      <PageBreadcrumb current="Blog" />
+      <h1 className="text-3xl font-bold text-primary mb-2">Christmas gift guides</h1>
+      <p className="mb-4 max-w-3xl text-slate-600">
+        Guides for sending Christmas gifts to the USA: flowers, cakes, hampers, and when to order. Each guide links only to gifts that are on the website.
       </p>
-      {hidden ? (
-        <ul className="mb-8 space-y-2 text-sm text-slate-700">
-          <li>
-            <Link href="/blog/send-diwali-gifts-to-usa" className="text-nav font-semibold hover:underline">
-              Send Diwali gifts to the USA
-            </Link>
-          </li>
-          <li>
-            <Link href="/blog/bhai-dooj-gifts-for-a-brother-in-the-usa" className="text-nav font-semibold hover:underline">
-              Bhai Dooj gifts for a brother
-            </Link>
-          </li>
-          <li>
-            <Link href="/blog/when-to-order-bhai-dooj-gifts-for-usa-delivery" className="text-nav font-semibold hover:underline">
-              When to order for USA delivery
-            </Link>
-          </li>
-        </ul>
-      ) : null}
+      <ul className="mb-8 space-y-2 text-sm text-slate-700">
+        <li>
+          <Link href="/blog/send-christmas-gifts-to-usa-from-india" className="text-nav font-semibold hover:underline">
+            Send Christmas gifts to the USA from India
+          </Link>
+        </li>
+        <li>
+          <Link href="/blog/christmas-flowers-to-usa" className="text-nav font-semibold hover:underline">
+            Christmas flowers to USA
+          </Link>
+        </li>
+        <li>
+          <Link href="/blog/christmas-cakes-to-usa" className="text-nav font-semibold hover:underline">
+            Christmas cakes to USA
+          </Link>
+        </li>
+        <li>
+          <Link href="/blog/christmas-hampers-to-usa" className="text-nav font-semibold hover:underline">
+            Christmas hampers to USA
+          </Link>
+        </li>
+        <li>
+          <Link href="/blog/when-to-order-christmas-gifts-for-usa-delivery" className="text-nav font-semibold hover:underline">
+            When to order Christmas gifts
+          </Link>
+        </li>
+      </ul>
       <div className="grid gap-6 sm:grid-cols-2">
         {posts.map((post) => (
           <article
@@ -95,29 +97,21 @@ export default async function BlogPage() {
         ))}
       </div>
 
-      {hidden ? (
-        <section className="mt-12 pt-10 border-t border-slate-200 text-slate-700 leading-relaxed">
-          <h2 className="text-xl font-bold text-primary mb-3">Festive gift guides</h2>
-          <p className="mb-4">
-            {applyInlineLinks(
-              "These articles explain Diwali and Bhai Dooj gifts that ship to a US address: sweets, dry fruits, chocolates, and pooja sets, and how domestic delivery works.",
-              [
-                { phrase: "Diwali", href: "/diwali-to-usa" },
-                { phrase: "Bhai Dooj", href: "/bhai-dooj-to-usa" },
-                { phrase: "dry fruits", href: "/dry-fruit-combos-to-usa" },
-                { phrase: "pooja sets", href: "/pooja-sets-to-usa" },
-              ]
-            )}
-          </p>
-          <p className="text-sm">
-            Ready to choose a hamper?{" "}
-            <Link href="/products" className="text-nav font-semibold hover:underline">
-              Browse the shop
-            </Link>
-            .
-          </p>
-        </section>
-      ) : (
+      <section className="mt-12 pt-10 border-t border-slate-200 text-slate-700 leading-relaxed">
+        <h2 className="text-xl font-bold text-primary mb-3">Christmas gifts you can order</h2>
+        <p className="mb-4">
+          {applyInlineLinks(
+            "Send Christmas gifts to USA with Christmas flowers, Christmas cakes, and Christmas hampers. The guides above explain delivery. The shop only lists gifts that are in the catalogue.",
+            [
+              { phrase: "Send Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
+              { phrase: "Christmas flowers", href: "/flower-to-usa" },
+              { phrase: "Christmas cakes", href: "/cakes-to-usa" },
+              { phrase: "Christmas hampers", href: "/hampers-to-usa" },
+            ]
+          )}
+        </p>
+      </section>
+      {hidden ? null : (
       <section className="mt-12 pt-10 border-t border-slate-200 text-slate-700 leading-relaxed">
         <h2 className="text-xl font-bold text-primary mb-3">What these rakhi guides cover</h2>
         <p className="mb-4">

@@ -22,6 +22,8 @@ export type SeasonalStory = {
   id: string;
   heading: string;
   paragraphs: string[];
+  bullets?: string[];
+  afterBullets?: string[];
   points?: { title: string; text: string }[];
 };
 
@@ -45,6 +47,8 @@ export type SeasonalPageCopy = {
   faqHeading?: string;
   faqs: SeasonalFaq[];
   otherOccasion: { href: string; label: string; text: string };
+  /** Document article: products first, then this copy, without the extra shop blocks. */
+  focusedArticle?: boolean;
 };
 
 export function SeasonalOccasionLanding({
@@ -61,8 +65,8 @@ export function SeasonalOccasionLanding({
     if (copy.tone === "bhai-dooj") return link.href.includes("bhai-dooj") && link.label !== "Bhai Dooj gifts";
     return !link.href.includes("bhai-dooj") && !link.href.includes("diwali");
   });
-  const productsFirst = copy.tone === "valentine";
-  const budget = createInlineLinkBudget(6);
+  const productsFirst = copy.tone === "valentine" || copy.focusedArticle === true;
+  const budget = createInlineLinkBudget(copy.focusedArticle ? 40 : 6);
   const cities = FEATURED_CITY_SLUGS.map((slug) => cityLinks.find((city) => city.slug === slug)).filter(
     (city): city is (typeof cityLinks)[number] => Boolean(city)
   );
@@ -81,6 +85,7 @@ export function SeasonalOccasionLanding({
   const jsonLd = [
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
+      { name: "Shop", path: "/products" },
       { name: copy.breadcrumb, path: copy.path },
     ]),
     faqJsonLd(copy.faqs),
@@ -97,7 +102,13 @@ export function SeasonalOccasionLanding({
     <div>
       <JsonLd data={jsonLd} />
       <div className="max-w-7xl mx-auto px-4 pt-6">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: copy.breadcrumb }]} />
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Shop", href: "/products" },
+            { label: copy.breadcrumb },
+          ]}
+        />
         <h1 className="mt-6 text-3xl font-bold text-primary">{copy.h1}</h1>
       </div>
 
@@ -108,10 +119,10 @@ export function SeasonalOccasionLanding({
             id={group.section.id}
             className="max-w-7xl mx-auto px-4 py-12 scroll-mt-[calc(var(--site-header-height,5rem)+1rem)]"
           >
-            {!productsFirst && group.section.heading ? (
+            {!productsFirst && !copy.focusedArticle && group.section.heading ? (
               <h2 className="text-2xl md:text-3xl font-bold text-primary mb-2">{group.section.heading}</h2>
             ) : null}
-            {!productsFirst && group.section.intro ? (
+            {!productsFirst && !copy.focusedArticle && group.section.intro ? (
               <p className="text-slate-600 mb-8 max-w-3xl leading-relaxed">{group.section.intro}</p>
             ) : null}
             <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
@@ -140,7 +151,7 @@ export function SeasonalOccasionLanding({
       </div>
 
       <section className="max-w-7xl mx-auto px-4 py-12">
-        {productsFirst && (
+        {productsFirst && !copy.focusedArticle && (
           <div className="mb-10 max-w-3xl space-y-8">
             {groups.map((group) =>
               group.section.heading || group.section.intro ? (
@@ -161,7 +172,7 @@ export function SeasonalOccasionLanding({
             <p key={paragraph}>{applyInlineLinks(paragraph, copy.introLinks, budget)}</p>
           ))}
         </div>
-        {categoryLinks.length > 0 && (
+        {!copy.focusedArticle && categoryLinks.length > 0 && (
           <div className="mt-8">
             <h2 className="text-lg font-bold text-primary mb-3">Shop the collections these gifts come from</h2>
             <ul className="flex flex-wrap gap-2">
@@ -222,6 +233,20 @@ export function SeasonalOccasionLanding({
               ))}
             </div>
           )}
+          {story.bullets && story.bullets.length > 0 ? (
+            <ul className="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-slate-700">
+              {story.bullets.map((item) => (
+                <li key={item}>{applyInlineLinks(item, copy.introLinks, budget)}</li>
+              ))}
+            </ul>
+          ) : null}
+          {story.afterBullets && story.afterBullets.length > 0 ? (
+            <div className="mt-4 max-w-3xl space-y-4 text-slate-700 leading-relaxed">
+              {story.afterBullets.map((paragraph) => (
+                <p key={paragraph}>{applyInlineLinks(paragraph, copy.introLinks, budget)}</p>
+              ))}
+            </div>
+          ) : null}
           {story.points && story.points.length > 0 && (
             <div className={`${story.paragraphs.length > 0 ? "mt-8" : "mt-2"} grid md:grid-cols-2 gap-4`}>
               {story.points.map((point) => (
@@ -237,6 +262,7 @@ export function SeasonalOccasionLanding({
         </section>
       ))}
 
+      {!copy.focusedArticle ? (
       <section className="bg-slate-50 border-y border-slate-200 py-12">
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="text-2xl font-bold text-primary mb-6">How to send a gift with {site.name}</h2>
@@ -266,7 +292,9 @@ export function SeasonalOccasionLanding({
           </p>
         </div>
       </section>
+      ) : null}
 
+      {!copy.focusedArticle ? (
       <section className="max-w-7xl mx-auto px-4 py-12">
         <h2 className="text-2xl font-bold text-primary mb-4">Delivered across the United States</h2>
         <p className="text-slate-600 mb-5 max-w-3xl leading-relaxed">
@@ -285,7 +313,9 @@ export function SeasonalOccasionLanding({
           ))}
         </ul>
       </section>
+      ) : null}
 
+      {!copy.focusedArticle ? (
       <section className="max-w-7xl mx-auto px-4 pb-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 md:flex md:items-center md:justify-between gap-6">
           <div>
@@ -300,6 +330,7 @@ export function SeasonalOccasionLanding({
           </Link>
         </div>
       </section>
+      ) : null}
 
       <section className="max-w-7xl mx-auto px-4 py-12">
         <h2 className="text-2xl font-bold text-primary mb-4">
@@ -314,7 +345,9 @@ export function SeasonalOccasionLanding({
                   +
                 </span>
               </summary>
-              <p className="text-slate-600 mt-3 leading-relaxed">{faq.a}</p>
+              <p className="text-slate-600 mt-3 leading-relaxed">
+                {applyInlineLinks(faq.a, copy.introLinks, budget)}
+              </p>
             </details>
           ))}
         </div>

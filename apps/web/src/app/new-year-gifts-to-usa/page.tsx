@@ -12,12 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const products = loadPicturedOrangeCountyOccasionProducts("new-year");
   const ogImage = products[0]?.images?.[0] ? resolveImageUrl(products[0].images[0]) : undefined;
   return pageMetadata({
-    title: "New Year Gifts to USA",
+    title: "New Year Gifts to USA from India | Send New Year Gifts | UsaRakhi",
     description:
-      "Send New Year flowers, cakes, hampers, chocolates, and dry fruits to the USA for January 1, 2027. Domestic delivery from UsaRakhi.",
+      "Send New Year gifts to the USA from India or anywhere: cakes, gourmet hampers and bright bouquets. Packed in the USA and shipped as domestic parcels. Pay in USD or INR.",
     path: "/new-year-gifts-to-usa",
-    keywords:
-      "New Year gifts to USA, send New Year gifts to USA, New Year gift delivery in USA, New Year gifts online USA, New Year chocolates, New Year gift hampers, New Year gifts for family, New Year gifts for friends, New Year 2027, UsaRakhi",
+    absoluteTitle: true,
+    keywords: "New Year gifts to USA from India, send New Year gifts, New Year cakes, gourmet hampers",
     ...(ogImage ? { ogImage } : {}),
   });
 }

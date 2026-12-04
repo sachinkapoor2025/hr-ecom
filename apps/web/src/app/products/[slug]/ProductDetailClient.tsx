@@ -20,8 +20,6 @@ import { getDiscountPercent } from "@/lib/pricing";
 import { LeadCaptureInput } from "@/components/LeadCaptureInput";
 import { ExploreMoreSection } from "@/components/ExploreMoreSection";
 import { HomeProductCard } from "@/components/HomeProductCard";
-import { OccasionShippingNote } from "@/components/OccasionShippingNote";
-import { DeliveryZipEstimate } from "@/components/DeliveryZipEstimate";
 import { useCart } from "@/lib/cart-context";
 import { faqsForProduct } from "@/lib/content/product-faqs";
 import { testimonials } from "@/lib/site";
@@ -34,11 +32,9 @@ import {
   isFlashComboProduct,
   isFlashComboSaleActive,
   flashComboSaleEndsAt,
-  FLASH_COMBO_SHIPPING_USD,
   productAllowsAddons,
   USARAKHI_STOCK_SHORTAGE_NOTE,
   shouldShowUsarakhiStockShortageNote,
-  isOrangeCountyOccasionProduct,
 } from "@hr-ecom/shared";
 import { ProductCareAccordions } from "@/components/ProductCareAccordions";
 import type { Product, ProductAddonSelection } from "@hr-ecom/shared";
@@ -79,8 +75,8 @@ function descriptionWithoutRepeatedIncludes(html: string): string {
   );
 }
 
-function withoutFreeShippingClaim(text: string): string {
-  return text.replace(/\s*Shipping:\s*Free\b/gi, "");
+function withoutShippingDetails(text: string): string {
+  return text.replace(/\n*Shipping:[\s\S]*$/i, "").replace(/\s*Shipping:\s*Free\b/gi, "").trim();
 }
 
 function ShareButton({ title, url }: { title: string; url: string }) {
@@ -190,18 +186,12 @@ export function ProductDetailClient({
       ? format(product.compareAtPrice, product.currency)
       : null;
   const discount = getDiscountPercent(product.price, product.compareAtPrice);
-  const summary = shortPlainDescription(
-    isOrangeCountyOccasionProduct(product)
-      ? withoutFreeShippingClaim(product.description)
-      : product.description
-  );
+  const summary = shortPlainDescription(withoutShippingDetails(product.description));
   const descriptionIsHtml = looksLikeHtml(product.description);
   const rawDescription = descriptionIsHtml
     ? descriptionWithoutRepeatedIncludes(product.description)
     : product.description;
-  const descriptionHtml = isOrangeCountyOccasionProduct(product)
-    ? withoutFreeShippingClaim(rawDescription)
-    : rawDescription;
+  const descriptionHtml = withoutShippingDetails(rawDescription);
   const cartQuantity =
     cart?.items.filter((i) => i.productSlug === product.slug).reduce((s, i) => s + i.quantity, 0) ?? 0;
   const inCart = cartQuantity > 0;
@@ -248,8 +238,7 @@ export function ProductDetailClient({
           {isFlashComboProduct(product.slug) && isFlashComboSaleActive() && (
             <p className="text-sm font-semibold text-accent bg-rose-50 border border-rose-100 rounded-md px-3 py-2 mb-3">
               24-hour flash sale — ends {flashComboSaleEndsAt().toLocaleString()}. Includes 1
-              packet Roli + 1 packet Chawal. Shipping{" "}
-              {format(FLASH_COMBO_SHIPPING_USD, "USD")}. Coupon codes do not apply.
+              packet Roli + 1 packet Chawal. Coupon codes do not apply.
             </p>
           )}
           {isFlashComboProduct(product.slug) && !isFlashComboSaleActive() && (
@@ -273,13 +262,6 @@ export function ProductDetailClient({
               <span className="text-sm font-semibold text-green-600">Sold out</span>
             )}
           </div>
-          <OccasionShippingNote
-            product={product}
-            hideFree={isOrangeCountyOccasionProduct(product)}
-            className="mb-3 text-sm leading-snug text-slate-700"
-          />
-          <DeliveryZipEstimate />
-
           <p className="text-slate-600 text-sm sm:text-base mb-3 leading-relaxed">{summary}</p>
           <ProductIncludesPreview product={product} />
 
@@ -304,11 +286,7 @@ export function ProductDetailClient({
               <p className="mt-1 leading-snug font-medium">{USARAKHI_STOCK_SHORTAGE_NOTE}</p>
             </div>
           ) : null}
-          <TrustBadges
-            variant="compact"
-            omitDelivery={isOrangeCountyOccasionProduct(product)}
-            className="mb-5"
-          />
+          <TrustBadges variant="compact" omitDelivery className="mb-5" />
 
           {showAddons ? (
             <ProductAddonsPicker
@@ -550,11 +528,7 @@ export function ProductDetailClient({
           <h2 className="text-lg font-bold text-primary mb-4">You might also like</h2>
           <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
             {relatedProducts.map((p) => (
-              <HomeProductCard
-                key={p.slug}
-                product={p}
-                hideFreeShipping={isOrangeCountyOccasionProduct(p)}
-              />
+              <HomeProductCard key={p.slug} product={p} />
             ))}
           </div>
         </section>

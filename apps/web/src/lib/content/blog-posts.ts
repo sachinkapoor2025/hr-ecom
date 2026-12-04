@@ -2,6 +2,7 @@ import { allSeoBlogSlugs, seoBlogPostToBlogPost } from "./seo-blog";
 import { applyHandwrittenEndMatter } from "./blog-end-matter";
 import { documentBlogPosts } from "./document-blogs";
 import { sheetBlogPosts } from "./sheet-blogs";
+import { christmasBlogPosts } from "./christmas-blogs";
 import { festivalBlogPosts } from "./festival-blogs";
 
 export interface BlogFaqItem {
@@ -1201,6 +1202,7 @@ export const blogPosts: BlogPost[] = [
 ];
 
 const handwrittenBlogPosts: BlogPost[] = [
+  ...christmasBlogPosts,
   ...sheetBlogPosts,
   ...documentBlogPosts,
   ...festivalBlogPosts,

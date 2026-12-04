@@ -142,7 +142,7 @@ export function ShippingAddressForm({
   return (
     <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">Shipping Address</h2>
+        <h2 className="text-lg font-bold text-slate-900">1. Delivery details</h2>
         <p className="text-sm text-slate-600 mt-1">
           Enter the US delivery address for your recipient. We ship domestically within all 50 states.
         </p>
@@ -225,7 +225,7 @@ export function ShippingAddressForm({
           />
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Your Festive Message
+              Your Christmas Message
             </label>
             <textarea
               value={value.senderMessage ?? ""}
@@ -233,7 +233,7 @@ export function ShippingAddressForm({
               required
               rows={4}
               maxLength={500}
-              placeholder="Write a festive note — it will appear on the shipping label"
+              placeholder="Write a Christmas note — it will appear on the shipping label"
               className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent text-sm leading-relaxed"
             />
             <p className="text-xs text-slate-500 mt-1">

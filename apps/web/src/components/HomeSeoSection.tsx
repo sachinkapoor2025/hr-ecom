@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
-import { homepageInlineLinks } from "@/lib/content/page-inline-links";
+import { mainContentLinks } from "@/lib/contextual-links";
 import { whatsappChatUrl } from "@/lib/site";
-import { homeCityLinks, homeSeoContent } from "@/lib/content/home-seo";
+import { homeSeoContent } from "@/lib/content/home-seo";
 
 export function HomeSeoSection() {
   const { intro, categories, delivery, howItWorks, tradition, whyUs, faqs } = homeSeoContent;
@@ -19,7 +19,7 @@ export function HomeSeoSection() {
               </h2>
               {intro.paragraphs.map((para) => (
                 <p key={para.slice(0, 48)} className="mb-4">
-                  {applyInlineLinks(para, homepageInlineLinks, budget)}
+                  {applyInlineLinks(para, mainContentLinks, budget)}
                 </p>
               ))}
             </header>
@@ -40,17 +40,6 @@ export function HomeSeoSection() {
                   {para}
                 </p>
               ))}
-              <div className="flex flex-wrap gap-2 mt-2">
-                {homeCityLinks.map((city) => (
-                  <Link
-                    key={city.slug}
-                    href={city.href}
-                    className="text-xs sm:text-sm px-2.5 py-1 rounded-full border border-slate-200 bg-white text-slate-600 hover:border-nav hover:text-nav transition"
-                  >
-                    Send rakhi to {city.label}
-                  </Link>
-                ))}
-              </div>
             </section>
           </article>
 
@@ -80,11 +69,7 @@ export function HomeSeoSection() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm">
-                <Link href="/products" className="text-nav font-semibold hover:underline">
-                  View all rakhis →
-                </Link>
-              </p>
+              <p className="mt-4 text-sm text-slate-500">Open a category to see the gifts that are in stock.</p>
             </section>
 
             <section className="bg-white border border-slate-200 rounded-xl p-6">
@@ -96,14 +81,6 @@ export function HomeSeoSection() {
                   </li>
                 ))}
               </ol>
-              <p className="mt-4 text-sm space-x-2">
-                <Link href="/shipping" className="text-nav font-semibold hover:underline">
-                  Shipping details →
-                </Link>
-                <Link href="/send-rakhi-from-india" className="text-nav font-semibold hover:underline">
-                  Order from India →
-                </Link>
-              </p>
             </section>
 
             <section className="bg-nav text-white rounded-xl p-6">

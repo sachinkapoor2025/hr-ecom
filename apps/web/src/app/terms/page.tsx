@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { applyInlineLinks } from "@/lib/inline-links";
 import { trustFacts } from "@/lib/trust";
 import { site } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
@@ -30,13 +29,7 @@ export default function TermsPage() {
 
         <h2 className="text-xl font-bold text-primary">1. Orders &amp; Delivery</h2>
         <p>
-          {applyInlineLinks(
-            "UsaRakhi delivers Diwali and Bhai Dooj gift combos to addresses within the United States. Estimated delivery time is typically 5–7 business days, depending on the delivery location and other circumstances.",
-            [
-              { phrase: "Diwali", href: "/diwali-to-usa" },
-              { phrase: "Bhai Dooj", href: "/bhai-dooj-to-usa" },
-            ]
-          )}
+          UsaRakhi delivers Diwali and Bhai Dooj gift combos to addresses within the United States. Estimated delivery time is typically 5–7 business days, depending on the delivery location and other circumstances.
         </p>
         <p>
           Customers are responsible for providing a complete and accurate US shipping address and valid contact details

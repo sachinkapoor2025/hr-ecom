@@ -7,7 +7,6 @@ import { isFastSelling } from "@hr-ecom/shared";
 import { AddToCartControl } from "@/components/AddToCartControl";
 import { WishlistButton } from "@/components/WishlistButton";
 import { FastSellingBadge } from "@/components/FastSellingBadge";
-import { OccasionShippingNote } from "@/components/OccasionShippingNote";
 import { ProductImageRotator } from "@/components/ProductImageRotator";
 import { SoldOutStamp } from "@/components/SoldOutStamp";
 import { useCurrency } from "@/lib/currency-context";
@@ -17,11 +16,9 @@ import { getDiscountPercent } from "@/lib/pricing";
 export function HomeProductCard({
   product,
   showFastSellingBadge = false,
-  hideFreeShipping = false,
 }: {
   product: Product;
   showFastSellingBadge?: boolean;
-  hideFreeShipping?: boolean;
 }) {
   const { format } = useCurrency();
   const [visible, setVisible] = useState(() => productHasListingImage(product));
@@ -73,8 +70,6 @@ export function HomeProductCard({
               <span className="text-xs font-semibold text-green-600 ml-auto shrink-0">Sold out</span>
             )}
           </div>
-          <OccasionShippingNote product={product} hideFree={hideFreeShipping} />
-          <p className="mt-1 text-xs text-slate-500">Ships inside the USA</p>
         </div>
       </Link>
       <div className="mt-auto px-3 pb-3">

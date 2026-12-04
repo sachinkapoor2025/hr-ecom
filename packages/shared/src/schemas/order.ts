@@ -39,7 +39,7 @@ export const shippingAddressSchema = z.object({
 });
 
 export const DEFAULT_SENDER_MESSAGE =
-  "Wishing you and your family a very Happy Diwali and a wonderful Bhai Dooj! May this festive season bring happiness, prosperity, love, and countless beautiful memories. Sending you warm wishes and festive gifts from the heart.";
+  "Wishing you a Merry Christmas and a warm holiday season. May your home be full of joy, and may this gift remind you that you are loved.";
 
 export const checkoutShippingAddressSchema = shippingAddressSchema.extend({
   email: emailAddressSchema,

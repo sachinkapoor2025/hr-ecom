@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { applyInlineLinks } from "@/lib/inline-links";
 import { GoogleReviews } from "@/components/GoogleReviews";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { ReviewForm } from "@/components/ReviewForm";
@@ -8,6 +7,7 @@ import { PublishedReviewsLoader } from "@/components/PublishedReviewsLoader";
 import { JsonLd } from "@/components/JsonLd";
 import { publicTestimonials, site, testimonials } from "@/lib/site";
 import { pageMetadata, canonical } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export const metadata: Metadata = pageMetadata({
   title: "Customer Reviews — Diwali and Bhai Dooj Gifts USA",
@@ -51,6 +51,7 @@ export default async function ReviewsPage() {
     <div>
       <JsonLd data={reviewsPageJsonLd(avg, count)} />
       <section className="max-w-3xl mx-auto px-4 pt-12 pb-6">
+        <PageBreadcrumb current="Reviews" />
         <h1 className="text-3xl font-bold text-primary mb-3">Customer Reviews</h1>
         <p className="text-slate-600 leading-relaxed mb-2">
           Families order Diwali gift combos and Bhai Dooj gifts from UsaRakhi for delivery across the United States.
@@ -88,22 +89,12 @@ export default async function ReviewsPage() {
       <section className="max-w-3xl mx-auto px-4 pb-4 text-slate-700 leading-relaxed">
         <h2 className="text-xl font-bold text-primary mb-3">How to read reviews before you order</h2>
         <p className="mb-4">
-          {applyInlineLinks(
-            `This page collects feedback on ${site.name} Diwali and Bhai Dooj gift delivery to US addresses. Google reviews appear when they are available, followed by reviews published on the site. The form is for customers who have already received an order and want to describe that delivery in their own words.`,
-            [
-              { phrase: "Diwali", href: "/diwali-to-usa" },
-              { phrase: "Bhai Dooj", href: "/bhai-dooj-to-usa" },
-            ]
-          )}
+          This page collects feedback on {site.name} Diwali and Bhai Dooj gift delivery to US addresses. Google reviews appear when they are available, followed by reviews published on the site. The form is for customers who have already received an order and want to describe that delivery in their own words.
         </p>
         <p>
           Use the comments to judge packaging, communication, and whether the hamper matched its listing. Product
           photos, price, and what is included still come from each product page. Delivery timing and Free
-          Shipping are spelled out on the{" "}
-          <Link href="/shipping" className="text-nav font-semibold hover:underline">
-            shipping page
-          </Link>
-          .
+          Shipping are spelled out on the shipping page.
         </p>
       </section>
 

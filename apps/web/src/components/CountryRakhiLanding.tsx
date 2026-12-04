@@ -46,6 +46,7 @@ export function CountryRakhiLanding({
   const accent = ACCENTS[page.id];
   const crumbs = [
     { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
     { label: page.menuLabel },
   ];
 

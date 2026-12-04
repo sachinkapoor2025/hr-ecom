@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cityNavHref, site, usCityLinks } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata, canonical } from "@/lib/seo";
+import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import {
   ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
   ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
@@ -45,6 +46,7 @@ function shippingPolicyJsonLd() {
 export default function ShippingPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
+      <PageBreadcrumb current="Shipping" />
       <JsonLd data={shippingPolicyJsonLd()} />
       <h1 className="text-3xl font-bold text-primary mb-6">Shipping Policy</h1>
       <div className="space-y-6 text-slate-700 leading-relaxed">

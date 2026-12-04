@@ -19,8 +19,7 @@ export function ExploreMoreSection({
         Explore More
       </h2>
       <p className="text-sm text-slate-600 mb-4 max-w-3xl">
-        Browse Diwali gifts and Bhai Dooj gifts by city — festive gift combos, sweets, chocolates, and dry fruit
-        hampers for USA delivery.
+        Flowers, cakes, and hampers that are available to order.
       </p>
       <ul className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6">
         {links.map((link) => (

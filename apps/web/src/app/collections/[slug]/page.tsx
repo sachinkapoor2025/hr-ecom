@@ -14,6 +14,15 @@ import { getCatalogProducts, mergeProductsPreferExisting } from "@/lib/catalog-f
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import type { Product } from "@hr-ecom/shared";
 
+const MAIN_CATEGORY_HREFS = new Set([
+  "/flower-to-usa",
+  "/cakes-to-usa",
+  "/hampers-to-usa",
+  "/christmas-gifts-to-usa",
+  "/new-year-gifts-to-usa",
+  "/valentines-day-gifts-to-usa",
+]);
+
 interface Props {
   params: Promise<{ slug: string }>;
 }
@@ -105,16 +114,20 @@ export default async function CollectionPage({ params }: Props) {
               <li key={point}>{point}</li>
             ))}
           </ul>
-          <p className="text-sm">
-            {guide.links.map((link, i) => (
-              <span key={link.href}>
-                {i > 0 ? " · " : null}
-                <Link href={link.href} className="text-nav font-semibold hover:underline">
-                  {link.label}
-                </Link>
-              </span>
-            ))}
-          </p>
+          {guide.links.filter((link) => MAIN_CATEGORY_HREFS.has(link.href)).length > 0 ? (
+            <p className="text-sm">
+              {guide.links
+                .filter((link) => MAIN_CATEGORY_HREFS.has(link.href))
+                .map((link, i) => (
+                  <span key={link.href}>
+                    {i > 0 ? " · " : null}
+                    <Link href={link.href} className="text-nav font-semibold hover:underline">
+                      {link.label}
+                    </Link>
+                  </span>
+                ))}
+            </p>
+          ) : null}
         </section>
       ) : null}
     </div>

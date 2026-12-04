@@ -61,20 +61,6 @@ function FooterFloralCorner({ className }: { className: string }) {
   );
 }
 
-/** Corner art only. Sits beside the bottom row so it does not cover copy. */
-function FooterCornerArt({ side, className = "" }: { side: "left" | "right"; className?: string }) {
-  const isLeft = side === "left";
-  return (
-    <img
-      src={isLeft ? "/footer/diya-left.png" : "/footer/gift-right.png"}
-      alt=""
-      className={`pointer-events-none w-auto shrink-0 ${
-        isLeft ? "h-16 max-w-[42%] lg:h-20" : "h-[4.5rem] max-w-[46%] lg:mr-14 lg:h-24"
-      } ${className}`}
-    />
-  );
-}
-
 export function Footer() {
   return (
     <footer
@@ -165,26 +151,23 @@ export function Footer() {
           <div className="min-w-0 lg:col-span-2 lg:px-6">
             <p className="font-semibold text-primary mb-3 sm:mb-4">Help &amp; Info</p>
             <ul className="space-y-2 text-slate-600">
+              <li>
+                <Link href="/send-christmas-gifts-from-india" className="hover:text-primary hover:underline">
+                  Send Christmas Gifts from India
+                </Link>
+              </li>
               {SHOW_RAKHI_SEASON_FOOTER_LINKS && (
-                <>
-                  <li>
-                    <Link href="/send-rakhi-from-india" className="hover:text-primary hover:underline">
-                      Send Rakhi from India
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/raksha-bandhan" className="hover:text-primary hover:underline">
-                      Raksha Bandhan 2026
-                    </Link>
-                  </li>
-                </>
+                <li>
+                  <Link href="/send-rakhi-from-india" className="hover:text-primary hover:underline">
+                    Send Rakhi from India
+                  </Link>
+                </li>
               )}
               <li><Link href="/blog" className="hover:text-primary hover:underline">Blog &amp; Guides</Link></li>
               <li><Link href="/shipping" className="hover:text-primary hover:underline">Shipping &amp; Delivery</Link></li>
               <li><Link href="/faq" className="hover:text-primary hover:underline">FAQ</Link></li>
               <li><Link href="/reviews" className="hover:text-primary hover:underline">Customer Reviews</Link></li>
               <li><Link href="/about" className="hover:text-primary hover:underline">About Us</Link></li>
-              <li><Link href="/returns" className="hover:text-primary hover:underline">Returns &amp; Guarantee</Link></li>
               <li><Link href="/contact" className="hover:text-primary hover:underline">Contact Us</Link></li>
               <li>
                 <Link href="/terms" className="hover:text-primary hover:underline">
@@ -197,6 +180,19 @@ export function Footer() {
           {/* Cities — 3 columns so footer height stays balanced */}
           <div className="col-span-2 lg:col-span-5 min-w-0 lg:pl-6">
             <p className="font-semibold text-primary mb-3 sm:mb-4">Deliver to</p>
+            <ul className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-slate-600 sm:grid-cols-3">
+              {[
+                { label: "Flowers", href: "/flower-to-usa" },
+                { label: "Cakes", href: "/cakes-to-usa" },
+                { label: "Hampers", href: "/hampers-to-usa" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="font-medium hover:text-primary hover:underline">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-slate-600">
               {usCityLinks.map((c) => (
                 <li key={c.slug}>
@@ -210,9 +206,8 @@ export function Footer() {
         </div>
 
         {/* Payments, company line, and copyright — one compact band */}
-        <div className="mt-6 border-t border-[#e6dcc8] pt-4 flex flex-col gap-3 text-xs text-slate-500 lg:flex-row lg:items-end lg:gap-4">
-          <FooterCornerArt side="left" className="hidden lg:block" />
-          <div className="min-w-0 flex-1 space-y-2 lg:py-1">
+        <div className="mt-6 border-t border-[#e6dcc8] pt-4 text-xs text-slate-500">
+          <div className="min-w-0 space-y-2">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-xs uppercase tracking-wide text-slate-500 mb-2">Accepted payments</p>
@@ -254,12 +249,7 @@ export function Footer() {
               </p>
             </div>
           </div>
-          <FooterCornerArt side="right" className="hidden lg:block" />
         </div>
-      </div>
-      <div className="relative z-0 flex items-end justify-between pl-2 pr-20 lg:hidden" aria-hidden>
-        <FooterCornerArt side="left" />
-        <FooterCornerArt side="right" />
       </div>
     </footer>
   );
