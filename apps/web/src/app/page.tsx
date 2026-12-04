@@ -124,9 +124,6 @@ export default async function HomePage() {
           },
         ]}
       />
-      <div className="max-w-7xl mx-auto px-4 pt-8">
-        <h1 className="text-3xl font-bold text-primary md:text-4xl">{homePageArticle.h1}</h1>
-      </div>
       <GiftsToUsaSection
         cards={[
           {
