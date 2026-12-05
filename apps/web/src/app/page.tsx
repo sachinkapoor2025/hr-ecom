@@ -14,7 +14,7 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "@/lib/catalog-fallback";
-import { loadProducts } from "@/lib/product-loader";
+import { applyLiveProductNames, loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
@@ -56,7 +56,7 @@ export default async function HomePage() {
 
   const sections = await loadStorefrontSections();
 
-  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
+  const newGifts = await applyLiveProductNames(loadPicturedOrangeCountyOccasionProducts("storefront"));
   const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
   const christmasGift = giftFor("orange-county-hampers");
   const newYearGift = giftFor("orange-county-cakes");

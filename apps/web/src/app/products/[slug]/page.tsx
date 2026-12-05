@@ -77,8 +77,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await loadProduct(slug);
   if (!p) return { title: "Product" };
 
+  const savedTitle = p.seoTitle?.trim();
+  const title = savedTitle && p.name && savedTitle.startsWith(p.name) ? savedTitle : p.name;
+
   return productPageMetadata({
-    title: p.seoTitle ?? p.name,
+    title,
     seoDescription: p.seoDescription,
     description: p.description,
     path: `/products/${slug}`,

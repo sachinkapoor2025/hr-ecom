@@ -135,6 +135,31 @@ function isOrangeCountyOccasionCategory(category?: string): boolean {
   );
 }
 
+/**
+ * Flower, cake, and hamper grids are built from the bundled catalog.
+ * Keep an admin rename, which is stored on the live product, on those cards.
+ */
+export async function applyLiveProductNames(products: Product[]): Promise<Product[]> {
+  const categories = [
+    ...new Set(products.map((product) => product.categorySlug).filter((slug): slug is string => Boolean(slug))),
+  ];
+  const live = new Map<string, Product>();
+  await Promise.all(
+    categories.map(async (category) => {
+      try {
+        for (const product of await loadProducts({ category })) live.set(product.slug, product);
+      } catch {
+        /* The catalog name stays when the product list cannot be loaded. */
+      }
+    })
+  );
+  return products.map((product) => {
+    const current = live.get(product.slug);
+    if (!current?.name) return product;
+    return { ...product, name: current.name };
+  });
+}
+
 /** Shared list loader — same API + cache policy as `loadProduct` (PDP). */
 export async function loadProducts(params?: {
   category?: string;

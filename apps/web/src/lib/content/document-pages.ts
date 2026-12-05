@@ -34,7 +34,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
         "Christmas arrangements such as Christmas Cottage Charm, Crimson Christmas and Peppermint Striped Stargazer Lilies.",
       ],
       afterItems: [
-        "Open an arrangement before you add it to the cart. The product page lists the flowers, whether a vase is included and whether the arrangement is fresh or a lasting display. Luxury Bloom Vase Hamper is labelled (Not Real) because it is an artificial arrangement.",
+        "Open an arrangement before you add it to the cart. The product page lists the flowers, whether a vase is included and whether the arrangement is fresh or a lasting display. Luxury Bloom Vase Hamper (Artificial flower) is an artificial arrangement.",
       ],
     },
     {
@@ -73,7 +73,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
     },
     {
       q: "Are all of the flowers fresh?",
-      a: "Read the product name and description. Luxury Bloom Vase Hamper (Not Real) is an artificial arrangement, and other listings describe the flowers in that bouquet.",
+      a: "Read the product name and description. Luxury Bloom Vase Hamper (Artificial flower) is an artificial arrangement, and other listings describe the flowers in that bouquet.",
     },
     {
       q: "Will my bouquet look exactly like the photo?",

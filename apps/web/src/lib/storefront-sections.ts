@@ -3,7 +3,7 @@ import { categoryHref } from "@/lib/category-urls";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { productHasListingImage } from "@/lib/product-listing";
-import { loadProducts, loadProductsByCategory } from "@/lib/product-loader";
+import { applyLiveProductNames, loadProducts, loadProductsByCategory } from "@/lib/product-loader";
 import { isBhaiDoojLandingGift, isDiwaliLandingGift } from "@/lib/seasonal-gifts";
 import { homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 
@@ -30,7 +30,7 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
     loadProducts({ category: "diwali" }).catch(() => [] as Product[]),
     loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]),
   ]);
-  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
+  const newGifts = await applyLiveProductNames(loadPicturedOrangeCountyOccasionProducts("storefront"));
   const withBlossompot = (categorySlug: string) => {
     const bySlug = new Map<string, Product>();
     for (const product of newGifts.filter((item) => item.categorySlug === categorySlug)) {
