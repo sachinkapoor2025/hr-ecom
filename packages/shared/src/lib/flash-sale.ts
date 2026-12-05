@@ -60,7 +60,7 @@ export function productUsesFixedStorefrontPrice(product: {
   if (product.couponExcluded) return true;
   if (isFlashComboProduct(product.slug)) return true;
   const tags = product.tags ?? [];
-  return tags.includes("fixed-price") || tags.includes("flash-sale");
+  return tags.includes("fixed-price") || tags.includes("flash-sale") || tags.includes("blossompot");
 }
 
 /** Force flash-combo list price + gallery from code (ignores stale Dynamo data). */

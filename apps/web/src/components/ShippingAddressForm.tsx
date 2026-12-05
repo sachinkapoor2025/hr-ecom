@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ShippingAddress } from "@hr-ecom/shared";
+import {
+  GIFT_MESSAGE_MAX_LENGTH,
+  GIFT_MESSAGE_OCCASION_LABELS,
+  GIFT_MESSAGE_PRESETS,
+  inferGiftMessageOccasion,
+  type GiftMessageOccasion,
+  type ShippingAddress,
+} from "@hr-ecom/shared";
 import { LeadCaptureInput } from "@/components/LeadCaptureInput";
 import { PhoneInput, buildPhoneValue } from "@/components/PhoneInput";
 import {
@@ -54,6 +61,29 @@ export function ShippingAddressForm({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [phoneCountry, setPhoneCountry] = useState(DEFAULT_COUNTRY_ISO);
   const [phoneLocal, setPhoneLocal] = useState("");
+  const [customDraft, setCustomDraft] = useState(() => {
+    const occasion = value.giftMessageOccasion ?? inferGiftMessageOccasion(value.senderMessage);
+    return occasion === "custom" ? (value.senderMessage ?? "") : "";
+  });
+  const selectedOccasion: GiftMessageOccasion =
+    value.giftMessageOccasion ?? inferGiftMessageOccasion(value.senderMessage);
+
+  useEffect(() => {
+    const occasion = value.giftMessageOccasion ?? inferGiftMessageOccasion(value.senderMessage);
+    if (occasion === "custom") setCustomDraft(value.senderMessage ?? "");
+  }, [value.giftMessageOccasion, value.senderMessage]);
+
+  const selectOccasion = (occasion: GiftMessageOccasion) => {
+    if (occasion === "custom") {
+      onChange({ ...value, giftMessageOccasion: "custom", senderMessage: customDraft });
+      return;
+    }
+    onChange({
+      ...value,
+      giftMessageOccasion: occasion,
+      senderMessage: GIFT_MESSAGE_PRESETS[occasion],
+    });
+  };
 
   useEffect(() => {
     const addresses = loadSavedAddresses();
@@ -109,6 +139,7 @@ export function ShippingAddressForm({
       // Keep sister/sender details across address picks
       senderName: value.senderName || address.senderName,
       senderMessage: value.senderMessage || address.senderMessage,
+      giftMessageOccasion: value.giftMessageOccasion || address.giftMessageOccasion,
     });
   };
 
@@ -120,6 +151,7 @@ export function ShippingAddressForm({
       phone: value.phone,
       senderName: value.senderName,
       senderMessage: value.senderMessage,
+      giftMessageOccasion: value.giftMessageOccasion,
     });
   };
 
@@ -223,23 +255,78 @@ export function ShippingAddressForm({
             required
             autoComplete="nickname"
           />
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Your Christmas Message
-            </label>
-            <textarea
-              value={value.senderMessage ?? ""}
-              onChange={(e) => update("senderMessage", e.target.value)}
-              required
-              rows={4}
-              maxLength={500}
-              placeholder="Write a Christmas note — it will appear on the shipping label"
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent text-sm leading-relaxed"
-            />
-            <p className="text-xs text-slate-500 mt-1">
-              Printed on the shipping label · {(value.senderMessage ?? "").length}/500
-            </p>
-          </div>
+          <fieldset>
+            <legend className="block text-sm font-medium text-slate-700 mb-2">Your Message</legend>
+            <div className="space-y-2">
+              {(
+                [
+                  ["christmas", GIFT_MESSAGE_PRESETS.christmas],
+                  ["new-year", GIFT_MESSAGE_PRESETS["new-year"]],
+                  ["valentines", GIFT_MESSAGE_PRESETS.valentines],
+                ] as const
+              ).map(([occasion, message]) => (
+                <label
+                  key={occasion}
+                  className={`flex gap-3 rounded-lg border px-3 py-2 cursor-pointer ${
+                    selectedOccasion === occasion
+                      ? "border-nav bg-nav/5"
+                      : "border-slate-200 bg-white"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="gift-message-occasion"
+                    className="mt-1"
+                    checked={selectedOccasion === occasion}
+                    onChange={() => selectOccasion(occasion)}
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-slate-800">
+                      {GIFT_MESSAGE_OCCASION_LABELS[occasion]}
+                    </span>
+                    <span className="block text-sm text-slate-600 mt-0.5">{message}</span>
+                  </span>
+                </label>
+              ))}
+              <label
+                className={`flex gap-3 rounded-lg border px-3 py-2 cursor-pointer ${
+                  selectedOccasion === "custom" ? "border-nav bg-nav/5" : "border-slate-200 bg-white"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="gift-message-occasion"
+                  className="mt-1"
+                  checked={selectedOccasion === "custom"}
+                  onChange={() => selectOccasion("custom")}
+                />
+                <span className="block text-sm font-medium text-slate-800">
+                  {GIFT_MESSAGE_OCCASION_LABELS.custom}
+                </span>
+              </label>
+            </div>
+            {selectedOccasion === "custom" && (
+              <div className="mt-3">
+                <textarea
+                  value={customDraft}
+                  onChange={(e) => {
+                    const next = e.target.value.slice(0, GIFT_MESSAGE_MAX_LENGTH);
+                    setCustomDraft(next);
+                    onChange({ ...value, giftMessageOccasion: "custom", senderMessage: next });
+                  }}
+                  required
+                  rows={4}
+                  maxLength={GIFT_MESSAGE_MAX_LENGTH}
+                  placeholder="Write your gift note — it will appear on the shipping label"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent text-sm leading-relaxed"
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Printed on the shipping label · {GIFT_MESSAGE_MAX_LENGTH - customDraft.length} characters
+                  remaining
+                </p>
+              </div>
+            )}
+          </fieldset>
           <LeadCaptureInput
             label="Recipient Name"
             value={value.name}

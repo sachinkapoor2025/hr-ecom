@@ -36,6 +36,7 @@ import {
   shippingStatusLabel,
 } from "@/lib/admin-utils";
 import { canDownloadShippingLabel, printShippingLabel } from "@/lib/shipping-label";
+import { GiftMessageNote } from "@/components/GiftMessageNote";
 import { ReviewWhatsAppManualSend } from "@/components/admin/ReviewWhatsAppManualSend";
 
 type AdminOrder = Order & {
@@ -309,6 +310,9 @@ export default function AdminOrderDetailPage() {
               : {}),
             ...(order?.shippingAddress.senderMessage
               ? { senderMessage: order.shippingAddress.senderMessage }
+              : {}),
+            ...(order?.shippingAddress.giftMessageOccasion
+              ? { giftMessageOccasion: order.shippingAddress.giftMessageOccasion }
               : {}),
           },
           ...(corrShipmentId ? { shipmentId: corrShipmentId } : {}),
@@ -759,11 +763,7 @@ export default function AdminOrderDetailPage() {
                 Gift from: <span className="font-semibold text-slate-800">{addr.senderName}</span>
               </p>
             )}
-            {addr.senderMessage && (
-              <p className="text-xs text-slate-600 italic mb-2 border-l-2 border-amber-300 pl-2 leading-relaxed">
-                “{addr.senderMessage}”
-              </p>
-            )}
+            <GiftMessageNote address={addr} className="text-xs mb-2" />
             {order.shipments && order.shipments.length > 1 ? (
               <div className="space-y-4">
                 <p className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-100 rounded-md px-2 py-1.5">

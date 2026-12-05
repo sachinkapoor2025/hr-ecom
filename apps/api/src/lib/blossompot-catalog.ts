@@ -2,7 +2,7 @@
  * BlossomPot flowers, cakes, hampers, and gift combos.
  * Creates the DynamoDB row on first product or cart view. Does not overwrite an existing row.
  */
-import { GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { categoryKeys, metaDescription, productKeys } from "@hr-ecom/shared";
 import catalogJson from "../data/blossompot-products.json";
 import { docClient, PRODUCTS_TABLE, now } from "./db";
@@ -53,6 +53,11 @@ const CATEGORIES: Record<string, { name: string; description: string; sortOrder:
 const products = (catalogJson as unknown as { products: CatalogProduct[] }).products ?? [];
 const bySlug = new Map(products.map((product) => [product.slug, product]));
 
+/** Keep the catalog price. `fixed-price` stops the cart from applying the Rakhi price cut. */
+export function catalogTags(tags?: string[]): string[] {
+  return [...new Set([...(tags ?? []), "blossompot", "fixed-price"])];
+}
+
 export function getBundledBlossompotProduct(slug: string): CatalogProduct | undefined {
   return bySlug.get(slug);
 }
@@ -97,7 +102,24 @@ export async function ensureBlossompotProductInDb(slug: string): Promise<Record<
   await ensureCategory(bundled.categorySlug, ts);
   const key = { PK: productKeys.pk(slug), SK: productKeys.sk() };
   const existing = await docClient.send(new GetCommand({ TableName: PRODUCTS_TABLE, Key: key }));
-  if (existing.Item) return existing.Item as Record<string, unknown>;
+  if (existing.Item) {
+    const row = existing.Item as Record<string, unknown>;
+    const tags = Array.isArray(row.tags) ? (row.tags as string[]) : [];
+    const sku = typeof row.sku === "string" ? row.sku : "";
+    const ours = tags.includes("blossompot") || sku.startsWith("BP-");
+    if (!ours) return row;
+    if (tags.includes("fixed-price") && tags.includes("blossompot")) return row;
+    const nextTags = catalogTags(tags);
+    await docClient.send(
+      new UpdateCommand({
+        TableName: PRODUCTS_TABLE,
+        Key: key,
+        UpdateExpression: "SET tags = :tags, updatedAt = :now",
+        ExpressionAttributeValues: { ":tags": nextTags, ":now": ts },
+      })
+    );
+    return { ...row, tags: nextTags, updatedAt: ts };
+  }
 
   const images = (bundled.images ?? []).slice(0, 4);
   const item = {
@@ -110,7 +132,7 @@ export async function ensureBlossompotProductInDb(slug: string): Promise<Record<
     images,
     sku: bundled.sku,
     inventory: bundled.inventory ?? 200,
-    tags: bundled.tags ?? ["blossompot"],
+    tags: catalogTags(bundled.tags),
     seoTitle: bundled.seoTitle,
     seoDescription: bundled.seoDescription,
     published: bundled.published !== false,

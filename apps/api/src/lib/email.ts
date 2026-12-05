@@ -15,6 +15,7 @@ import {
   withCurrentReviewCopy,
   buildReviewRequestEmailHtml,
   stripEmojis,
+  GIFT_MESSAGE_OCCASION_LABELS,
   type ReviewRequestSettings,
   type ReviewRequestTemplateVars,
 } from "@hr-ecom/shared";
@@ -557,6 +558,12 @@ function formatAddress(order: Order): string {
     a.country,
     a.phone ? `Phone: ${a.phone}` : null,
     a.email ? `Email: ${a.email}` : null,
+    a.senderName ? `Gift from: ${a.senderName}` : null,
+    a.senderMessage
+      ? `Gift message${
+          a.giftMessageOccasion ? ` (${GIFT_MESSAGE_OCCASION_LABELS[a.giftMessageOccasion]})` : ""
+        }: ${a.senderMessage}`
+      : null,
   ]
     .filter(Boolean)
     .join("\n");
@@ -619,7 +626,7 @@ Thank you for your order! Payment has been received.
 
 Order ID: ${order.orderId}
 Total: ${totalLabel}
-
+${order.shippingAddress?.senderMessage ? `\nGift message: ${order.shippingAddress.senderMessage}\n` : ""}
 We deliver to all 50 US states in 5–7 business days after dispatch.
 
 Questions? Reply to this email or WhatsApp us.
@@ -731,7 +738,7 @@ Thank you for your order! Payment has been received.
 
 Order ID: ${shortId}
 Total: ${total}
-
+${order.shippingAddress?.senderMessage ? `\nGift message: ${order.shippingAddress.senderMessage}\n` : ""}
 We deliver to all 50 US states in 5–7 business days after dispatch.${footer}`,
       };
     case ORDER_STATUS.ACCEPTED:

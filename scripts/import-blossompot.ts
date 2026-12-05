@@ -8,7 +8,7 @@
 import { readFileSync } from "fs";
 import { join, resolve } from "path";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { categoryKeys, metaDescription, productKeys } from "@hr-ecom/shared";
 
 const ENV = process.env.ENVIRONMENT ?? "prod";
@@ -35,6 +35,10 @@ type CatalogProduct = {
   widthIn?: number;
   heightIn?: number;
 };
+
+function catalogTags(tags?: string[]): string[] {
+  return [...new Set([...(tags ?? []), "blossompot", "fixed-price"])];
+}
 
 const CATEGORIES: Record<string, { name: string; description: string; sortOrder: number }> = {
   "orange-county-flowers": {
@@ -116,8 +120,37 @@ async function main() {
       })
     );
     if (existing.Item) {
-      skipped += 1;
-      console.log(`skip existing ${row.slug}`);
+      const tags = Array.isArray(existing.Item.tags) ? (existing.Item.tags as string[]) : [];
+      const ours = tags.includes("blossompot") || String(existing.Item.sku ?? "").startsWith("BP-");
+      if (!ours) {
+        skipped += 1;
+        console.log(`skip existing ${row.slug}`);
+        continue;
+      }
+      const inventory = typeof existing.Item.inventory === "number" ? existing.Item.inventory : 0;
+      const needsStock = inventory <= 0;
+      const needsTag = !tags.includes("fixed-price") || !tags.includes("blossompot");
+      const needsPublish = existing.Item.published === false;
+      if (!needsStock && !needsTag && !needsPublish) {
+        skipped += 1;
+        console.log(`skip existing ${row.slug}`);
+        continue;
+      }
+      await ddb.send(
+        new UpdateCommand({
+          TableName: PRODUCTS_TABLE,
+          Key: { PK: productKeys.pk(row.slug), SK: productKeys.sk() },
+          UpdateExpression: "SET inventory = :inventory, published = :published, tags = :tags, updatedAt = :now",
+          ExpressionAttributeValues: {
+            ":inventory": needsStock ? (row.inventory ?? 200) : inventory,
+            ":published": true,
+            ":tags": catalogTags(tags.length ? tags : row.tags),
+            ":now": ts,
+          },
+        })
+      );
+      inserted += 1;
+      console.log(`updated purchasable ${row.slug}`);
       continue;
     }
     await ddb.send(
@@ -133,7 +166,7 @@ async function main() {
           images,
           sku: row.sku,
           inventory: row.inventory ?? 200,
-          tags: row.tags ?? ["blossompot"],
+          tags: catalogTags(row.tags),
           seoTitle: row.seoTitle,
           seoDescription: row.seoDescription,
           published: row.published !== false,

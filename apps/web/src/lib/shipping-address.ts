@@ -76,6 +76,7 @@ export function emptyShippingAddress(): ShippingAddress {
     email: "",
     senderName: "",
     senderMessage: DEFAULT_SENDER_MESSAGE,
+    giftMessageOccasion: "christmas",
   };
 }
 

@@ -67,6 +67,7 @@ function withSender(
     country: "US",
     senderName: (primary.senderName ?? "").trim() || "Sender",
     senderMessage: (primary.senderMessage ?? "").trim() || DEFAULT_SENDER_MESSAGE,
+    giftMessageOccasion: primary.giftMessageOccasion ?? "christmas",
   };
 }
 

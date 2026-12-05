@@ -915,6 +915,8 @@ export async function correctOrderAddress(event: APIGatewayProxyEventV2) {
       parsed.data.shippingAddress.senderName?.trim() || previous.senderName,
     senderMessage:
       parsed.data.shippingAddress.senderMessage?.trim() || previous.senderMessage,
+    giftMessageOccasion:
+      parsed.data.shippingAddress.giftMessageOccasion || previous.giftMessageOccasion,
   };
   const timestamp = now();
   const note = `Address corrected to: ${formatAddressForNote(nextAddress)}`;
