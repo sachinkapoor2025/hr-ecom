@@ -26,7 +26,7 @@ export function GiftsToUsaSection({ cards }: { cards: readonly UsaGiftCard[] }) 
                       src={card.imageSrc}
                       alt={card.imageAlt}
                       fill
-                      className="object-contain p-6"
+                      className="h-full w-full object-cover object-center"
                       sizes="(min-width: 768px) 30vw, 100vw"
                     />
                   ) : (

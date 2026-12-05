@@ -150,11 +150,6 @@ export function GoogleReviews({ data, hideHeader = false }: GoogleReviewsProps) 
           ))}
         </div>
 
-        {data.source === "fallback" && !data.mapsUrl ? (
-          <p className="mt-4 text-xs text-slate-400">
-            Showing recent customer stories. Add Google Place credentials to load live Google reviews.
-          </p>
-        ) : null}
       </div>
     </section>
   );

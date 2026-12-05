@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { resolveImageUrls } from "@/lib/images";
 import {
+  limitProductGallery,
   productImageVariantUrl,
   selectDisplayableProductImages,
   type SizedProductImage,
@@ -74,7 +75,7 @@ export function ProductImageGallery({ images, alt }: ProductImageGalleryProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const isDesktop = useDesktopHoverZoom();
 
-  const resolved = useMemo(() => resolveImageUrls(images), [images]);
+  const resolved = useMemo(() => limitProductGallery(resolveImageUrls(images)), [images]);
   // Show the full list immediately so multi-image PDPs never look like a single photo
   // while size filtering runs (or if remote probes fail).
   const imgs = displayImgs.length > 0 ? displayImgs : resolved;

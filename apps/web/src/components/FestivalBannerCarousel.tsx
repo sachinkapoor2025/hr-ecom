@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,6 +16,7 @@ export type FestivalBanner = {
 export function FestivalBannerCarousel({ banners }: { banners: readonly FestivalBanner[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const swipe = useRef<{ x: number; y: number; swiped: boolean; id: number } | null>(null);
 
   const goTo = useCallback(
     (next: number) => {
@@ -36,11 +37,37 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
 
   return (
     <section
-      className="relative w-full bg-white px-4 sm:px-6"
+      className="relative w-full touch-pan-y bg-white px-4 sm:px-6"
       aria-roledescription="carousel"
       aria-label="Seasonal gifts"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onPointerDown={(event) => {
+        if (banners.length <= 1 || !event.isPrimary) return;
+        swipe.current = { x: event.clientX, y: event.clientY, swiped: false, id: event.pointerId };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setPaused(true);
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current;
+        setPaused(false);
+        if (!start || start.id !== event.pointerId || banners.length <= 1) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+        start.swiped = true;
+        goTo(dx < 0 ? index + 1 : index - 1);
+      }}
+      onPointerCancel={() => {
+        setPaused(false);
+        if (swipe.current) swipe.current.swiped = false;
+      }}
+      onClickCapture={(event) => {
+        if (!swipe.current?.swiped) return;
+        event.preventDefault();
+        event.stopPropagation();
+        swipe.current.swiped = false;
+      }}
     >
       <Link
         href={banner.href}
@@ -69,7 +96,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
             type="button"
             aria-label="Next banner"
             onClick={() => goTo(index + 1)}
-            className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#183a68] shadow-md sm:right-4 sm:h-11 sm:w-11"
+            className="absolute right-14 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#183a68] shadow-md sm:right-16 sm:h-11 sm:w-11"
           >
             <span aria-hidden>›</span>
           </button>

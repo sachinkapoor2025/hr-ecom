@@ -52,13 +52,18 @@ type PricedProduct = {
   currency: "USD" | "INR";
   vendorSlug?: string;
   categorySlug?: string;
+  tags?: string[];
 };
 
 /** Same unit price add-to-cart stores, so a later price edit replaces a stale cart snapshot. */
 function sellingUnitPrice(product: PricedProduct): number {
+  const category = product.categorySlug ?? "";
   const skipCompetitive =
     Boolean(product.vendorSlug) ||
-    product.categorySlug === "rakhi-hampers" ||
+    category === "rakhi-hampers" ||
+    category === "gift-combos" ||
+    category.startsWith("orange-county-") ||
+    (product.tags ?? []).includes("blossompot") ||
     productUsesFixedStorefrontPrice(product);
   if (isFlashComboProduct(product.slug)) return flashComboUnitPriceUsd();
   return skipCompetitive

@@ -1,0 +1,33 @@
+name: Rename Luxury Bloom Vase Hamper
+
+# Sets the live product name and page title. The slug is unchanged.
+on:
+  push:
+    branches:
+      - dev
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  rename:
+    if: ${{ contains(github.event.head_commit.message, 'Rename Luxury Bloom Vase Hamper') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @hr-ecom/shared
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Update the live product title
+        env:
+          ENVIRONMENT: prod
+        run: npx tsx scripts/rename-luxury-bloom.ts

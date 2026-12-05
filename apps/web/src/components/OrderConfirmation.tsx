@@ -7,6 +7,7 @@ import { TrustBadges } from "@/components/TrustBadges";
 import { VariantImg } from "@/components/VariantImg";
 import { carrierTrackingUrl } from "@/lib/tracking-url";
 import { OrderFulfillmentTimeline } from "@/components/OrderFulfillmentTimeline";
+import { GiftMessageNote } from "@/components/GiftMessageNote";
 import { badgeClass } from "@/lib/order-status";
 import {
   displayOrderRef,
@@ -296,6 +297,12 @@ export function OrderConfirmation({ order, paid, notice }: OrderConfirmationProp
               )}
             </div>
           )}
+
+          {addr?.senderMessage ? (
+            <div className="border-t border-slate-100 px-5 sm:px-6 py-4">
+              <GiftMessageNote address={addr} />
+            </div>
+          ) : null}
 
           {/* Shipping address(es) */}
           {order.shipments && order.shipments.length > 1 ? (

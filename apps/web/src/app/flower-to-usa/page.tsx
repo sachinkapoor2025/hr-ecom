@@ -1,5 +1,6 @@
 import { GiftTypeCatalog, giftTypeMetadata, giftTypeProducts } from "@/components/GiftTypeCatalog";
 import { flowersPageCopy } from "@/lib/content/gift-type-pages";
+import { applyLiveProductNames } from "@/lib/product-loader";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -12,6 +13,11 @@ export const metadata = giftTypeMetadata({
   keywords: "send flowers to USA, flower delivery USA, flowers to USA from India",
 });
 
-export default function FlowersPage() {
-  return <GiftTypeCatalog copy={flowersPageCopy} products={giftTypeProducts("orange-county-flowers")} />;
+export default async function FlowersPage() {
+  return (
+    <GiftTypeCatalog
+      copy={flowersPageCopy}
+      products={await applyLiveProductNames(giftTypeProducts("orange-county-flowers"))}
+    />
+  );
 }

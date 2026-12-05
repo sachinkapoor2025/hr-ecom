@@ -34,12 +34,38 @@ export const shippingAddressSchema = z.object({
   email: z.string().email(),
   /** Buyer name — shown on the shipping label so the recipient knows who sent the gift. */
   senderName: z.string().trim().max(80).optional(),
-  /** Personal note — printed on the shipping label. */
+  /** Personal note — printed on the shipping label. Only the selected message is stored. */
   senderMessage: z.string().trim().max(500).optional(),
+  /** Which gift-message option the customer chose. */
+  giftMessageOccasion: z.enum(["christmas", "new-year", "valentines", "custom"]).optional(),
 });
 
-export const DEFAULT_SENDER_MESSAGE =
-  "Wishing you a Merry Christmas and a warm holiday season. May your home be full of joy, and may this gift remind you that you are loved.";
+export const GIFT_MESSAGE_MAX_LENGTH = 500;
+
+export const GIFT_MESSAGE_PRESETS = {
+  christmas: "Merry Christmas! Wishing you joy, love, and happiness this festive season.",
+  "new-year": "Happy New Year! May this year bring you happiness, success, and beautiful memories.",
+  valentines: "Happy Valentine's Day! Sending you love and warm wishes on this special day.",
+} as const;
+
+export const GIFT_MESSAGE_OCCASION_LABELS = {
+  christmas: "Christmas Message",
+  "new-year": "New Year Message",
+  valentines: "Valentine's Day Message",
+  custom: "Write Your Own Message",
+} as const;
+
+export type GiftMessageOccasion = keyof typeof GIFT_MESSAGE_OCCASION_LABELS;
+
+export function inferGiftMessageOccasion(message: string | undefined | null): GiftMessageOccasion {
+  const trimmed = (message ?? "").trim();
+  for (const key of ["christmas", "new-year", "valentines"] as const) {
+    if (trimmed === GIFT_MESSAGE_PRESETS[key]) return key;
+  }
+  return trimmed ? "custom" : "christmas";
+}
+
+export const DEFAULT_SENDER_MESSAGE = GIFT_MESSAGE_PRESETS.christmas;
 
 export const checkoutShippingAddressSchema = shippingAddressSchema.extend({
   email: emailAddressSchema,

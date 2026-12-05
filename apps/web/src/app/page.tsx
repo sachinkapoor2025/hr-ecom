@@ -14,8 +14,9 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "@/lib/catalog-fallback";
-import { loadProducts } from "@/lib/product-loader";
+import { applyLiveProductNames, loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
+import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
@@ -55,7 +56,7 @@ export default async function HomePage() {
 
   const sections = await loadStorefrontSections();
 
-  const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
+  const newGifts = await applyLiveProductNames(loadPicturedOrangeCountyOccasionProducts("storefront"));
   const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
   const christmasGift = giftFor("orange-county-hampers");
   const newYearGift = giftFor("orange-county-cakes");
@@ -101,26 +102,26 @@ export default async function HomePage() {
           {
             id: "christmas",
             href: "/christmas-gifts-to-usa",
-            imageSrc: "/banners/banner-christmas-celebrate.jpg",
-            imageAlt: "Celebrate Christmas with Thoughtful Gifts. Spread joy, love, and festive cheer.",
+            imageSrc: "/banners/banner-merry-christmas.jpg",
+            imageAlt: "Merry Christmas. Spread joy, love and warm wishes. Celebrate the season with flowers, cakes and gifts.",
             width: 1024,
             height: 341,
           },
           {
             id: "new-year",
             href: "/new-year-gifts-to-usa",
-            imageSrc: "/banners/banner-new-year-gifts.jpg",
-            imageAlt: "Happy New Year. Start the New Year with thoughtful gifts for your loved ones.",
+            imageSrc: "/banners/banner-welcome-new-year.jpg",
+            imageAlt: "Welcome. Celebrate the New Year with special gifts.",
             width: 1024,
             height: 341,
           },
           {
             id: "valentines",
             href: "/valentines-day-gifts-to-usa",
-            imageSrc: "/banners/banner-valentines-special.jpg",
-            imageAlt: "Valentine's Day Special Gifts. Express your love with thoughtful gifts.",
+            imageSrc: "/banners/banner-happy-valentines.jpg",
+            imageAlt: "Happy Valentine's Day. Make this Valentine's special with thoughtful gifts.",
             width: 1024,
-            height: 341,
+            height: 512,
           },
         ]}
       />
@@ -158,6 +159,13 @@ export default async function HomePage() {
           products={section.products}
         />
       ))}
+      <HomeProductTypeSection
+        id="home-combos"
+        title="Combo Products"
+        href="/combos"
+        products={blossompotProductsByCategory("gift-combos")}
+        showViewAll
+      />
       {homeSections.map((section) => (
         <HomeProductTypeSection
           key={section.id}

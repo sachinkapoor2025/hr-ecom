@@ -13,6 +13,13 @@ import { getCategoryPageSeo } from "@/lib/content/category-seo";
 import { isFestiveCategorySlug, type Product } from "@hr-ecom/shared";
 import { categoryMetaKeywords } from "@/lib/content/seo-catalog";
 
+const CATEGORY_LANDING: Record<string, { href: string; label: string }> = {
+  "orange-county-flowers": { href: "/flower-to-usa", label: "Flowers" },
+  "orange-county-cakes": { href: "/cakes-to-usa", label: "Cakes" },
+  "orange-county-hampers": { href: "/hampers-to-usa", label: "Hampers" },
+  "gift-combos": { href: "/combos", label: "Combo Products" },
+};
+
 function categoryBreadcrumbLabel(categorySlug: string): string {
   const seo = getCategoryPageSeo(categorySlug);
   if (seo?.h1) {
@@ -36,7 +43,9 @@ function productSearchKeywords(product: Product): string {
   const festive = festiveSlug ? categoryMetaKeywords(festiveSlug) : undefined;
   const parts = [product.name, ...(product.tags ?? [])];
   if (festive) parts.push(festive);
-  if (!isFestiveCategorySlug(product.categorySlug)) parts.push("send rakhi to USA");
+  const giftCategory =
+    product.categorySlug === "gift-combos" || product.categorySlug.startsWith("orange-county-");
+  if (!isFestiveCategorySlug(product.categorySlug) && !giftCategory) parts.push("send rakhi to USA");
   parts.push("UsaRakhi");
   return parts.filter(Boolean).join(", ");
 }
@@ -68,8 +77,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await loadProduct(slug);
   if (!p) return { title: "Product" };
 
+  const savedTitle = p.seoTitle?.trim();
+  const title = savedTitle && p.name && savedTitle.startsWith(p.name) ? savedTitle : p.name;
+
   return productPageMetadata({
-    title: p.seoTitle ?? p.name,
+    title,
     seoDescription: p.seoDescription,
     description: p.description,
     path: `/products/${slug}`,
@@ -87,11 +99,12 @@ export default async function ProductPage({ params }: Props) {
 
   const relatedProducts = await loadRelatedProducts(product.categorySlug, product.slug);
 
-  const categoryLabel = categoryBreadcrumbLabel(product.categorySlug);
+  const landing = CATEGORY_LANDING[product.categorySlug];
+  const categoryLabel = landing?.label ?? categoryBreadcrumbLabel(product.categorySlug);
   const crumbs = [
     { label: "Home", href: "/" },
     { label: "Shop", href: "/products" },
-    { label: categoryLabel, href: categoryHref(product.categorySlug) },
+    { label: categoryLabel, href: landing?.href ?? categoryHref(product.categorySlug) },
     { label: product.name },
   ];
 

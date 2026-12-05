@@ -15,6 +15,7 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "./catalog-fallback";
+import { getBlossompotProduct, loadBlossompotProducts } from "./blossompot-catalog";
 import {
   getOrangeCountyOccasionProduct,
   isChristmasNewYearOnlyProduct,
@@ -86,6 +87,11 @@ export async function loadProduct(slug: string): Promise<Product | null> {
       return sanitizePublicProductCopy(occasion);
     }
 
+    const blossompot = getBlossompotProduct(slug);
+    if (blossompot && (isProductMissingError(err) || process.env.NODE_ENV !== "production")) {
+      return sanitizePublicProductCopy(blossompot);
+    }
+
     const catalog = getCatalogProduct(slug);
     if (catalog && (allowCatalogFallback(catalog) || isProductMissingError(err))) {
       if (isRakhiSeasonPaused(catalog)) return null;
@@ -112,7 +118,7 @@ export function searchStorefrontProducts(query: string): Product[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [];
   const bySlug = new Map<string, Product>();
-  for (const product of [...getCatalogProducts(), ...loadOrangeCountyOccasionProducts()]) {
+  for (const product of [...getCatalogProducts(), ...loadOrangeCountyOccasionProducts(), ...loadBlossompotProducts()]) {
     if (product.published === false || isRakhiSeasonPaused(product)) continue;
     const haystack = productSearchHaystack(product);
     if (!terms.every((term) => haystack.includes(term))) continue;
@@ -127,6 +133,31 @@ function isOrangeCountyOccasionCategory(category?: string): boolean {
     category === "orange-county-hampers" ||
     category === "orange-county-cakes"
   );
+}
+
+/**
+ * Flower, cake, and hamper grids are built from the bundled catalog.
+ * Keep an admin rename, which is stored on the live product, on those cards.
+ */
+export async function applyLiveProductNames(products: Product[]): Promise<Product[]> {
+  const categories = [
+    ...new Set(products.map((product) => product.categorySlug).filter((slug): slug is string => Boolean(slug))),
+  ];
+  const live = new Map<string, Product>();
+  await Promise.all(
+    categories.map(async (category) => {
+      try {
+        for (const product of await loadProducts({ category })) live.set(product.slug, product);
+      } catch {
+        /* The catalog name stays when the product list cannot be loaded. */
+      }
+    })
+  );
+  return products.map((product) => {
+    const current = live.get(product.slug);
+    if (!current?.name) return product;
+    return { ...product, name: current.name };
+  });
 }
 
 /** Shared list loader — same API + cache policy as `loadProduct` (PDP). */

@@ -34,7 +34,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
         "Christmas arrangements such as Christmas Cottage Charm, Crimson Christmas and Peppermint Striped Stargazer Lilies.",
       ],
       afterItems: [
-        "Open an arrangement before you add it to the cart. The product page lists the flowers, whether a vase is included and whether the arrangement is fresh or a lasting display. Luxury Bloom Vase Hamper is labelled (Not Real) because it is an artificial arrangement.",
+        "Open an arrangement before you add it to the cart. The product page lists the flowers, whether a vase is included and whether the arrangement is fresh or a lasting display. Luxury Bloom Vase Hamper (Artificial flower) is an artificial arrangement.",
       ],
     },
     {
@@ -73,7 +73,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
     },
     {
       q: "Are all of the flowers fresh?",
-      a: "Read the product name and description. Luxury Bloom Vase Hamper (Not Real) is an artificial arrangement, and other listings describe the flowers in that bouquet.",
+      a: "Read the product name and description. Luxury Bloom Vase Hamper (Artificial flower) is an artificial arrangement, and other listings describe the flowers in that bouquet.",
     },
     {
       q: "Will my bouquet look exactly like the photo?",
@@ -271,7 +271,7 @@ export const homePageArticle = {
       ],
       items: [
         "Flowers: everyday bouquets, bright seasonal arrangements, flowers with chocolate and Christmas arrangements.",
-        "Cakes: cheesecakes, red velvet, carrot cake, tiramisu and brownie cake. If a celebration needs one, you can order cakes to USA with Next Day, 2nd Day or Saturday Next Day delivery chosen at checkout.",
+        "Cakes: cheesecakes, red velvet, carrot cake, tiramisu, and brownie cake. At checkout you choose how that cake is delivered: the next business day, the second business day, or the next Saturday. The shipping price for the option you select is shown before you pay, and a specific calendar date is not guaranteed.",
         "Hampers: gourmet baskets, chocolate boxes and festive collections that arrive packed and ready to share.",
       ],
     },
@@ -306,7 +306,7 @@ export const homePageArticle = {
     },
     {
       q: "How long does delivery in the USA take?",
-      a: "Flowers and hampers are in transit for about 5 business days after the order leaves our team. Cakes use the delivery method you choose at checkout: Next Day, 2nd Day or Saturday Next Day. We do not guarantee a specific calendar date.",
+      a: "Flowers and hampers are in transit for about 5 business days after the order leaves our team. For a cake, checkout lets you choose next-business-day delivery, second-business-day delivery, or delivery on the next Saturday. The price of that option is shown before you pay. We do not guarantee a specific calendar date.",
     },
     {
       q: "Will the recipient have to pay customs or import duty?",

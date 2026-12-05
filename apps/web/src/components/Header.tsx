@@ -9,7 +9,6 @@ import {
   navItems,
   locationMenuLinks,
   cityNavHref,
-  rakhiSetsMenu,
   valentinesWeek,
   valentinesWeekHref,
   whatsappChatUrl,
@@ -187,93 +186,6 @@ function ValentinesMenu({
   );
 }
 
-function RakhiSetsMenu({
-  active,
-  onNavigate,
-}: {
-  active: boolean;
-  onNavigate?: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const pinned = useRef(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
-
-  const placeMenu = () => {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setMenuPos({ top: rect.bottom, left: rect.left });
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    placeMenu();
-    window.addEventListener("resize", placeMenu);
-    window.addEventListener("scroll", placeMenu, true);
-    return () => {
-      window.removeEventListener("resize", placeMenu);
-      window.removeEventListener("scroll", placeMenu, true);
-    };
-  }, [open]);
-
-  return (
-    <div
-      className="relative shrink-0"
-      onMouseEnter={() => {
-        placeMenu();
-        setOpen(true);
-      }}
-      onMouseLeave={() => {
-        if (pinned.current) return;
-        setOpen(false);
-      }}
-    >
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => {
-          placeMenu();
-          if (pinned.current && open) {
-            pinned.current = false;
-            setOpen(false);
-            return;
-          }
-          pinned.current = true;
-          setOpen(true);
-        }}
-        aria-expanded={open}
-        aria-haspopup="true"
-        className={`inline-flex shrink-0 items-center justify-center gap-1 rounded-full px-1.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition xl:px-2.5 xl:text-sm ${
-          active || open ? "bg-white text-primary" : "text-white hover:bg-white/15"
-        }`}
-      >
-        {rakhiSetsMenu.label}
-        <span className={`text-xs transition-transform ${open ? "rotate-180" : ""}`}>▼</span>
-      </button>
-      {open && (
-        <div className="fixed z-[100] pt-1.5" style={{ top: menuPos.top, left: menuPos.left }}>
-          <div className="min-w-[220px] rounded-lg border border-slate-200 bg-white py-1 shadow-xl">
-            {rakhiSetsMenu.items.map((item) => (
-              <Link
-                key={item.category}
-                href={item.href}
-                className="block px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-nav whitespace-nowrap"
-                onClick={() => {
-                  pinned.current = false;
-                  setOpen(false);
-                  onNavigate?.();
-                }}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function BurgerIcon() {
   return (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -380,7 +292,6 @@ export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [citiesOpen, setCitiesOpen] = useState(false);
-  const [rakhiSetsOpen, setRakhiSetsOpen] = useState(false);
   const [valentinesOpen, setValentinesOpen] = useState(false);
 
   const isActive = (href: string, category?: string) => {
@@ -394,19 +305,15 @@ export function Header() {
     return pathname.startsWith(href.split("?")[0]) && href !== "/";
   };
 
-  const isRakhiSetsActive = rakhiSetsMenu.items.some((item) => isActive(item.href, item.category));
-
   const closeMenu = () => {
     setMenuOpen(false);
     setCitiesOpen(false);
-    setRakhiSetsOpen(false);
     setValentinesOpen(false);
   };
 
   useEffect(() => {
     setMenuOpen(false);
     setCitiesOpen(false);
-    setRakhiSetsOpen(false);
     setValentinesOpen(false);
   }, [pathname, activeCategory]);
 
@@ -511,11 +418,6 @@ export function Header() {
                   </Link>
                 );
               }
-              if (item.href === "/raksha-bandhan") {
-                return (
-                  <RakhiSetsMenu key={item.href} active={isRakhiSetsActive || active} />
-                );
-              }
               if (item.href === "/valentines-day-gifts-to-usa") {
                 return <ValentinesMenu key={item.href} active={active} />;
               }
@@ -570,45 +472,6 @@ export function Header() {
                     >
                       {item.label}
                     </Link>
-                  );
-                }
-                if (item.href === "/raksha-bandhan") {
-                  return (
-                    <div key={item.href}>
-                      <button
-                        type="button"
-                        onClick={() => setRakhiSetsOpen((v) => !v)}
-                        aria-expanded={rakhiSetsOpen}
-                        className={`w-full flex items-center justify-between rounded-lg px-4 py-3 text-sm font-semibold ${
-                          isRakhiSetsActive || isActive(item.href) || rakhiSetsOpen
-                            ? "bg-nav text-white"
-                            : "text-primary hover:bg-blue-50 hover:text-nav"
-                        }`}
-                      >
-                        {rakhiSetsMenu.label}
-                        <span className={`text-xs transition-transform ${rakhiSetsOpen ? "rotate-180" : ""}`}>
-                          ▼
-                        </span>
-                      </button>
-                      {rakhiSetsOpen && (
-                        <div className="mt-1 ml-2 border-l-2 border-slate-100 pl-2 space-y-1">
-                          {rakhiSetsMenu.items.map((setItem) => (
-                            <Link
-                              key={setItem.category}
-                              href={setItem.href}
-                              onClick={closeMenu}
-                              className={`block rounded-lg px-4 py-2.5 text-sm ${
-                                isActive(setItem.href, setItem.category)
-                                  ? "bg-blue-50 text-nav font-semibold"
-                                  : "text-slate-700 hover:bg-blue-50 hover:text-nav"
-                              }`}
-                            >
-                              {setItem.label}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
                   );
                 }
                 if (item.href === "/valentines-day-gifts-to-usa") {
