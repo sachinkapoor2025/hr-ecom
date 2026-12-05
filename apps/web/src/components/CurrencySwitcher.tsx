@@ -77,7 +77,7 @@ export function CurrencySwitcher() {
 
   return (
     <div
-      className="fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-md shadow-lg pointer-events-auto md:flex"
+      className="fixed right-0 top-1/3 z-30 flex -translate-y-1/2 flex-col overflow-hidden rounded-l-md shadow-lg pointer-events-auto md:top-1/2"
       role="group"
       aria-label="Currency switcher"
     >

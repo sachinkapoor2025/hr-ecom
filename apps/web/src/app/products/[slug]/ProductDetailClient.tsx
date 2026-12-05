@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { AddToCartControl } from "@/components/AddToCartControl";
-import { ProductAddonsPicker } from "@/components/ProductAddonsPicker";
 import { ProductImageGallery } from "@/components/ProductImageGallery";
 import { SoldOutStamp } from "@/components/SoldOutStamp";
 import { WishlistButton } from "@/components/WishlistButton";
@@ -27,14 +26,9 @@ import {
   LOW_STOCK_THRESHOLD,
   isFastSelling,
   getUnitsSold,
-  estimatedDeliveryLabel,
-  selectedAddonsUsdTotal,
   isFlashComboProduct,
   isFlashComboSaleActive,
   flashComboSaleEndsAt,
-  productAllowsAddons,
-  USARAKHI_STOCK_SHORTAGE_NOTE,
-  shouldShowUsarakhiStockShortageNote,
 } from "@hr-ecom/shared";
 import { ProductCareAccordions } from "@/components/ProductCareAccordions";
 import type { Product, ProductAddonSelection } from "@hr-ecom/shared";
@@ -133,16 +127,12 @@ export function ProductDetailClient({
   const [tab, setTab] = useState<Tab>("description");
   const [productUrl, setProductUrl] = useState("");
   const [galleryImages, setGalleryImages] = useState(product.images ?? []);
-  const [addons, setAddons] = useState<ProductAddonSelection[]>([]);
+  const addons: ProductAddonSelection[] = [];
   const productFaqs = faqsForProduct(product.categorySlug);
 
   useEffect(() => {
     setGalleryImages(product.images ?? []);
   }, [product.slug, product.images]);
-
-  useEffect(() => {
-    setAddons([]);
-  }, [product.slug]);
 
   useEffect(() => {
     trackProductView({
@@ -173,14 +163,7 @@ export function ProductDetailClient({
   }, [product.slug]);
 
   const price = format(product.price, product.currency);
-  const addonsUsdTotal = selectedAddonsUsdTotal(addons);
-  /** Add-on catalog is USD; show combined display when shopper has extras selected. */
-  const displayTotal =
-    addonsUsdTotal > 0 && product.currency === "USD"
-      ? format(product.price + addonsUsdTotal, product.currency)
-      : addonsUsdTotal > 0
-        ? format(product.price, product.currency)
-        : price;
+  const displayTotal = price;
   const comparePrice =
     product.compareAtPrice && product.compareAtPrice > product.price
       ? format(product.compareAtPrice, product.currency)
@@ -195,8 +178,6 @@ export function ProductDetailClient({
   const cartQuantity =
     cart?.items.filter((i) => i.productSlug === product.slug).reduce((s, i) => s + i.quantity, 0) ?? 0;
   const inCart = cartQuantity > 0;
-  const showAddons = product.allowsAddons === true && productAllowsAddons(product);
-  const showStockShortageNote = shouldShowUsarakhiStockShortageNote(product);
   const lowStock = product.inventory > 0 && product.inventory <= LOW_STOCK_THRESHOLD;
   const fastSelling = isFastSelling(product);
   const unitsSold = getUnitsSold(product);
@@ -250,11 +231,6 @@ export function ProductDetailClient({
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
             {comparePrice && <span className="text-lg text-slate-400 line-through">{comparePrice}</span>}
             <span className="text-2xl sm:text-3xl font-bold text-primary">{displayTotal}</span>
-            {addonsUsdTotal > 0 && product.currency === "USD" ? (
-              <span className="text-sm text-slate-500">
-                includes +{format(addonsUsdTotal, "USD")} add-ons
-              </span>
-            ) : null}
             {discount !== null && product.inventory > 0 && (
               <span className="text-sm font-semibold text-green-600">{discount}% OFF</span>
             )}
@@ -277,25 +253,7 @@ export function ProductDetailClient({
             </p>
           )}
 
-          {showStockShortageNote ? (
-            <div
-              className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-3 text-sm text-slate-900"
-              role="note"
-            >
-              <p className="font-bold text-primary">Chocolate substitution</p>
-              <p className="mt-1 leading-snug font-medium">{USARAKHI_STOCK_SHORTAGE_NOTE}</p>
-            </div>
-          ) : null}
           <TrustBadges variant="compact" omitDelivery className="mb-5" />
-
-          {showAddons ? (
-            <ProductAddonsPicker
-              selected={addons}
-              onChange={setAddons}
-              productSlug={product.slug}
-              className="mb-4"
-            />
-          ) : null}
 
           <ProductCareAccordions product={product} />
 

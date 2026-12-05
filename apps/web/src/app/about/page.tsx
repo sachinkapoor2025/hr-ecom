@@ -1,65 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { isRakhiContentHidden } from "@hr-ecom/shared";
-import { publicSiteDescription, site } from "@/lib/site";
+import { site } from "@/lib/site";
 import { aboutPageJsonLd, pageMetadata } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export function generateMetadata(): Metadata {
-  const hidden = isRakhiContentHidden();
   return pageMetadata({
-    title: hidden
-      ? "About UsaRakhi — Diwali & Bhai Dooj Gifts | Ships From Within America"
-      : "About UsaRakhi — Top USA Rakhi Delivery | Ships From Within America",
-    description: hidden
-      ? publicSiteDescription()
-      : "UsaRakhi.com — highly recommended for sending Rakhi to USA. Domestic US fulfillment, standard 5–7 day delivery, gift combos with chocolates. Sisters worldwide trust us for Raksha Bandhan.",
+    title: "About UsaRakhi — Send Flowers, Cakes, and Gift Hampers to the USA",
+    description:
+      "UsaRakhi helps you send flowers, cakes, gift hampers, chocolates, and festive gifts to family and friends across the USA. Order online and we deliver inside the United States.",
     path: "/about",
   });
 }
 
 export default function AboutPage() {
-  if (isRakhiContentHidden()) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <PageBreadcrumb current="About" />
-        <h1 className="text-3xl font-bold text-primary mb-6">About {site.name}</h1>
-        <div className="space-y-6 text-slate-700 leading-relaxed">
-          <p>
-            <strong>{site.name}</strong> ({site.domain}) sends Diwali and Bhai Dooj gift hampers to addresses across
-            the United States. Sweets, dry fruits, chocolates, and pooja sets ship from within America.
-          </p>
-          <p>
-            Order from India, the UK, Canada, or anywhere else. Pay in INR or USD, enter a US delivery address, and we ship domestically. Standard USA delivery is 5 business days, with free shipping. Orange County products ship free.
-          </p>
-          <h2 className="text-xl font-bold text-primary pt-4">What you can send</h2>
-          <ul className="list-disc list-inside space-y-2">
-            <li>Diwali gift combos and pooja sets</li>
-            <li>Bhai Dooj gift boxes</li>
-            <li>Sweet, dry fruit, and chocolate hampers</li>
-            <li>Secure payments via Razorpay (USD and INR) and Stripe (USD)</li>
-          </ul>
-          <h2 className="text-xl font-bold text-primary pt-4">How an order works</h2>
-          <p>
-            Choose a finished hamper. The product name and the included list are what gets packed — UsaRakhi does
-            not assemble a custom box. At checkout, enter the recipient&apos;s full United States address, including
-            city, state, and ZIP. Pay in INR or USD with Razorpay, or pay in USD with Stripe. Card numbers are not stored on
-            this site.
-          </p>
-          <h2 className="text-xl font-bold text-primary pt-4">Shipping and support</h2>
-          <p>
-            Gifts ship from within the United States, so they are not held in international customs. Standard delivery
-            is 5 business days. Free Shipping applies, and Orange County products ship free.
-            Details are on the shipping page. If a box arrives damaged or is not what you ordered, write within 48 hours with the order number and
-            photos. The returns page explains that process.
-          </p>
-          <p>
-            {site.name} is operated by Divit Global Ventures (DGV) with a California fulfillment team. Questions: WhatsApp {site.whatsappDisplay}, email {site.supportEmail}, or the contact page. Read customer reviews from recent deliveries, or use the Press kit for media requests.
-          </p>
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <PageBreadcrumb current="About" />
@@ -67,45 +22,117 @@ export default function AboutPage() {
       <h1 className="text-3xl font-bold text-primary mb-6">About {site.name}</h1>
       <div className="space-y-6 text-slate-700 leading-relaxed">
         <p>
-          <strong>{site.name}</strong> ({site.domain}) is a dedicated online Rakhi store built for one purpose: helping
-          sisters send Rakhi to brothers across the United States — reliably, beautifully, and on time for Raksha
-          Bandhan.
+          <strong>{site.name}</strong> ({site.domain}) is an online gifting service for people who want to send
+          something thoughtful to a loved one in the United States. You can order for family, friends, siblings,
+          partners, and anyone else you care about, whether you are in the USA or ordering from another country.
         </p>
         <p>
-          Whether you live in India, the UK, Canada, Australia, or anywhere else while your brother is in California,
-          New York, Texas, or any US state, we make the festival feel close. You order online; we ship{" "}
-          <strong>domestically within America</strong> — 5–7 business days nationwide
-          — with no customs delays for your brother.
+          Choose a gift, enter the recipient&apos;s United States address, and pay in USD or INR. The gift is packed
+          in the United States and shipped as a domestic parcel, so your recipient does not clear an international
+          customs shipment. Most flowers and hampers are in transit for about 5 business days after the order leaves
+          our team. Cake orders let you choose next-business-day, second-business-day, or next-Saturday delivery at
+          checkout, and the price of that option is shown before you pay.
         </p>
-        <h2 className="text-xl font-bold text-primary pt-4">Why sisters recommend UsaRakhi</h2>
+
+        <h2 className="text-xl font-bold text-primary pt-4">Gifts you can send</h2>
         <ul className="list-disc list-inside space-y-2">
-          <li>Domestic US fulfillment — ships from within the USA (no international customs for recipient)</li>
-          <li>Standard USA delivery · 5 business days · Free Shipping</li>
+          <li>
+            <Link href="/flower-to-usa" className="text-nav hover:underline">
+              Flowers
+            </Link>{" "}
+            — bouquets and seasonal arrangements delivered to a US doorstep
+          </li>
+          <li>
+            <Link href="/cakes-to-usa" className="text-nav hover:underline">
+              Cakes
+            </Link>{" "}
+            — celebration cakes, with the delivery option and shipping price shown at checkout
+          </li>
+          <li>
+            <Link href="/hampers-to-usa" className="text-nav hover:underline">
+              Gift hampers
+            </Link>{" "}
+            — gourmet baskets and ready-to-share collections
+          </li>
+          <li>
+            <Link href="/chocolate-combos-to-usa" className="text-nav hover:underline">
+              Chocolates
+            </Link>{" "}
+            and other sweet gifts, where those products are available
+          </li>
+          <li>
+            <Link href="/raksha-bandhan" className="text-nav hover:underline">
+              Rakhi
+            </Link>{" "}
+            for Raksha Bandhan, including{" "}
+            <Link href="/bhaiya-bhabhi-rakhi-to-usa" className="text-nav hover:underline">
+              Bhaiya-Bhabhi Rakhi
+            </Link>{" "}
+            sets
+          </li>
+          <li>
+            <Link href="/combos" className="text-nav hover:underline">
+              Gift combos
+            </Link>{" "}
+            that pair flowers, cakes, and hampers
+          </li>
         </ul>
-        <h2 className="text-xl font-bold text-primary pt-4">What we offer</h2>
-        <ul className="list-disc list-inside space-y-2">
-          <li>126+ premium Rakhi designs across five categories</li>
-          <li>Single Rakhi, Rakhi Combos, Kids Rakhi, Bhaiya Bhabhi sets, and Lumba Rakhi</li>
-          <li>Complimentary roli and chawal with most rakhis</li>
-          <li>Rakhi with chocolates — Ferrero Rocher, Lindt, Hershey&apos;s combos</li>
-          <li>Secure payments via Razorpay (USD and INR) and Stripe (USD)</li>
-        </ul>
-        <h2 className="text-xl font-bold text-primary pt-4">Who we are</h2>
+
+        <h2 className="text-xl font-bold text-primary pt-4">Occasions we help you celebrate</h2>
         <p>
-          {site.name} is operated by <strong>Divit Global Ventures (DGV)</strong> with a{" "}
-          <strong>California-based US fulfillment team</strong>. Our team curates premium Rakhis and packs every
-          order for domestic delivery across all 50 states — so sisters in India, the UK, Canada, and worldwide can
-          send Rakhi without international customs delays for their brothers in America.
+          Send a gift for a birthday, an anniversary, or a day that simply deserves a surprise. Festival collections
+          include{" "}
+          <Link href="/christmas-gifts-to-usa" className="text-nav hover:underline">
+            Christmas
+          </Link>
+          ,{" "}
+          <Link href="/new-year-gifts-to-usa" className="text-nav hover:underline">
+            New Year
+          </Link>
+          ,{" "}
+          <Link href="/valentines-day-gifts-to-usa" className="text-nav hover:underline">
+            Valentine&apos;s Day
+          </Link>
+          , and Raksha Bandhan, along with other celebrations through the year. Each product page lists what is packed,
+          so you can see the flowers, cake, hamper, or festive gift before you order.
         </p>
-        <h2 className="text-xl font-bold text-primary pt-4">Our promise</h2>
+
+        <h2 className="text-xl font-bold text-primary pt-4">How an order works</h2>
         <p>
-          Every Rakhi is carefully packed for the festival. We understand Raksha Bandhan is emotional — not just a
-          transaction. With years of care for Rakhi traditions and California warehouse fulfillment, we focus on
-          reliable USA shipping, responsive WhatsApp support, and a satisfaction guarantee for every sister who
-          orders.
+          Browse the catalog, add the gift to your cart, and enter the recipient&apos;s street address, city, state,
+          and ZIP. You can include a personal message at checkout. Pay with Razorpay, including UPI, or with a USD card
+          through Stripe. Card numbers are not stored on this site. The cart shows the shipping amount for each gift
+          before you pay.
+        </p>
+
+        <h2 className="text-xl font-bold text-primary pt-4">Shipping and support</h2>
+        <p>
+          Gifts ship from within the United States. Details for each gift type are on the{" "}
+          <Link href="/shipping" className="text-nav hover:underline">
+            shipping page
+          </Link>
+          . If a delivery arrives damaged or is not what you ordered, write within 48 hours with the order number and
+          photos. The{" "}
+          <Link href="/returns" className="text-nav hover:underline">
+            returns page
+          </Link>{" "}
+          explains that process.
         </p>
         <p>
-          Questions? Reach us on WhatsApp ({site.whatsappDisplay}), email {site.supportEmail}, or visit our contact page. Media inquiries: Press kit. Recent orders are described in customer reviews.
+          {site.name} is operated by Divit Global Ventures (DGV) with a California fulfillment team. Questions:
+          WhatsApp {site.whatsappDisplay}, email {site.supportEmail}, or the{" "}
+          <Link href="/contact" className="text-nav hover:underline">
+            contact page
+          </Link>
+          . Read{" "}
+          <Link href="/reviews" className="text-nav hover:underline">
+            customer reviews
+          </Link>{" "}
+          from recent deliveries, or use the{" "}
+          <Link href="/press" className="text-nav hover:underline">
+            press kit
+          </Link>{" "}
+          for media requests.
         </p>
       </div>
     </div>
