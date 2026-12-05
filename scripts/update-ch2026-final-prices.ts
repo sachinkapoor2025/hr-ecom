@@ -5,8 +5,9 @@
  *
  *   ENVIRONMENT=prod npx tsx scripts/update-ch2026-final-prices.ts
  */
+import { readFileSync } from "fs";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { productKeys } from "@hr-ecom/shared";
 
 const PRICES: Record<string, number> = {
@@ -43,13 +44,41 @@ async function main() {
   const REGION = process.env.AWS_DEFAULT_REGION ?? process.env.AWS_REGION ?? "us-east-1";
   const doc = DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }));
 
+  const catalog = JSON.parse(
+    readFileSync(new URL("../apps/api/src/data/orange-county-occasion-products.json", import.meta.url), "utf8")
+  ) as { products: Array<Record<string, unknown>> };
+  const bySlug = new Map(catalog.products.map((product) => [String(product.slug), product]));
+
   console.log(`Updating ${Object.keys(PRICES).length} catalogue selling prices in ${TABLE}`);
 
+  let missing = 0;
   for (const [slug, price] of Object.entries(PRICES)) {
     const key = { PK: productKeys.pk(slug), SK: productKeys.sk() };
     const existing = await doc.send(new GetCommand({ TableName: TABLE, Key: key }));
     if (!existing.Item) {
-      console.error(`NOT FOUND: ${slug}`);
+      const bundled = bySlug.get(slug);
+      if (!bundled) {
+        missing += 1;
+        console.error(`NOT FOUND: ${slug}`);
+        continue;
+      }
+      const ts = new Date().toISOString();
+      await doc.send(
+        new PutCommand({
+          TableName: TABLE,
+          Item: {
+            ...bundled,
+            price,
+            PK: key.PK,
+            SK: key.SK,
+            GSI1PK: productKeys.gsi1pk(String(bundled.categorySlug)),
+            GSI1SK: productKeys.gsi1sk(slug),
+            createdAt: ts,
+            updatedAt: ts,
+          },
+        })
+      );
+      console.log(`CREATED ${bundled.sku} ${bundled.name}: ${price}`);
       continue;
     }
 
@@ -72,6 +101,8 @@ async function main() {
 
     console.log(`OK ${existing.Item.sku ?? slug} ${existing.Item.name}: ${existing.Item.price} → ${price}`);
   }
+
+  if (missing > 0) process.exit(1);
 }
 
 main().catch((err) => {
