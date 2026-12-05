@@ -86,6 +86,22 @@ export function resolveProductImagesForUpsert(
  */
 export const PRODUCT_IMAGE_MIN_EDGE_PX = 250;
 
+/** Storefront galleries stay short: unique frames only, never more than four. */
+export const MAX_PRODUCT_GALLERY_IMAGES = 4;
+
+export function limitProductGallery(urls: string[], max = MAX_PRODUCT_GALLERY_IMAGES): string[] {
+  const seen = new Set<string>();
+  const limited: string[] = [];
+  for (const url of urls) {
+    const key = normalizeProductImageKey(url);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    limited.push(url.trim());
+    if (limited.length >= max) break;
+  }
+  return limited;
+}
+
 export type SizedProductImage = {
   url: string;
   width: number;
@@ -103,9 +119,9 @@ export function selectDisplayableProductImages(entries: SizedProductImage[]): st
   if (valid.length === 0) return [];
 
   const sharp = valid.filter((e) => shortEdge(e.width, e.height) >= PRODUCT_IMAGE_MIN_EDGE_PX);
-  if (sharp.length > 0) return sharp.map((e) => e.url);
+  if (sharp.length > 0) return limitProductGallery(sharp.map((e) => e.url));
 
   let best = 0;
   for (const e of valid) best = Math.max(best, e.width * e.height);
-  return valid.filter((e) => e.width * e.height === best).map((e) => e.url);
+  return limitProductGallery(valid.filter((e) => e.width * e.height === best).map((e) => e.url));
 }

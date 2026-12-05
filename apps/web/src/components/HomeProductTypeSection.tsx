@@ -9,6 +9,7 @@ export function HomeProductTypeSection({
   href,
   products,
   embedded = false,
+  showViewAll = false,
 }: {
   id: string;
   title: string;
@@ -16,6 +17,8 @@ export function HomeProductTypeSection({
   products: Product[];
   /** Drop the page container when the section sits inside another padded layout. */
   embedded?: boolean;
+  /** Show the section link even when four or fewer products are on screen. */
+  showViewAll?: boolean;
 }) {
   const pictured = products.filter(
     (product) => product.published !== false && productHasListingImage(product)
@@ -29,7 +32,7 @@ export function HomeProductTypeSection({
         <h2 id={`${id}-heading`} className="font-serif text-2xl text-[#183a68] sm:text-3xl">
           {title}
         </h2>
-        {href && pictured.length > 4 ? (
+        {href && (showViewAll || pictured.length > 4) ? (
           <Link href={href} className="shrink-0 text-sm font-semibold text-nav hover:underline">
             View all
           </Link>

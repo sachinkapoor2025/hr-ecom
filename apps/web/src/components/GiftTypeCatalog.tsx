@@ -4,12 +4,20 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import type { GiftTypePageCopy } from "@/lib/content/gift-type-pages";
+import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export function giftTypeProducts(categorySlug: string): Product[] {
-  return loadPicturedOrangeCountyOccasionProducts().filter((product) => product.categorySlug === categorySlug);
+  const bySlug = new Map<string, Product>();
+  for (const product of loadPicturedOrangeCountyOccasionProducts()) {
+    if (product.categorySlug === categorySlug) bySlug.set(product.slug, product);
+  }
+  for (const product of blossompotProductsByCategory(categorySlug)) {
+    if (!bySlug.has(product.slug)) bySlug.set(product.slug, product);
+  }
+  return [...bySlug.values()];
 }
 
 export function giftTypeMetadata(input: {

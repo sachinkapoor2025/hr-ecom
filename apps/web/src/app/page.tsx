@@ -16,6 +16,7 @@ import {
 } from "@/lib/catalog-fallback";
 import { loadProducts } from "@/lib/product-loader";
 import { resolveImageUrl } from "@/lib/images";
+import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
@@ -158,6 +159,13 @@ export default async function HomePage() {
           products={section.products}
         />
       ))}
+      <HomeProductTypeSection
+        id="home-combos"
+        title="Combo Products"
+        href="/combos"
+        products={blossompotProductsByCategory("gift-combos")}
+        showViewAll
+      />
       {homeSections.map((section) => (
         <HomeProductTypeSection
           key={section.id}

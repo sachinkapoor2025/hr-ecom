@@ -3,33 +3,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isRakhiContentHidden, type ChatMessage } from "@hr-ecom/shared";
+import { type ChatMessage } from "@hr-ecom/shared";
 import { site, whatsappChatUrl } from "@/lib/site";
 import { getOrCreateSessionId } from "@/lib/session";
 import { api } from "@/lib/api";
 
 const STORAGE_KEY = "usarakhi_chat_messages";
 
-const RAKHI_QUICK_PROMPTS = [
-  "What Rakhi types do you sell?",
+const QUICK_PROMPTS = [
+  "What gifts can I send?",
   "How long is USA delivery?",
-  "When is Raksha Bandhan 2026?",
-  "Can I order from India?",
-] as const;
-
-const FESTIVE_QUICK_PROMPTS = [
-  "What Diwali gifts do you sell?",
-  "How long is USA delivery?",
-  "Do you have Bhai Dooj gift boxes?",
+  "Do you have gift combos?",
   "Can I order from India?",
 ] as const;
 
 function welcomeMessage(): ChatMessage {
   return {
     role: "assistant",
-    content: isRakhiContentHidden()
-      ? "Hi! I'm the UsaRakhi Assistant. I can help you choose a Diwali or Bhai Dooj gift, explain USA delivery, shipping times, and payment options.\n\nWhat would you like to know?"
-      : "Hi! I'm the UsaRakhi Assistant. I can help you choose the perfect Rakhi, explain USA delivery, shipping times, and payment options.\n\nWhat would you like to know?",
+    content:
+      "Hi! I'm the UsaRakhi Assistant. I can help you choose flowers, a cake, a hamper, or a gift combo, and I can explain USA delivery and payment.\n\nWhat would you like to send?",
   };
 }
 
@@ -93,7 +85,7 @@ export function ChatWidget() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(() => [welcomeMessage()]);
-  const quickPrompts = isRakhiContentHidden() ? FESTIVE_QUICK_PROMPTS : RAKHI_QUICK_PROMPTS;
+  const quickPrompts = QUICK_PROMPTS;
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -208,7 +200,7 @@ export function ChatWidget() {
           <div className="flex items-center justify-between gap-2 bg-primary px-4 py-3 border-b border-white/10">
             <div className="min-w-0">
               <p className="font-semibold text-white text-sm">UsaRakhi Assistant</p>
-              <p className="text-xs text-white/60 truncate">Rakhi delivery help · USA shipping</p>
+              <p className="text-xs text-white/60 truncate">Flowers, cakes, and hampers · USA shipping</p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <button
@@ -305,11 +297,7 @@ export function ChatWidget() {
                     void sendMessage(input);
                   }
                 }}
-                placeholder={
-                  isRakhiContentHidden()
-                    ? "Ask about Diwali gifts, Bhai Dooj, or shipping…"
-                    : "Ask about Rakhi, shipping, payment…"
-                }
+                placeholder="Ask about flowers, cakes, hampers, or shipping…"
                 rows={1}
                 maxLength={500}
                 disabled={loading}

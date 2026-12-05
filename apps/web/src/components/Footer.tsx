@@ -14,7 +14,6 @@ const FACEBOOK_URL = "https://www.facebook.com/usarakhi/";
 const INSTAGRAM_URL = "https://www.instagram.com/usarakhi/";
 
 /** Guide links in the footer. Shop links match the header buttons. */
-const SHOW_RAKHI_SEASON_FOOTER_LINKS = true;
 
 /** Faint corner line florals. Decorative only — no links or copy. */
 function FooterFloralCorner({ className }: { className: string }) {
@@ -75,7 +74,7 @@ export function Footer() {
           <div className="col-span-2 lg:col-span-3 lg:pr-6">
             <SiteLogoLink size="desktop" className="mb-5" />
             <p className="text-slate-600 leading-relaxed mb-4 max-w-xs">
-              Send Rakhi to the USA. Designer rakhis, combos, and hampers delivered across the United States.
+              Send flowers, cakes, hampers, and gift combos to the USA. Packed in the United States and shipped across the country.
             </p>
             <div className="space-y-2 text-slate-700">
               <p>
@@ -156,13 +155,6 @@ export function Footer() {
                   Send Christmas Gifts from India
                 </Link>
               </li>
-              {SHOW_RAKHI_SEASON_FOOTER_LINKS && (
-                <li>
-                  <Link href="/send-rakhi-from-india" className="hover:text-primary hover:underline">
-                    Send Rakhi from India
-                  </Link>
-                </li>
-              )}
               <li><Link href="/blog" className="hover:text-primary hover:underline">Blog &amp; Guides</Link></li>
               <li><Link href="/shipping" className="hover:text-primary hover:underline">Shipping &amp; Delivery</Link></li>
               <li><Link href="/faq" className="hover:text-primary hover:underline">FAQ</Link></li>
@@ -233,8 +225,8 @@ export function Footer() {
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p>
-                © {new Date().getFullYear()} {site.name}.com. All rights reserved. Celebrating sibling love across
-                every mile.
+                © {new Date().getFullYear()} {site.name}.com. All rights reserved. Gifts delivered across the
+                United States.
               </p>
               <p className="flex flex-wrap gap-x-3 gap-y-1">
                 <Link href="/terms" className="hover:text-primary underline underline-offset-2">

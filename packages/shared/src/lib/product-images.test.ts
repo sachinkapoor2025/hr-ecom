@@ -27,6 +27,29 @@ describe("selectDisplayableProductImages", () => {
     assert.deepEqual(urls, ["/tiny-b.jpg"]);
   });
 
+  it("keeps at most four unique frames", () => {
+    const urls = selectDisplayableProductImages(
+      Array.from({ length: 6 }, (_, index) => ({
+        url: `/frame-${index}.jpg`,
+        width: 800,
+        height: 800,
+      }))
+    );
+    assert.deepEqual(urls, ["/frame-0.jpg", "/frame-1.jpg", "/frame-2.jpg", "/frame-3.jpg"]);
+  });
+
+  it("drops a repeated image url", () => {
+    const urls = selectDisplayableProductImages([
+      { url: "https://cdn.example/uploads/rose.jpg", width: 800, height: 800 },
+      { url: "https://cdn.example/uploads/rose.jpg?w=200", width: 800, height: 800 },
+      { url: "https://cdn.example/uploads/vase.jpg", width: 800, height: 800 },
+    ]);
+    assert.deepEqual(urls, [
+      "https://cdn.example/uploads/rose.jpg",
+      "https://cdn.example/uploads/vase.jpg",
+    ]);
+  });
+
   it("keeps 300px masters used as the sole product image", () => {
     const urls = selectDisplayableProductImages([{ url: "/only.jpg", width: 300, height: 300 }]);
     assert.deepEqual(urls, ["/only.jpg"]);

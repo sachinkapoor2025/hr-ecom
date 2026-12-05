@@ -270,7 +270,7 @@ export function ExitIntentPopup() {
       role="dialog"
       aria-label="Discount of the Day"
     >
-      <div className="flex min-h-full items-start justify-center px-3 pb-4 pt-8 sm:px-4 sm:pt-10">
+      <div className="flex min-h-full items-start justify-center px-3 pb-4 pt-24 sm:px-4 sm:pt-28">
       <div className="relative my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5">
         <ConfettiBurst active={celebrating} burstKey={burstKey} />
 
@@ -285,10 +285,10 @@ export function ExitIntentPopup() {
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>
-          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200">Send Rakhi to USA · Today only</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200">Gifts to USA · Today only</p>
           <h2 className="text-xl font-bold leading-tight mt-0.5">Discount of the Day</h2>
           <p className="text-xs text-white/90 mt-1">
-            Spin for a Rakhi discount · 1 spin / mobile / day · valid {WELCOME_COUPON_HOURS}h
+            Spin for a gift discount · 1 spin / mobile / day · valid {WELCOME_COUPON_HOURS}h
           </p>
         </div>
 
@@ -319,7 +319,7 @@ export function ExitIntentPopup() {
               <p className="text-sm text-slate-600 mb-3">
                 {coupon.reused
                   ? "Here’s your active Discount of the Day code:"
-                  : `Your Rakhi discount is valid for ${WELCOME_COUPON_HOURS} hour — use it at checkout:`}
+                  : `Your gift discount is valid for ${WELCOME_COUPON_HOURS} hour — use it at checkout:`}
               </p>
               <div className="rounded-xl border-2 border-dashed border-nav bg-gradient-to-b from-slate-50 to-amber-50/40 px-4 py-3 mb-3">
                 <div className="flex items-center justify-center gap-2">
@@ -344,7 +344,7 @@ export function ExitIntentPopup() {
                 onClick={close}
                 className="inline-block rounded-lg bg-accent text-white font-semibold text-sm px-5 py-2.5 hover:opacity-90 shadow-sm"
               >
-                Shop Rakhi
+                Shop gifts
               </Link>
             </div>
           ) : showWheel ? (

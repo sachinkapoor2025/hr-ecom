@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { resolveImageUrl } from "@/lib/images";
-import { selectDisplayableProductImages, type SizedProductImage } from "@hr-ecom/shared";
+import { limitProductGallery, selectDisplayableProductImages, type SizedProductImage } from "@hr-ecom/shared";
 import { measureProductImageUrl } from "@/lib/measure-product-image";
 import { VariantImg } from "@/components/VariantImg";
 
@@ -32,7 +32,7 @@ export function ProductImageRotator({
   onUnavailable?: () => void;
 }) {
   const resolved = useMemo(
-    () => [...new Set(images.map(resolveImageUrl).filter(Boolean))],
+    () => limitProductGallery(images.map(resolveImageUrl).filter(Boolean)),
     [images]
   );
   const [urls, setUrls] = useState<string[]>([]);

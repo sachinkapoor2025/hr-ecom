@@ -1,5 +1,6 @@
 import type { Product } from "@hr-ecom/shared";
 import { categoryHref } from "@/lib/category-urls";
+import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { productHasListingImage } from "@/lib/product-listing";
 import { loadProducts, loadProductsByCategory } from "@/lib/product-loader";
@@ -30,25 +31,35 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
     loadProducts({ category: "bhai-dooj" }).catch(() => [] as Product[]),
   ]);
   const newGifts = loadPicturedOrangeCountyOccasionProducts("storefront");
+  const withBlossompot = (categorySlug: string) => {
+    const bySlug = new Map<string, Product>();
+    for (const product of newGifts.filter((item) => item.categorySlug === categorySlug)) {
+      bySlug.set(product.slug, product);
+    }
+    for (const product of blossompotProductsByCategory(categorySlug)) {
+      if (!bySlug.has(product.slug)) bySlug.set(product.slug, product);
+    }
+    return [...bySlug.values()];
+  };
 
   const sections: StorefrontSection[] = [
     {
       id: "home-flowers",
       title: "Flowers",
       href: "/flower-to-usa",
-      products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-flowers")),
+      products: pictured(withBlossompot("orange-county-flowers")),
     },
     {
       id: "home-hampers",
       title: "Gourmet hampers",
       href: "/hampers-to-usa",
-      products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-hampers")),
+      products: pictured(withBlossompot("orange-county-hampers")),
     },
     {
       id: "home-cakes",
       title: "Cakes",
       href: "/cakes-to-usa",
-      products: pictured(newGifts.filter((product) => product.categorySlug === "orange-county-cakes")),
+      products: pictured(withBlossompot("orange-county-cakes")),
     },
     {
       id: "home-diwali",

@@ -15,6 +15,7 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "./catalog-fallback";
+import { getBlossompotProduct, loadBlossompotProducts } from "./blossompot-catalog";
 import {
   getOrangeCountyOccasionProduct,
   isChristmasNewYearOnlyProduct,
@@ -86,6 +87,11 @@ export async function loadProduct(slug: string): Promise<Product | null> {
       return sanitizePublicProductCopy(occasion);
     }
 
+    const blossompot = getBlossompotProduct(slug);
+    if (blossompot && (isProductMissingError(err) || process.env.NODE_ENV !== "production")) {
+      return sanitizePublicProductCopy(blossompot);
+    }
+
     const catalog = getCatalogProduct(slug);
     if (catalog && (allowCatalogFallback(catalog) || isProductMissingError(err))) {
       if (isRakhiSeasonPaused(catalog)) return null;
@@ -112,7 +118,7 @@ export function searchStorefrontProducts(query: string): Product[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [];
   const bySlug = new Map<string, Product>();
-  for (const product of [...getCatalogProducts(), ...loadOrangeCountyOccasionProducts()]) {
+  for (const product of [...getCatalogProducts(), ...loadOrangeCountyOccasionProducts(), ...loadBlossompotProducts()]) {
     if (product.published === false || isRakhiSeasonPaused(product)) continue;
     const haystack = productSearchHaystack(product);
     if (!terms.every((term) => haystack.includes(term))) continue;
