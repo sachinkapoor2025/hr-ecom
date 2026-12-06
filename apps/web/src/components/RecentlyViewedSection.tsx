@@ -73,7 +73,7 @@ export function RecentlyViewedSection({ fallback }: { fallback: Product[] }) {
             ? "Products you opened on this browser, newest first."
             : "You have not opened a product yet. These are suggestions, one from each category — not your browsing history."}
         </p>
-        <div className="mt-6 grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
           {products.map((product) => (
             <HomeProductCard key={product.slug} product={product} />
           ))}

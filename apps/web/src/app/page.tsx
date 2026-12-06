@@ -72,7 +72,7 @@ export default async function HomePage() {
     : null;
   const flashCombo = flashCandidate && !isRakhiPrimaryProduct(flashCandidate) ? flashCandidate : null;
   const giftSectionTitles: Record<string, string> = {
-    "home-flowers": "Flower to USA",
+    "home-flowers": "Flowers to USA",
     "home-cakes": "Cakes to USA",
     "home-hampers": "Hamper to USA",
   };

@@ -37,7 +37,7 @@ export function FastSellingSection({ products, limit = 5 }: FastSellingSectionPr
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
           {fastSelling.map((p) => (
             <HomeProductCard key={p.slug} product={p} showFastSellingBadge />
           ))}

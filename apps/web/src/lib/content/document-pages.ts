@@ -16,7 +16,7 @@ function links() {
 export const flowersPageCopy: GiftTypePageCopy = {
   path: "/flower-to-usa",
   breadcrumb: "Flowers",
-  h1: "Send Flowers to USA",
+  h1: "Flowers to USA",
   paragraphs: [
     "Flowers say what a phone call sometimes cannot. When someone you love lives in the United States, a bouquet at their door can turn an ordinary afternoon into a memory. With UsaRakhi, you can send flowers to USA from India or from any other country: choose an arrangement, enter the recipient's US address, and we pack it in the United States and ship it as a domestic parcel.",
     "Many people like to add something sweet, so it is worth looking at cakes to USA and gourmet hampers to USA before you check out. How shipping works for each type of gift is set out in the shipping policy.",
@@ -95,7 +95,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
 export const cakesPageCopy: GiftTypePageCopy = {
   path: "/cakes-to-usa",
   breadcrumb: "Cakes",
-  h1: "Send Cakes to USA",
+  h1: "Cakes to USA",
   paragraphs: [
     "Some celebrations are only complete with a cake. If a birthday, an anniversary or a family milestone is happening in the United States and you are not there, UsaRakhi helps you send a cake to USA from India or anywhere else. Choose a cake, enter the recipient's US address and pick a delivery method at checkout; the cake is packed in the United States and shipped inside the country.",
     "A cake sits well beside a bouquet from our flowers to USA range or a box from the gourmet hampers to USA, and each one is charged for shipping separately, which the cart adds up before you pay.",

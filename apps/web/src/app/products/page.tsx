@@ -202,7 +202,7 @@ export default async function ProductsPage({ searchParams }: Props) {
                     View All →
                   </Link>
                 </div>
-                <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+                <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
                   {section.products.map((p) => (
                     <HomeProductCard key={p.slug} product={p} />
                   ))}
