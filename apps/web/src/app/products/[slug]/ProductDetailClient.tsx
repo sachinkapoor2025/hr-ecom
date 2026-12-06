@@ -260,6 +260,11 @@ export function ProductDetailClient({
             <DeliveryDateCalendar
               productSlug={product.slug}
               categorySlug={product.categorySlug}
+              price={product.price}
+              sku={product.sku}
+              tags={product.tags}
+              image={product.images?.[0]}
+              vendorSlug={product.vendorSlug}
               onChange={setDelivery}
             />
           ) : null}
