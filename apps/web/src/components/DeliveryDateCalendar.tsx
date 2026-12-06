@@ -5,8 +5,11 @@ import {
   deliveryCalendarMaxDate,
   deliveryCalendarToday,
   deliveryDateBlockReason,
-  earliestDeliveryYmd,
-  type DeliveryDateMethodId,
+  deliveryDateShippingLabel,
+  deliveryDateShippingTier,
+  deliveryDateShippingUsd,
+  deliveryTierEarliestDates,
+  type DeliveryDateTier,
 } from "@hr-ecom/shared";
 import {
   formatPreferredDelivery,
@@ -14,39 +17,13 @@ import {
   saveDeliverySelection,
   type DeliverySelection,
 } from "@/lib/delivery-selection";
-import { rememberCheckoutShippingOption } from "@/lib/checkout-shipping-option";
-import { quoteDeliveryMethodCharge } from "@/lib/delivery-shipping";
 import { useCurrency } from "@/lib/currency-context";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-const METHODS: Record<
-  DeliveryDateMethodId,
-  { label: string; detail: string }
-> = {
-  standard: {
-    label: "Standard delivery",
-    detail: "About 5 business days",
-  },
-  cake_next_day: {
-    label: "Next business day",
-    detail: "Cake delivery",
-  },
-  cake_second_day: {
-    label: "Second business day",
-    detail: "Cake delivery",
-  },
-  cake_saturday_next_day: {
-    label: "Next Saturday",
-    detail: "Saturday cake delivery",
-  },
-};
-
-function methodsFor(categorySlug: string): DeliveryDateMethodId[] {
-  if (categorySlug === "orange-county-cakes") {
-    return ["cake_next_day", "cake_second_day", "cake_saturday_next_day"];
-  }
-  return ["standard"];
+function dateButtonLabel(ymd: string): string {
+  const [year, month, day] = ymd.split("-");
+  return `${day}-${month}-${year}`;
 }
 
 function monthLabel(year: number, month: number): string {
@@ -77,12 +54,6 @@ function earliestLabel(ymd: string): string {
 
 export function DeliveryDateCalendar({
   productSlug,
-  categorySlug,
-  price,
-  sku,
-  tags,
-  image,
-  vendorSlug,
   onChange,
 }: {
   productSlug: string;
@@ -94,29 +65,17 @@ export function DeliveryDateCalendar({
   vendorSlug?: string;
   onChange: (selection: DeliverySelection | null) => void;
 }) {
-  const { format, usdInrRate } = useCurrency();
-  const methods = methodsFor(categorySlug);
-  const chargeLabel = (id: DeliveryDateMethodId) => {
-    const charge = quoteDeliveryMethodCharge(
-      [
-        {
-          price,
-          quantity: 1,
-          productSlug,
-          sku,
-          categorySlug,
-          tags,
-          image,
-          vendorSlug,
-        },
-      ],
-      id,
-      usdInrRate
-    );
+  const { format } = useCurrency();
+  const tiers = useMemo(
+    () => deliveryTierEarliestDates().filter((row) => row.tier !== "later"),
+    []
+  );
+  const chargeLabel = (tier: DeliveryDateTier) => {
+    const charge = deliveryDateShippingUsd(tier);
     return charge > 0 ? format(charge, "USD") : "Free";
   };
   const [open, setOpen] = useState(false);
-  const [method, setMethod] = useState<DeliveryDateMethodId>(methods[0]!);
+  const [method, setMethod] = useState<DeliveryDateTier>(tiers[0]?.tier ?? "next_day");
   const [selected, setSelected] = useState("");
   const [zip, setZip] = useState("");
   const today = deliveryCalendarToday();
@@ -125,7 +84,7 @@ export function DeliveryDateCalendar({
 
   useEffect(() => {
     const saved = loadDeliverySelection(productSlug);
-    if (saved && methods.includes(saved.method)) {
+    if (saved && (saved.method === "next_day" || saved.method === "within_3_days" || saved.method === "within_5_days" || saved.method === "later")) {
       setMethod(saved.method);
       setSelected(saved.date);
       setCursor(saved.date.slice(0, 7));
@@ -146,22 +105,19 @@ export function DeliveryDateCalendar({
     const days = Array.from({ length: daysInMonth }, (_, index) => {
       const day = index + 1;
       const ymd = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      return { day, ymd, reason: deliveryDateBlockReason(ymd, method) };
+      return { day, ymd, reason: deliveryDateBlockReason(ymd, "next_day") };
     });
     return [...blanks, ...days];
-  }, [daysInMonth, firstWeekday, method, month, year]);
+  }, [daysInMonth, firstWeekday, month, year]);
 
-  const rememberMethod = (id: DeliveryDateMethodId) => {
-    rememberCheckoutShippingOption(id);
-  };
-
-  const choose = (ymd: string) => {
-    const next = { date: ymd, method };
+  const choose = (ymd: string, close: boolean) => {
+    const tier = deliveryDateShippingTier(ymd);
+    const next = { date: ymd, method: tier };
+    setMethod(tier);
     setSelected(ymd);
     saveDeliverySelection(productSlug, next);
-    rememberMethod(method);
     onChange(next);
-    setOpen(false);
+    if (close) setOpen(false);
   };
 
   const canPrev = cursor > today.slice(0, 7);
@@ -178,7 +134,7 @@ export function DeliveryDateCalendar({
         className="flex w-full max-w-xs items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-nav"
       >
         <span className={selected ? "text-slate-800" : "text-slate-400"}>
-          {selected ? formatPreferredDelivery(selected) : "dd-mm-yyyy"}
+          {selected ? dateButtonLabel(selected) : "dd-mm-yyyy"}
         </span>
         <svg className="h-5 w-5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
           <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -187,8 +143,8 @@ export function DeliveryDateCalendar({
       </button>
       <p className="mt-2 text-xs text-slate-500">
         {selected
-          ? `Preferred delivery: ${formatPreferredDelivery(selected)}. Shipping: ${chargeLabel(method)}. Arrival can be a little earlier or later.`
-          : `Shipping: ${chargeLabel(method)}. Optional — you can also continue without a date.`}
+          ? `Preferred delivery: ${formatPreferredDelivery(selected)} · ${deliveryDateShippingLabel(method)} · ${chargeLabel(method)}`
+          : "Optional — you can also set this at checkout."}
       </p>
       <label className="mt-3 block text-xs font-semibold text-slate-600" htmlFor={`delivery-zip-${productSlug}`}>
         Delivery ZIP
@@ -214,7 +170,7 @@ export function DeliveryDateCalendar({
             role="dialog"
             aria-modal="true"
             aria-label="Select delivery method and date"
-            className="flex max-h-[min(92svh,760px)] w-[min(100%,48rem)] min-w-0 flex-col overflow-hidden rounded-xl bg-white p-4 shadow-xl"
+            className="flex max-h-[min(92svh,760px)] w-full max-w-3xl min-w-0 flex-col overflow-hidden rounded-2xl bg-white p-4 shadow-xl"
           >
             <div className="mb-3 flex shrink-0 items-start justify-between gap-3">
               <h2 className="text-lg font-bold text-primary">Select Delivery Method & Date</h2>
@@ -224,44 +180,37 @@ export function DeliveryDateCalendar({
             </div>
             <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-2">
             <div className="min-w-0 space-y-2">
-              {methods.map((id) => {
-                const info = METHODS[id];
-                const earliest = earliestDeliveryYmd(id);
-                const active = method === id;
+              {tiers.map((row) => {
                 return (
                   <button
-                    key={id}
+                    key={row.tier}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setMethod(id);
-                      rememberMethod(id);
-                      if (selected && deliveryDateBlockReason(selected, id)) {
-                        setSelected("");
-                        saveDeliverySelection(productSlug, null);
-                        onChange(null);
-                      }
-                    }}
-                    className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left ${
-                      active ? "border-nav bg-blue-50" : "border-slate-200 bg-white"
+                    aria-pressed={Boolean(selected) && method === row.tier}
+                    onClick={() => choose(row.earliest, false)}
+                    className={`flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left ${
+                      selected && method === row.tier ? "bg-[#f3f6e8]" : "hover:bg-slate-50"
                     }`}
                   >
-                    <span className="flex items-start gap-2">
-                      <span
-                        className={`mt-1 h-4 w-4 shrink-0 rounded-full border ${active ? "border-nav bg-nav" : "border-slate-300"}`}
-                        aria-hidden
-                      />
-                      <span>
-                        <span className="block text-sm font-semibold text-slate-900">{info.label}</span>
-                        <span className="block text-xs text-slate-500">Earliest delivery {earliestLabel(earliest)}</span>
-                      </span>
+                    <span
+                      className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                        selected && method === row.tier ? "border-[#3d8f4a] bg-[#3d8f4a]" : "border-slate-300 bg-white"
+                      }`}
+                      aria-hidden
+                    >
+                      {selected && method === row.tier ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : null}
                     </span>
-                    <span className="shrink-0 text-sm font-semibold text-primary">{chargeLabel(id)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="font-semibold text-slate-900">{deliveryDateShippingLabel(row.tier)}</span>
+                        <span className="shrink-0 font-semibold text-slate-900">{chargeLabel(row.tier)}</span>
+                      </span>
+                      <span className="mt-0.5 block text-sm text-slate-500">Earliest Delivery {earliestLabel(row.earliest)}</span>
+                    </span>
                   </button>
                 );
               })}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 rounded-xl bg-[#f7f6f2] p-3">
             <div className="mb-2 flex items-center justify-between">
               <button type="button" aria-label="Previous month" disabled={!canPrev} onClick={() => setCursor(shiftMonth(cursor, -1))} className="rounded px-2 py-1 text-lg disabled:opacity-30">
                 ‹
@@ -288,7 +237,7 @@ export function DeliveryDateCalendar({
                         ? `${formatPreferredDelivery(cell.ymd)}. ${cell.reason}`
                         : formatPreferredDelivery(cell.ymd)
                     }
-                    onClick={() => choose(cell.ymd)}
+                    onClick={() => choose(cell.ymd, true)}
                     className={`h-9 rounded-md text-sm ${
                       selected === cell.ymd
                         ? "bg-nav font-semibold text-white"
@@ -304,11 +253,7 @@ export function DeliveryDateCalendar({
                 )
               )}
             </div>
-            <p className="mt-3 text-xs text-slate-500">
-              {method === "cake_saturday_next_day"
-                ? "Saturday cake delivery only. U.S. holidays are unavailable."
-                : "Saturday, Sunday, and U.S. holidays are unavailable."}
-            </p>
+            <p className="mt-3 text-center text-xs text-slate-500">Saturday and Sunday are unavailable.</p>
             </div>
             </div>
           </div>

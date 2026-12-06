@@ -65,6 +65,7 @@ import {
   type RateQuote,
   type ShippingAddress,
 } from "@hr-ecom/shared";
+import { quoteCartShippingUsd } from "@/lib/delivery-shipping";
 import { VariantImg } from "@/components/VariantImg";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
@@ -843,7 +844,7 @@ function CheckoutPageInner() {
     : shippingQuote.settingsMode === "pass_through"
       ? shippingQuote.customerCharge + occasionFlat
       : multiShippingQuote.totalCharge;
-  const shippingCharge = isRetry
+  const baseShippingCharge = isRetry
     ? retryOrder!.shipping
     : resolveCheckoutShippingCharge({
         optionId: shippingOption,
@@ -852,6 +853,25 @@ function CheckoutPageInner() {
         usdInrRate,
         cakeQuantity: orangeCountyCakeQuantity(checkoutItems),
       });
+  const hasSelectedDate =
+    !isRetry && checkoutItems.some((item) => Boolean(preferredDateForItem(item)));
+  const datedShipping = hasSelectedDate
+    ? quoteCartShippingUsd(
+        checkoutItems.map((item) => ({
+          price: item.price,
+          quantity: item.quantity,
+          productSlug: item.productSlug,
+          sku: item.sku,
+          categorySlug: item.categorySlug,
+          image: item.image,
+          vendorSlug: item.vendorSlug,
+          preferredDeliveryDate: preferredDateForItem(item),
+        })),
+        shippingOption,
+        usdInrRate
+      )
+    : null;
+  const shippingCharge = datedShipping ? convert(datedShipping.usd, "USD") : baseShippingCharge;
   const orderTotal = isRetry
     ? retryOrder!.total
     : Math.max(0, displaySubtotal - discount + shippingCharge);
@@ -859,7 +879,9 @@ function CheckoutPageInner() {
 
   const shippingDetailLine = isRetry
     ? null
-    : `${shippingOptionServiceName(shippingOption)} · est. ${expeditedArrivalLabel(shippingOption)}`;
+    : datedShipping
+      ? datedShipping.label
+      : `${shippingOptionServiceName(shippingOption)} · est. ${expeditedArrivalLabel(shippingOption)}`;
 
   return (
     <>

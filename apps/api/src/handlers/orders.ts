@@ -20,6 +20,12 @@ import {
   buildOrderShipments,
   singleCheckoutShipment,
   isAcceptedPreferredDeliveryDate,
+  datedDeliveryShippingUsd,
+  deliveryDateShippingLabel,
+  deliveryDateShippingTier,
+  defaultCheckoutShippingOption,
+  quoteAddressShipmentShipping,
+  orangeCountyCakeQuantity,
   preferredDeliveryDateToIso,
   buildInitialVendorFulfillments,
   ensureVendorFulfillments,
@@ -29,7 +35,6 @@ import {
   anyVendorHasTracking,
   isMultiVendorOrder,
   STRIPE_PAYMENTS_ENABLED,
-  orangeCountyCakeQuantity,
   orangeCountyOccasionFlatShippingUsd,
   convertCurrencyAmount,
   resolveCheckoutShippingCharge,
@@ -345,12 +350,55 @@ export async function checkout(event: APIGatewayProxyEventV2) {
     cakeQuantity: orangeCountyCakeQuantity(orderItems),
   });
 
+  const datedLines = orderItems.filter(
+    (item) => item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)
+  );
+  let chargedShipping = customerShippingCharge;
+  let chargedServiceName = shippingOptionServiceName(shippingOption);
+  if (datedLines.length > 0) {
+    const datedUsd = datedDeliveryShippingUsd(datedLines) ?? 0;
+    const undated = orderItems.filter((item) => !datedLines.includes(item));
+    let undatedUsd = 0;
+    if (undated.length > 0) {
+      const quote = quoteAddressShipmentShipping({
+        items: undated.map((item) => ({
+          price: item.price,
+          quantity: item.quantity,
+          productSlug: item.productSlug,
+          sku: item.sku,
+          image: item.image,
+          vendorSlug: item.vendorSlug,
+        })),
+        currency: "USD",
+        usdInrRate,
+      });
+      undatedUsd = resolveCheckoutShippingCharge({
+        optionId: defaultCheckoutShippingOption(undated),
+        standardCharge: quote.totalCharge,
+        currency: "USD",
+        usdInrRate,
+        cakeQuantity: orangeCountyCakeQuantity(undated),
+      });
+    }
+    const usd = datedUsd + undatedUsd;
+    chargedShipping =
+      checkoutCurrency === "INR" ? convertCurrencyAmount(usd, "USD", "INR", usdInrRate) : usd;
+    const labels = [
+      ...new Set(
+        datedLines.map((item) =>
+          deliveryDateShippingLabel(deliveryDateShippingTier(item.preferredDeliveryDate!))
+        )
+      ),
+    ];
+    chargedServiceName = labels.join(" · ") || chargedServiceName;
+  }
+
   const built = buildOrderShipments({
     cartItems: orderItems,
     checkoutShipments,
     currency: checkoutCurrency as "USD" | "INR",
     usdInrRate,
-    passThroughShipping: customerShippingCharge,
+    passThroughShipping: chargedShipping,
   });
   if ("error" in built) return badRequest(built.error);
 
@@ -445,7 +493,7 @@ export async function checkout(event: APIGatewayProxyEventV2) {
       ? { estimatedDeliveryAt: preferredDeliveryDateToIso(preferredDeliveryDate) }
       : {}),
     shippingServiceCode: shippingOptionServiceCode(shippingOption),
-    shippingServiceName: shippingOptionServiceName(shippingOption),
+    shippingServiceName: chargedServiceName,
     ...(shippingResult.labelStatus && { labelStatus: shippingResult.labelStatus }),
     ...(shippingResult.warning &&
       !shippingResult.selected && {

@@ -131,7 +131,15 @@ async function main() {
       const needsStock = inventory <= 0;
       const needsTag = !tags.includes("fixed-price") || !tags.includes("blossompot");
       const needsPublish = existing.Item.published === false;
-      if (!needsStock && !needsTag && !needsPublish) {
+      const currentImages = Array.isArray(existing.Item.images)
+        ? (existing.Item.images as unknown[]).map(String)
+        : [];
+      const nextImages = row.categorySlug === "gift-combos" ? images : currentImages;
+      const imagesDiffer =
+        row.categorySlug === "gift-combos" &&
+        (currentImages.length !== nextImages.length ||
+          currentImages.some((url, index) => url !== nextImages[index]));
+      if (!needsStock && !needsTag && !needsPublish && !imagesDiffer) {
         skipped += 1;
         console.log(`skip existing ${row.slug}`);
         continue;
@@ -140,12 +148,15 @@ async function main() {
         new UpdateCommand({
           TableName: PRODUCTS_TABLE,
           Key: { PK: productKeys.pk(row.slug), SK: productKeys.sk() },
-          UpdateExpression: "SET inventory = :inventory, published = :published, tags = :tags, updatedAt = :now",
+          UpdateExpression: imagesDiffer
+            ? "SET inventory = :inventory, published = :published, tags = :tags, images = :images, updatedAt = :now"
+            : "SET inventory = :inventory, published = :published, tags = :tags, updatedAt = :now",
           ExpressionAttributeValues: {
             ":inventory": needsStock ? (row.inventory ?? 200) : inventory,
             ":published": true,
             ":tags": catalogTags(tags.length ? tags : row.tags),
             ":now": ts,
+            ...(imagesDiffer ? { ":images": nextImages } : {}),
           },
         })
       );

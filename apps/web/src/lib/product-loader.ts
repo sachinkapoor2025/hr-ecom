@@ -40,6 +40,15 @@ function withRecordedRakhiStock(product: Product): Product {
   return { ...product, inventory: quantity };
 }
 
+/** Combo cards and product pages use the flower and cake photos from the catalog. */
+function withComboCatalogImages(product: Product): Product {
+  if (product.categorySlug !== "gift-combos") return product;
+  const catalog = getBlossompotProduct(product.slug);
+  const images = catalog?.images?.filter(Boolean) ?? [];
+  if (images.length === 0) return product;
+  return { ...product, images };
+}
+
 function rememberProduct(product: Product): Product {
   const visible = sanitizePublicProductCopy(product);
   productMemoryCache.set(visible.slug, { product: visible, at: Date.now() });
@@ -77,7 +86,7 @@ export async function loadProduct(slug: string): Promise<Product | null> {
   try {
     const data = await api<{ product: Product }>(`/products/${slug}`, FRESH_PRODUCT_FETCH);
     if (isRakhiSeasonPaused(data.product)) return null;
-    return rememberProduct(withRecordedRakhiStock(data.product));
+    return rememberProduct(withComboCatalogImages(withRecordedRakhiStock(data.product)));
   } catch (err) {
     const stale = memoryProduct(slug);
     if (stale) return stale;

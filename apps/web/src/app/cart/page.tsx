@@ -9,9 +9,9 @@ import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
-import { cartLineUnitTotal, checkoutShippingOptionsForCart, isAcceptedPreferredDeliveryDate, shippingOptionServiceName, type CartItem } from "@hr-ecom/shared";
+import { cartLineUnitTotal, checkoutShippingOptionsForCart, isAcceptedPreferredDeliveryDate, type CartItem } from "@hr-ecom/shared";
+import { quoteCartShippingUsd } from "@/lib/delivery-shipping";
 import { formatPreferredDelivery, loadDeliverySelection } from "@/lib/delivery-selection";
-import { quoteDeliveryMethodCharge } from "@/lib/delivery-shipping";
 import { getBlossompotProduct } from "@/lib/blossompot-catalog";
 import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import type { DisplayCurrency } from "@/lib/currency-context";
@@ -128,8 +128,8 @@ export default function CartPage() {
     shippingOptions.map((option) => option.id),
     shippingItems
   );
-  const shippingCharge = items.length
-    ? quoteDeliveryMethodCharge(
+  const shippingQuote = items.length
+    ? quoteCartShippingUsd(
         shippingItems.map((item) => ({
           price: item.price,
           quantity: item.quantity,
@@ -138,11 +138,14 @@ export default function CartPage() {
           categorySlug: item.categorySlug,
           image: item.image,
           vendorSlug: item.vendorSlug,
+          preferredDeliveryDate:
+            item.preferredDeliveryDate || loadDeliverySelection(item.productSlug)?.date,
         })),
         shippingOption,
         usdInrRate
       )
-    : 0;
+    : { usd: 0, label: "Standard shipping" };
+  const shippingCharge = shippingQuote.usd;
 
   if (loading) return <div className="p-10 text-center text-slate-600">Loading cart...</div>;
 
@@ -252,7 +255,7 @@ export default function CartPage() {
                 <span className="font-medium text-slate-900">{format(total, currency)}</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="min-w-0 text-slate-700">Shipping · {shippingOptionServiceName(shippingOption)}</span>
+                <span className="min-w-0 text-slate-700">Shipping · {shippingQuote.label}</span>
                 <span className="font-medium text-slate-900">
                   {shippingCharge > 0 ? format(shippingCharge, "USD") : "Free"}
                 </span>

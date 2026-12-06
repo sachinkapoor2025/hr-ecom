@@ -150,6 +150,7 @@ export function ProductDetailClient({
 
   /** SSR/ISR can serve stale image lists — always sync gallery from live API on the client. */
   useEffect(() => {
+    if (product.categorySlug === "gift-combos") return;
     let cancelled = false;
     void api<{ product: Product }>(`/products/${product.slug}`, { revalidate: false })
       .then((data) => {
@@ -163,7 +164,7 @@ export function ProductDetailClient({
     return () => {
       cancelled = true;
     };
-  }, [product.slug]);
+  }, [product.slug, product.categorySlug]);
 
   const price = format(product.price, product.currency);
   const displayTotal = price;
