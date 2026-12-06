@@ -37,7 +37,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
 
   return (
     <section
-      className="relative w-full touch-pan-y bg-white px-[2mm]"
+      className="relative w-full touch-pan-y bg-white"
       aria-roledescription="carousel"
       aria-label="Seasonal gifts"
       onMouseEnter={() => setPaused(true)}
@@ -76,8 +76,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
           width={banner.width}
           height={banner.height}
           priority={index === 0}
-          className="mx-auto h-auto w-full object-contain"
-          style={{ maxHeight: "min(26rem, 58svh)" }}
+          className="block h-auto w-full max-w-none"
           sizes="100vw"
         />
       </Link>
