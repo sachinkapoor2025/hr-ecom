@@ -33,7 +33,8 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
   }, [banners.length, goTo, index, paused]);
 
   const banner = banners[index];
-  if (!banner) return null;
+  const frame = banners[0] ?? banner;
+  if (!banner || !frame) return null;
 
   return (
     <section
@@ -69,14 +70,17 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
         swipe.current.swiped = false;
       }}
     >
-      <Link href={banner.href} className="mx-auto block w-full">
+      <Link
+        href={banner.href}
+        className="relative block w-full overflow-hidden"
+        style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
+      >
         <Image
           src={banner.imageSrc}
           alt={banner.imageAlt}
-          width={banner.width}
-          height={banner.height}
+          fill
           priority={index === 0}
-          className="block h-auto w-full max-w-none"
+          className="object-cover object-[center_38%]"
           sizes="100vw"
         />
       </Link>
