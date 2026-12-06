@@ -29,9 +29,9 @@ export function HomeProductTypeSection({
   return (
     <section id={id} className={`${embedded ? "py-8" : "max-w-7xl mx-auto px-4 py-8"}`} aria-labelledby={`${id}-heading`}>
       <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 id={`${id}-heading`} className="font-serif text-2xl text-[#183a68] sm:text-3xl">
+        <h1 id={`${id}-heading`} className="font-serif text-2xl font-bold text-[#183a68] sm:text-3xl">
           {title}
-        </h2>
+        </h1>
         {href && (showViewAll || pictured.length > 4) ? (
           <Link href={href} className="shrink-0 text-sm font-semibold text-nav hover:underline">
             View all

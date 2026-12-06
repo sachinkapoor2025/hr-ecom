@@ -37,7 +37,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
 
   return (
     <section
-      className="relative w-full touch-pan-y bg-white sm:px-6"
+      className="relative w-full touch-pan-y bg-white px-[2mm]"
       aria-roledescription="carousel"
       aria-label="Seasonal gifts"
       onMouseEnter={() => setPaused(true)}
@@ -69,20 +69,15 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
         swipe.current.swiped = false;
       }}
     >
-      <Link
-        href={banner.href}
-        className="relative mx-auto block w-full overflow-hidden"
-        style={{
-          aspectRatio: `${banner.width} / ${banner.height}`,
-          maxHeight: "min(26rem, 58svh)",
-        }}
-      >
+      <Link href={banner.href} className="mx-auto block w-full">
         <Image
           src={banner.imageSrc}
           alt={banner.imageAlt}
-          fill
+          width={banner.width}
+          height={banner.height}
           priority={index === 0}
-          className="object-contain object-center"
+          className="mx-auto h-auto w-full object-contain"
+          style={{ maxHeight: "min(26rem, 58svh)" }}
           sizes="100vw"
         />
       </Link>

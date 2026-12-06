@@ -43,7 +43,7 @@ export function HomeGiftArticle() {
       </div>
       {homePageArticle.sections.map((section) => (
         <section key={section.heading} className="mt-10">
-          <h2 className="text-2xl font-bold text-primary">{section.heading}</h2>
+          <h1 className="text-2xl font-bold text-primary">{section.heading}</h1>
           <div className="mt-3 space-y-4 text-slate-700 leading-relaxed">
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph}>{linked(paragraph)}</p>
@@ -61,12 +61,12 @@ export function HomeGiftArticle() {
         </section>
       ))}
       <section className="mt-12">
-        <h2 className="text-2xl font-bold text-primary">Frequently Asked Questions</h2>
+        <h1 className="text-2xl font-bold text-primary">Frequently Asked Questions</h1>
         <div className="mt-4 space-y-3">
           {homePageArticle.faqs.map((faq) => (
             <details key={faq.q} className="rounded-lg border border-slate-200 bg-white p-5 group">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-semibold text-primary">
-                <h3 className="m-0 text-base font-semibold text-primary">{faq.q}</h3>
+                <h1 className="m-0 text-base font-bold text-primary">{faq.q}</h1>
                 <span className="shrink-0 text-xl leading-none text-slate-400 transition-transform group-open:rotate-45">
                   +
                 </span>

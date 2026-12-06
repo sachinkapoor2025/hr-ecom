@@ -33,3 +33,8 @@ jobs:
           ENVIRONMENT: prod
           DRY_RUN: "false"
         run: npm run import:blossompot
+      - name: Update occasion category assignments
+        env:
+          ENVIRONMENT: prod
+          DRY_RUN: "false"
+        run: npm run import:orange-county-occasion

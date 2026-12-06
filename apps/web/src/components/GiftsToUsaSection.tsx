@@ -13,7 +13,7 @@ export function GiftsToUsaSection({ cards }: { cards: readonly FestivalCategoryC
     <div className="bg-white">
       <section className="bg-white" aria-labelledby="gifts-to-usa-heading">
         <div className="mx-auto max-w-7xl px-4 pt-12 md:pt-16">
-          <h1 id="gifts-to-usa-heading" className="text-center font-serif text-3xl text-[#183a68] sm:text-4xl">
+          <h1 id="gifts-to-usa-heading" className="text-center font-serif text-3xl font-bold text-[#183a68] sm:text-4xl">
             Gifts to USA
           </h1>
         </div>

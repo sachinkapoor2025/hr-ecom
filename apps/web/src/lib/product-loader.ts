@@ -40,13 +40,20 @@ function withRecordedRakhiStock(product: Product): Product {
   return { ...product, inventory: quantity };
 }
 
+/** The bundled catalog is the category assignment for flowers, cakes, hampers, and combos. */
+function withCatalogCategory(product: Product): Product {
+  const catalog = getOrangeCountyOccasionProduct(product.slug) ?? getBlossompotProduct(product.slug);
+  if (!catalog?.categorySlug || catalog.categorySlug === product.categorySlug) return product;
+  return { ...product, categorySlug: catalog.categorySlug };
+}
+
 /** Combo cards and product pages use the flower and cake photos from the catalog. */
 function withComboCatalogImages(product: Product): Product {
-  if (product.categorySlug !== "gift-combos") return product;
-  const catalog = getBlossompotProduct(product.slug);
-  const images = catalog?.images?.filter(Boolean) ?? [];
-  if (images.length === 0) return product;
-  return { ...product, images };
+  const categorized = withCatalogCategory(product);
+  if (categorized.categorySlug !== "gift-combos") return categorized;
+  const images = getBlossompotProduct(categorized.slug)?.images?.filter(Boolean) ?? [];
+  if (images.length === 0) return categorized;
+  return { ...categorized, images };
 }
 
 function rememberProduct(product: Product): Product {
