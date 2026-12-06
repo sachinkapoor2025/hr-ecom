@@ -20,6 +20,10 @@ function readStoredOption(): CheckoutShippingOptionId | null {
   return null;
 }
 
+export function rememberCheckoutShippingOption(id: CheckoutShippingOptionId) {
+  writeStoredOption(id);
+}
+
 function writeStoredOption(id: CheckoutShippingOptionId) {
   try {
     sessionStorage.setItem(STORAGE_KEY, id);

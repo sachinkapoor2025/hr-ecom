@@ -17,7 +17,7 @@ export const valentinePageCopy: SeasonalPageCopy = {
   intro: [
     "Valentine's Day is a chance to send flowers, a cake, or a hamper to a partner, spouse, or friend in the United States, even when you cannot be there in person.",
     "This page is the current Valentine's catalog: flower arrangements and bouquets, gourmet hampers (including chocolate treats), and cakes. Each card uses the catalog photo, name, and price.",
-    "Flower shipping is $5 per arrangement. Some hampers ship free and some have their own hamper charge. Cakes are not included in free shipping — you choose Next Day, 2nd Day, or Saturday Next Day at checkout. The week of February 7 through February 13 has its own pages, linked below.",
+    "Flower shipping is $5 per arrangement. Some hampers ship free and some have their own hamper charge. Cakes are not included in free shipping. On the cake page, choose next-business-day, second-business-day, or Saturday delivery. The week of February 7 through February 13 has its own pages, linked below.",
   ],
   introLinks: [
     { phrase: "flowers", href: "/flower-to-usa" },
@@ -77,7 +77,7 @@ export const valentinePageCopy: SeasonalPageCopy = {
     },
     {
       q: "How much is shipping for Valentine's flowers, hampers, and cakes?",
-      a: "Flowers are $5 each. Some hampers ship free and some have a hamper charge shown on the product. Cakes use Next Day, 2nd Day, or Saturday Next Day at checkout, and that charge is separate.",
+      a: "Flowers are $5 each. Some hampers ship free and some have a hamper charge shown on the product. Cakes use next-business-day, second-business-day, or Saturday delivery, and that charge is separate.",
     },
     {
       q: "Can I send Valentine's gifts to the USA from India?",

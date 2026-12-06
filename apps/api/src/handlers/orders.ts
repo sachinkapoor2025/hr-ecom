@@ -19,7 +19,7 @@ import {
   couponEligibleSubtotal,
   buildOrderShipments,
   singleCheckoutShipment,
-  isValidScheduleDeliveryDate,
+  isAcceptedPreferredDeliveryDate,
   preferredDeliveryDateToIso,
   buildInitialVendorFulfillments,
   ensureVendorFulfillments,
@@ -408,8 +408,8 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   const orderNumber = await allocateOrderNumberForCart(orderItems as CartItem[], vendorSlugs);
 
   const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim();
-  if (preferredDeliveryDate && !isValidScheduleDeliveryDate(preferredDeliveryDate)) {
-    return badRequest("Scheduled delivery must be today through 28 August 2026");
+  if (preferredDeliveryDate && !isAcceptedPreferredDeliveryDate(preferredDeliveryDate)) {
+    return badRequest("That delivery date is not available. Choose a weekday that is not a U.S. holiday.");
   }
 
   const attribution = parsed.data.attribution

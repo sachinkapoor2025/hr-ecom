@@ -65,18 +65,22 @@ export default function ShippingPage() {
 
         <h2 className="text-xl font-bold text-primary">Delivery estimates</h2>
         <p>
-          The same standard estimate applies in every US state and city, including California, New York, Texas,
-          Florida, and New Jersey. A rural route, a missing apartment number, or a carrier delay can add time. We
-          do not guarantee a specific calendar date.
+          The same estimate applies in every US state and city, including California, New York, Texas, Florida,
+          and New Jersey. The date you pick on a product page is the day you would like the gift to arrive. A
+          carrier can still reach a little earlier or later, and a rural route or a missing apartment number can
+          add time.
         </p>
         <ul className="list-disc list-inside space-y-2">
           <li>
-            <strong>Flowers, hampers, and other gifts</strong> — about 5 business days in transit after the order
-            leaves our team.
+            <strong>Flowers, hampers, combos, and other gifts</strong> — the earliest date is about 5 business days
+            after the order leaves our team. Shipping for that gift is shown in the cart.
           </li>
           <li>
-            <strong>Cakes</strong> — the delivery method you choose at checkout: Next Day, 2nd Day, or Saturday
-            Next Day. Saturday 2nd Day is not offered.
+            <strong>Cakes</strong> — choose next-business-day delivery, second-business-day delivery, or delivery on
+            Saturday. The charge for that choice is shown on the calendar and added at checkout.
+          </li>
+          <li>
+            Saturday and Sunday are unavailable, except Saturday cake delivery. U.S. holidays are unavailable.
           </li>
         </ul>
 
@@ -120,8 +124,8 @@ export default function ShippingPage() {
               <tr>
                 <td className="p-3 font-medium">Cakes</td>
                 <td className="p-3">
-                  Chosen at checkout, per cake: Next Day {money(ORANGE_COUNTY_CAKE_NEXT_DAY_USD)}, 2nd Day{" "}
-                  {money(ORANGE_COUNTY_CAKE_SECOND_DAY_USD)}, Saturday Next Day{" "}
+                  Chosen with the delivery date, per cake: next business day {money(ORANGE_COUNTY_CAKE_NEXT_DAY_USD)},
+                  second business day {money(ORANGE_COUNTY_CAKE_SECOND_DAY_USD)}, Saturday{" "}
                   {money(ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD)}.
                 </td>
                 <td className="p-3">The cake method you select</td>

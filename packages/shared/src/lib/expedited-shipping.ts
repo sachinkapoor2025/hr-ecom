@@ -10,8 +10,7 @@ import { shippingVendorKey } from "./free-shipping";
 import {
   orangeCountyCakeMethodUsd,
   orangeCountyCakeQuantity,
-  orangeCountyOccasionSku,
-  isOrangeCountyCakeSku,
+  lineIsStorefrontCake,
   ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
   ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
   ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
@@ -95,30 +94,30 @@ export const CHECKOUT_SHIPPING_OPTIONS: readonly ExpeditedShippingDef[] = [
 export const CAKE_CHECKOUT_SHIPPING_OPTIONS: readonly ExpeditedShippingDef[] = [
   {
     id: "cake_next_day",
-    label: "Next Day",
-    shortLabel: "Next Day",
+    label: "Next business day",
+    shortLabel: "Next business day",
     priceUsd: ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
     packingBusinessDays: 0,
     transitBusinessDays: 1,
-    detail: "Next Day cake delivery",
+    detail: "Cake delivery on the next business day",
   },
   {
     id: "cake_second_day",
-    label: "2nd Day",
-    shortLabel: "2nd Day",
+    label: "Second business day",
+    shortLabel: "Second business day",
     priceUsd: ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
     packingBusinessDays: 0,
     transitBusinessDays: 2,
-    detail: "2nd Day cake delivery",
+    detail: "Cake delivery on the second business day",
   },
   {
     id: "cake_saturday_next_day",
-    label: "Saturday Next Day",
-    shortLabel: "Saturday Next Day",
+    label: "Saturday",
+    shortLabel: "Saturday",
     priceUsd: ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
     packingBusinessDays: 0,
     transitBusinessDays: 1,
-    detail: "Saturday Next Day cake delivery",
+    detail: "Cake delivery on Saturday",
   },
 ];
 
@@ -157,6 +156,7 @@ type ShippingCartItem = {
   images?: string[] | null;
   sku?: string | null;
   productSlug?: string | null;
+  categorySlug?: string | null;
   quantity?: number;
 };
 
@@ -188,18 +188,14 @@ export function cartRequiresPaidExpeditedShipping(_items: ShippingCartItem[]): b
 export function checkoutShippingOptionsForCart(
   items?: ShippingCartItem[]
 ): readonly ExpeditedShippingDef[] {
-  const hasCake = (items ?? []).some((item) =>
-    isOrangeCountyCakeSku(orangeCountyOccasionSku(item))
-  );
+  const hasCake = (items ?? []).some((item) => lineIsStorefrontCake(item));
   return hasCake ? CAKE_CHECKOUT_SHIPPING_OPTIONS : STANDARD_CHECKOUT_SHIPPING_OPTIONS;
 }
 
 export function defaultCheckoutShippingOption(
   items?: ShippingCartItem[]
 ): CheckoutShippingOptionId {
-  const hasCake = (items ?? []).some((item) =>
-    isOrangeCountyCakeSku(orangeCountyOccasionSku(item))
-  );
+  const hasCake = (items ?? []).some((item) => lineIsStorefrontCake(item));
   return hasCake ? "cake_next_day" : "standard";
 }
 
@@ -327,9 +323,9 @@ export function resolveCheckoutShippingCharge(input: {
 export function shippingOptionServiceName(optionId: CheckoutShippingOptionId): string {
   if (optionId === "three_day") return "3-Day Express Delivery";
   if (optionId === "two_day") return "2-Day Delivery";
-  if (optionId === "cake_next_day") return "Next Day";
-  if (optionId === "cake_second_day") return "2nd Day";
-  if (optionId === "cake_saturday_next_day") return "Saturday Next Day";
+  if (optionId === "cake_next_day") return "Next business day";
+  if (optionId === "cake_second_day") return "Second business day";
+  if (optionId === "cake_saturday_next_day") return "Saturday";
   return "Standard shipping";
 }
 

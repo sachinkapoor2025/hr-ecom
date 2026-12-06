@@ -9,7 +9,8 @@ import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
-import { cartLineUnitTotal, type CartItem } from "@hr-ecom/shared";
+import { cartLineUnitTotal, isAcceptedPreferredDeliveryDate, type CartItem } from "@hr-ecom/shared";
+import { formatPreferredDelivery, loadDeliverySelection } from "@/lib/delivery-selection";
 import type { DisplayCurrency } from "@/lib/currency-context";
 
 function TrashIcon() {
@@ -80,6 +81,14 @@ function CartQuantityControls({
       </button>
     </div>
   );
+}
+
+function PreferredDeliveryLine({ item }: { item: CartItem }) {
+  const saved = item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)
+    ? item.preferredDeliveryDate
+    : loadDeliverySelection(item.productSlug)?.date;
+  if (!saved) return null;
+  return <p className="text-xs font-medium text-slate-600">Preferred delivery: {formatPreferredDelivery(saved)}</p>;
 }
 
 function AddonList({ item, format }: { item: CartItem; format: (n: number, c: DisplayCurrency) => string }) {
@@ -180,6 +189,7 @@ export default function CartPage() {
                           {item.name}
                         </Link>
                         <AddonList item={item} format={format} />
+                        <PreferredDeliveryLine item={item} />
                         <CartQuantityControls
                           lineId={lineKey}
                           productSlug={item.productSlug}

@@ -19,6 +19,8 @@ import {
   isFreeStandardShippingProduct,
   isOrangeCountyVendorProduct,
   isUsarakhiStorefrontPaused,
+  isAcceptedPreferredDeliveryDate,
+  isDeliveryDateMethodId,
   shippingVendorKey,
   VENDOR_ORANGE_COUNTY,
   type Cart,
@@ -255,6 +257,14 @@ export async function addToCart(event: APIGatewayProxyEventV2) {
     return badRequest("This rakhi cannot be added as an add-on to itself");
   }
   const signature = cartAddonSignature(addons);
+  const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim();
+  const deliveryMethod = parsed.data.deliveryMethod;
+  if (preferredDeliveryDate && !isAcceptedPreferredDeliveryDate(preferredDeliveryDate)) {
+    return badRequest("That delivery date is not available");
+  }
+  if (deliveryMethod && !isDeliveryDateMethodId(deliveryMethod)) {
+    return badRequest("That delivery method is not available");
+  }
 
   // Vendor / hamper / flash fixed-price deals — do not stack competitive cuts.
   const unitPrice = sellingUnitPrice(product);
@@ -290,6 +300,8 @@ export async function addToCart(event: APIGatewayProxyEventV2) {
       ? { freeStandardShipping: true }
       : {}),
     ...(addons.length ? { addons } : {}),
+    ...(product.categorySlug ? { categorySlug: product.categorySlug } : {}),
+    ...(preferredDeliveryDate ? { preferredDeliveryDate, deliveryMethod: deliveryMethod ?? "standard" } : {}),
   };
 
   if (existingIdx >= 0) {
@@ -299,6 +311,11 @@ export async function addToCart(event: APIGatewayProxyEventV2) {
     cart.items[existingIdx].price = item.price;
     if (addons.length) cart.items[existingIdx].addons = addons;
     else delete cart.items[existingIdx].addons;
+    if (product.categorySlug) cart.items[existingIdx].categorySlug = product.categorySlug;
+    if (preferredDeliveryDate) {
+      cart.items[existingIdx].preferredDeliveryDate = preferredDeliveryDate;
+      cart.items[existingIdx].deliveryMethod = deliveryMethod ?? "standard";
+    }
     if (!cart.items[existingIdx].lineId) cart.items[existingIdx].lineId = uuidv4();
   } else {
     cart.items.push(item);

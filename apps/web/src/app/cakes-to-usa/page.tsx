@@ -7,7 +7,7 @@ export const revalidate = 0;
 export const metadata = giftTypeMetadata({
   title: "Send Cake to USA from India | Cake Delivery USA | UsaRakhi",
   description:
-    "Send cake to the USA online: cheesecakes, red velvet, carrot, tiramisu and brownie cake. Choose Next Day, 2nd Day or Saturday Next Day delivery at checkout.",
+    "Send cake to the USA online: cheesecakes, red velvet, carrot, tiramisu and brownie cake. Choose next-business-day, second-business-day, or Saturday delivery on the product page.",
   path: "/cakes-to-usa",
   keywords: "send cake to USA, cake delivery USA, cakes to USA from India",
 });

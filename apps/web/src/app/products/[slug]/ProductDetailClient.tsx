@@ -31,6 +31,8 @@ import {
   flashComboSaleEndsAt,
 } from "@hr-ecom/shared";
 import { ProductCareAccordions } from "@/components/ProductCareAccordions";
+import { DeliveryDateCalendar } from "@/components/DeliveryDateCalendar";
+import type { DeliverySelection } from "@/lib/delivery-selection";
 import type { Product, ProductAddonSelection } from "@hr-ecom/shared";
 import { FastSellingBanner } from "@/components/FastSellingBadge";
 import { looksLikeHtml, shortPlainDescription } from "@/lib/html-text";
@@ -128,6 +130,7 @@ export function ProductDetailClient({
   const [productUrl, setProductUrl] = useState("");
   const [galleryImages, setGalleryImages] = useState(product.images ?? []);
   const addons: ProductAddonSelection[] = [];
+  const [delivery, setDelivery] = useState<DeliverySelection | null>(null);
   const productFaqs = faqsForProduct(product.categorySlug);
 
   useEffect(() => {
@@ -253,6 +256,14 @@ export function ProductDetailClient({
             </p>
           )}
 
+          {product.inventory > 0 ? (
+            <DeliveryDateCalendar
+              productSlug={product.slug}
+              categorySlug={product.categorySlug}
+              onChange={setDelivery}
+            />
+          ) : null}
+
           <TrustBadges variant="compact" omitDelivery className="mb-5" />
 
           <ProductCareAccordions product={product} />
@@ -291,6 +302,8 @@ export function ProductDetailClient({
                     variant="detail"
                     getContact={getContact}
                     addons={addons}
+                    preferredDeliveryDate={delivery?.date}
+                    deliveryMethod={delivery?.method}
                   />
                 </div>
 
@@ -329,6 +342,8 @@ export function ProductDetailClient({
                     variant="detail"
                     getContact={getContact}
                     addons={addons}
+                    preferredDeliveryDate={delivery?.date}
+                    deliveryMethod={delivery?.method}
                   />
                 </div>
                 <WishlistButton product={product} variant="toolbar" />
@@ -506,7 +521,13 @@ export function ProductDetailClient({
         </section>
       ) : null}
     </div>
-    <StickyAddToCartBar product={product} getContact={getContact} addons={addons} />
+    <StickyAddToCartBar
+      product={product}
+      getContact={getContact}
+      addons={addons}
+      preferredDeliveryDate={delivery?.date}
+      deliveryMethod={delivery?.method}
+    />
     </>
   );
 }

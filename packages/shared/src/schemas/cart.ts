@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DELIVERY_DATE_METHODS } from "../lib/delivery-calendar";
 
 export const cartItemAddonSchema = z.object({
   id: z.string().min(1).max(80),
@@ -31,6 +32,12 @@ export const cartItemSchema = z.object({
   freeStandardShipping: z.boolean().optional(),
   /** Optional UsaRakhi dry-fruit / chocolate extras on this line. */
   addons: z.array(cartItemAddonSchema).max(20).optional(),
+  /** Catalog category copied at add-to-cart so checkout can apply cake delivery. */
+  categorySlug: z.string().min(1).max(80).optional(),
+  /** Preferred arrival date chosen on the product page (YYYY-MM-DD). */
+  preferredDeliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  /** Delivery method that date was chosen under. */
+  deliveryMethod: z.enum(DELIVERY_DATE_METHODS).optional(),
 });
 
 const addToCartAddonSchema = z.union([
@@ -52,6 +59,8 @@ export const addToCartSchema = z.object({
    * Plain string ids still accepted (= quantity 1).
    */
   addons: z.array(addToCartAddonSchema).max(20).optional(),
+  preferredDeliveryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  deliveryMethod: z.enum(DELIVERY_DATE_METHODS).optional(),
 });
 
 export const cartSchema = z.object({

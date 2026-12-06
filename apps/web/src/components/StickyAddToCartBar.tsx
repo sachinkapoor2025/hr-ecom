@@ -3,17 +3,21 @@
 import { useEffect, useState } from "react";
 import { AddToCartControl } from "@/components/AddToCartControl";
 import { useCurrency } from "@/lib/currency-context";
-import { selectedAddonsUsdTotal, type Product, type ProductAddonSelection } from "@hr-ecom/shared";
+import { selectedAddonsUsdTotal, type DeliveryDateMethodId, type Product, type ProductAddonSelection } from "@hr-ecom/shared";
 
 /** Fixed bottom bar on mobile so Add to Cart stays visible while scrolling. */
 export function StickyAddToCartBar({
   product,
   getContact,
   addons = [],
+  preferredDeliveryDate,
+  deliveryMethod,
 }: {
   product: Product;
   getContact?: () => { name?: string; email?: string; phone?: string };
   addons?: ProductAddonSelection[];
+  preferredDeliveryDate?: string;
+  deliveryMethod?: DeliveryDateMethodId;
 }) {
   const { format } = useCurrency();
   const [visible, setVisible] = useState(false);
@@ -48,6 +52,8 @@ export function StickyAddToCartBar({
             variant="detail"
             getContact={getContact}
             addons={addons}
+            preferredDeliveryDate={preferredDeliveryDate}
+            deliveryMethod={deliveryMethod}
           />
         </div>
       </div>
