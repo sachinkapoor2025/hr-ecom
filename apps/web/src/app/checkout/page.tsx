@@ -90,7 +90,7 @@ function withCatalogCategory(items: CartItem[]): CartItem[] {
   });
 }
 
-const EMPTY_CART_ITEMS: Array<{ vendorSlug?: string }> = [];
+const EMPTY_CART_ITEMS: CartItem[] = [];
 
 function publishableKeyMode(key: string): "test" | "live" | null {
   if (key.startsWith("pk_test_")) return "test";
