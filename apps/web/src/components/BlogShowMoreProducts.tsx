@@ -26,7 +26,7 @@ function ShowMoreGrid({ products }: { products: BlogShowMoreProduct[] }) {
         </p>
       </div>
 
-      <ul className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4 list-none p-0 m-0">
+      <ul className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5 list-none p-0 m-0">
         {products.map((product) => (
           <li key={`${product.categorySlug}-${product.slug}`} className="min-w-0">
             <Link

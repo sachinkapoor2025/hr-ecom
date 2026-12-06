@@ -44,7 +44,7 @@ export default function CombosPage() {
         product page.
       </p>
       {products.length > 0 ? (
-        <div className="mt-8 grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
           {products.map((product) => (
             <HomeProductCard key={product.slug} product={product} />
           ))}

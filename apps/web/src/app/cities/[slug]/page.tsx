@@ -70,7 +70,7 @@ export default async function CityPage({ params }: Props) {
       <h1 className="text-3xl font-bold text-primary mb-6">
         Send Diwali and Bhai Dooj Gifts to {city.label}, USA
       </h1>
-      <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
         {cityProducts.map((p) => (
           <HomeProductCard key={p.slug} product={p} />
         ))}

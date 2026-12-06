@@ -50,6 +50,16 @@ export function isOrangeCountyCakeSku(sku: string): boolean {
   return sku.startsWith("TFBW");
 }
 
+/** Workbook cakes and catalog cakes in the cakes category use the cake delivery methods. */
+export function lineIsStorefrontCake(item: {
+  sku?: string | null;
+  productSlug?: string | null;
+  categorySlug?: string | null;
+}): boolean {
+  if (item.categorySlug === "orange-county-cakes") return true;
+  return isOrangeCountyCakeSku(orangeCountyOccasionSku(item));
+}
+
 /** Flower and hamper shipping. Cake delivery is chosen at checkout. */
 export function orangeCountyOccasionFlatShippingUsd(
   items: Array<{ sku?: string | null; productSlug?: string | null; quantity: number }>
@@ -71,8 +81,7 @@ export function orangeCountyCakeQuantity(
   items: Array<{ sku?: string | null; productSlug?: string | null; quantity: number }>
 ): number {
   return items.reduce((sum, item) => {
-    const sku = orangeCountyOccasionSku(item);
-    return sum + (isOrangeCountyCakeSku(sku) ? item.quantity || 0 : 0);
+    return sum + (lineIsStorefrontCake(item) ? item.quantity || 0 : 0);
   }, 0);
 }
 
@@ -108,7 +117,7 @@ export function orangeCountyOccasionShippingLabel(product: {
     return `Shipping ${formatSheetUsd(amount)}`;
   }
   if (isOrangeCountyCakeSku(sku)) {
-    return `Shipping: Next Day ${formatSheetUsd(ORANGE_COUNTY_CAKE_NEXT_DAY_USD)}, 2nd Day ${formatSheetUsd(ORANGE_COUNTY_CAKE_SECOND_DAY_USD)}, Saturday Next Day ${formatSheetUsd(ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD)}`;
+    return `Shipping: next business day ${formatSheetUsd(ORANGE_COUNTY_CAKE_NEXT_DAY_USD)}, second business day ${formatSheetUsd(ORANGE_COUNTY_CAKE_SECOND_DAY_USD)}, Saturday ${formatSheetUsd(ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD)}`;
   }
   return null;
 }

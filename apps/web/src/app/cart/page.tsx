@@ -9,7 +9,11 @@ import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
-import { cartLineUnitTotal, type CartItem } from "@hr-ecom/shared";
+import { cartLineUnitTotal, checkoutShippingOptionsForCart, isAcceptedPreferredDeliveryDate, type CartItem } from "@hr-ecom/shared";
+import { quoteCartShippingUsd } from "@/lib/delivery-shipping";
+import { formatPreferredDelivery, loadDeliverySelection } from "@/lib/delivery-selection";
+import { getBlossompotProduct } from "@/lib/blossompot-catalog";
+import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import type { DisplayCurrency } from "@/lib/currency-context";
 
 function TrashIcon() {
@@ -82,6 +86,14 @@ function CartQuantityControls({
   );
 }
 
+function PreferredDeliveryLine({ item }: { item: CartItem }) {
+  const saved = item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)
+    ? item.preferredDeliveryDate
+    : loadDeliverySelection(item.productSlug)?.date;
+  if (!saved) return null;
+  return <p className="text-xs font-medium text-slate-600">Preferred delivery: {formatPreferredDelivery(saved)}</p>;
+}
+
 function AddonList({ item, format }: { item: CartItem; format: (n: number, c: DisplayCurrency) => string }) {
   if (!item.addons?.length) return null;
   const lineCurrency = (item.currency ?? "USD") as DisplayCurrency;
@@ -104,8 +116,36 @@ function AddonList({ item, format }: { item: CartItem; format: (n: number, c: Di
 
 export default function CartPage() {
   const { cart, loading } = useCart();
-  const { format, convert, displayCurrency } = useCurrency();
+  const { format, convert, displayCurrency, usdInrRate } = useCurrency();
   const items = cart?.items ?? [];
+  const shippingItems = items.map((item) =>
+    item.categorySlug
+      ? item
+      : { ...item, categorySlug: getBlossompotProduct(item.productSlug)?.categorySlug }
+  );
+  const shippingOptions = checkoutShippingOptionsForCart(shippingItems);
+  const [shippingOption] = useCheckoutShippingOption(
+    shippingOptions.map((option) => option.id),
+    shippingItems
+  );
+  const shippingQuote = items.length
+    ? quoteCartShippingUsd(
+        shippingItems.map((item) => ({
+          price: item.price,
+          quantity: item.quantity,
+          productSlug: item.productSlug,
+          sku: item.sku,
+          categorySlug: item.categorySlug,
+          image: item.image,
+          vendorSlug: item.vendorSlug,
+          preferredDeliveryDate:
+            item.preferredDeliveryDate || loadDeliverySelection(item.productSlug)?.date,
+        })),
+        shippingOption,
+        usdInrRate
+      )
+    : { usd: 0, label: "Standard shipping" };
+  const shippingCharge = shippingQuote.usd;
 
   if (loading) return <div className="p-10 text-center text-slate-600">Loading cart...</div>;
 
@@ -180,6 +220,7 @@ export default function CartPage() {
                           {item.name}
                         </Link>
                         <AddonList item={item} format={format} />
+                        <PreferredDeliveryLine item={item} />
                         <CartQuantityControls
                           lineId={lineKey}
                           productSlug={item.productSlug}
@@ -213,10 +254,18 @@ export default function CartPage() {
                 <span className="text-slate-700">Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})</span>
                 <span className="font-medium text-slate-900">{format(total, currency)}</span>
               </div>
-              <p className="text-xs text-slate-500">Shipping is confirmed at checkout.</p>
+              <div className="flex items-center justify-between gap-4">
+                <span className="min-w-0 text-slate-700">Shipping · {shippingQuote.label}</span>
+                <span className="font-medium text-slate-900">
+                  {shippingCharge > 0 ? format(shippingCharge, "USD") : "Free"}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">This is the same charge checkout applies for the selected delivery method. It does not change by ZIP.</p>
               <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
-                <span className="font-bold text-slate-900">Subtotal</span>
-                <span className="font-bold text-accent text-base">{format(total, currency)}</span>
+                <span className="font-bold text-slate-900">Total</span>
+                <span className="font-bold text-accent text-base">
+                  {format(total + convert(shippingCharge, "USD"), currency)}
+                </span>
               </div>
             </div>
 

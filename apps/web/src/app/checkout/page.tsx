@@ -26,6 +26,9 @@ import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
 import { LastMinuteDeliveryTemplate } from "@/components/LastMinuteDeliveryTemplate";
 import { RecipientAddressFields } from "@/components/RecipientAddressFields";
 import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
+import { formatPreferredDelivery, loadDeliverySelection } from "@/lib/delivery-selection";
+import { getBlossompotProduct } from "@/lib/blossompot-catalog";
+import { isAcceptedPreferredDeliveryDate, type CartItem } from "@hr-ecom/shared";
 import { loadWelcomeCoupon } from "@/lib/welcome-coupon";
 import {
   emptyShippingAddress,
@@ -62,10 +65,33 @@ import {
   type RateQuote,
   type ShippingAddress,
 } from "@hr-ecom/shared";
+import { quoteCartShippingUsd } from "@/lib/delivery-shipping";
 import { VariantImg } from "@/components/VariantImg";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
-const EMPTY_CART_ITEMS: Array<{ vendorSlug?: string }> = [];
+function preferredDateForItem(item: CartItem): string | undefined {
+  if (item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)) {
+    return item.preferredDeliveryDate;
+  }
+  return loadDeliverySelection(item.productSlug)?.date;
+}
+
+function preferredCheckoutDate(items: CartItem[]): string | undefined {
+  return items
+    .map(preferredDateForItem)
+    .filter((date): date is string => Boolean(date))
+    .sort()[0];
+}
+
+function withCatalogCategory(items: CartItem[]): CartItem[] {
+  return items.map((item) => {
+    if (item.categorySlug) return item;
+    const categorySlug = getBlossompotProduct(item.productSlug)?.categorySlug;
+    return categorySlug ? { ...item, categorySlug } : item;
+  });
+}
+
+const EMPTY_CART_ITEMS: CartItem[] = [];
 
 function publishableKeyMode(key: string): "test" | "live" | null {
   if (key.startsWith("pk_test_")) return "test";
@@ -166,7 +192,7 @@ function CheckoutPageInner() {
   });
   const ratesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const cartItemsForShipping = cart?.items ?? EMPTY_CART_ITEMS;
+  const cartItemsForShipping = withCatalogCategory(cart?.items ?? EMPTY_CART_ITEMS);
   const checkoutShippingOptions = checkoutShippingOptionsForCart(cartItemsForShipping);
   const checkoutShippingOptionIds = checkoutShippingOptions.map((o) => o.id);
   const [shippingOption, setShippingOption] = useCheckoutShippingOption(
@@ -718,6 +744,9 @@ function CheckoutPageInner() {
           attribution: getAttributionSnapshotForCheckout(),
           ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
           shippingOption,
+          ...(preferredCheckoutDate(cart?.items ?? [])
+            ? { preferredDeliveryDate: preferredCheckoutDate(cart?.items ?? []) }
+            : {}),
         }),
       });
 
@@ -763,7 +792,7 @@ function CheckoutPageInner() {
   }
 
   const isRetry = Boolean(retryOrder);
-  const checkoutItems = isRetry ? retryOrder!.items : cart?.items ?? [];
+  const checkoutItems = isRetry ? retryOrder!.items : withCatalogCategory(cart?.items ?? []);
 
   if (!checkoutItems.length) {
     return (
@@ -815,7 +844,7 @@ function CheckoutPageInner() {
     : shippingQuote.settingsMode === "pass_through"
       ? shippingQuote.customerCharge + occasionFlat
       : multiShippingQuote.totalCharge;
-  const shippingCharge = isRetry
+  const baseShippingCharge = isRetry
     ? retryOrder!.shipping
     : resolveCheckoutShippingCharge({
         optionId: shippingOption,
@@ -824,6 +853,25 @@ function CheckoutPageInner() {
         usdInrRate,
         cakeQuantity: orangeCountyCakeQuantity(checkoutItems),
       });
+  const hasSelectedDate =
+    !isRetry && checkoutItems.some((item) => Boolean(preferredDateForItem(item)));
+  const datedShipping = hasSelectedDate
+    ? quoteCartShippingUsd(
+        checkoutItems.map((item) => ({
+          price: item.price,
+          quantity: item.quantity,
+          productSlug: item.productSlug,
+          sku: item.sku,
+          categorySlug: item.categorySlug,
+          image: item.image,
+          vendorSlug: item.vendorSlug,
+          preferredDeliveryDate: preferredDateForItem(item),
+        })),
+        shippingOption,
+        usdInrRate
+      )
+    : null;
+  const shippingCharge = datedShipping ? convert(datedShipping.usd, "USD") : baseShippingCharge;
   const orderTotal = isRetry
     ? retryOrder!.total
     : Math.max(0, displaySubtotal - discount + shippingCharge);
@@ -831,7 +879,9 @@ function CheckoutPageInner() {
 
   const shippingDetailLine = isRetry
     ? null
-    : `${shippingOptionServiceName(shippingOption)} · est. ${expeditedArrivalLabel(shippingOption)}`;
+    : datedShipping
+      ? datedShipping.label
+      : `${shippingOptionServiceName(shippingOption)} · est. ${expeditedArrivalLabel(shippingOption)}`;
 
   return (
     <>
@@ -1005,6 +1055,11 @@ function CheckoutPageInner() {
                       ) : null}
                       <span className="text-slate-700 line-clamp-2">
                         {item.name} × {item.quantity}
+                        {preferredDateForItem(item) ? (
+                          <span className="mt-0.5 block text-xs text-slate-500">
+                            Preferred delivery: {formatPreferredDelivery(preferredDateForItem(item)!)}
+                          </span>
+                        ) : null}
                       </span>
                     </div>
                     <span className="font-medium text-slate-900 shrink-0">

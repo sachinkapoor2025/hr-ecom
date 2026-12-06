@@ -93,7 +93,7 @@ export default async function CollectionPage({ params }: Props) {
           </Link>
         </p>
       ) : (
-        <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
           {filtered.map((product) => (
             <HomeProductCard key={product.slug} product={product} />
           ))}

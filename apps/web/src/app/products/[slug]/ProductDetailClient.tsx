@@ -31,6 +31,8 @@ import {
   flashComboSaleEndsAt,
 } from "@hr-ecom/shared";
 import { ProductCareAccordions } from "@/components/ProductCareAccordions";
+import { DeliveryDateCalendar } from "@/components/DeliveryDateCalendar";
+import type { DeliverySelection } from "@/lib/delivery-selection";
 import type { Product, ProductAddonSelection } from "@hr-ecom/shared";
 import { FastSellingBanner } from "@/components/FastSellingBadge";
 import { looksLikeHtml, shortPlainDescription } from "@/lib/html-text";
@@ -128,6 +130,7 @@ export function ProductDetailClient({
   const [productUrl, setProductUrl] = useState("");
   const [galleryImages, setGalleryImages] = useState(product.images ?? []);
   const addons: ProductAddonSelection[] = [];
+  const [delivery, setDelivery] = useState<DeliverySelection | null>(null);
   const productFaqs = faqsForProduct(product.categorySlug);
 
   useEffect(() => {
@@ -147,6 +150,7 @@ export function ProductDetailClient({
 
   /** SSR/ISR can serve stale image lists — always sync gallery from live API on the client. */
   useEffect(() => {
+    if (product.categorySlug === "gift-combos") return;
     let cancelled = false;
     void api<{ product: Product }>(`/products/${product.slug}`, { revalidate: false })
       .then((data) => {
@@ -160,7 +164,7 @@ export function ProductDetailClient({
     return () => {
       cancelled = true;
     };
-  }, [product.slug]);
+  }, [product.slug, product.categorySlug]);
 
   const price = format(product.price, product.currency);
   const displayTotal = price;
@@ -253,6 +257,19 @@ export function ProductDetailClient({
             </p>
           )}
 
+          {product.inventory > 0 ? (
+            <DeliveryDateCalendar
+              productSlug={product.slug}
+              categorySlug={product.categorySlug}
+              price={product.price}
+              sku={product.sku}
+              tags={product.tags}
+              image={product.images?.[0]}
+              vendorSlug={product.vendorSlug}
+              onChange={setDelivery}
+            />
+          ) : null}
+
           <TrustBadges variant="compact" omitDelivery className="mb-5" />
 
           <ProductCareAccordions product={product} />
@@ -291,6 +308,8 @@ export function ProductDetailClient({
                     variant="detail"
                     getContact={getContact}
                     addons={addons}
+                    preferredDeliveryDate={delivery?.date}
+                    deliveryMethod={delivery?.method}
                   />
                 </div>
 
@@ -329,6 +348,8 @@ export function ProductDetailClient({
                     variant="detail"
                     getContact={getContact}
                     addons={addons}
+                    preferredDeliveryDate={delivery?.date}
+                    deliveryMethod={delivery?.method}
                   />
                 </div>
                 <WishlistButton product={product} variant="toolbar" />
@@ -484,7 +505,7 @@ export function ProductDetailClient({
       {relatedProducts.length > 0 && (
         <section className="mt-10 pt-8 border-t border-slate-200">
           <h2 className="text-lg font-bold text-primary mb-4">You might also like</h2>
-          <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
             {relatedProducts.map((p) => (
               <HomeProductCard key={p.slug} product={p} />
             ))}
@@ -506,7 +527,13 @@ export function ProductDetailClient({
         </section>
       ) : null}
     </div>
-    <StickyAddToCartBar product={product} getContact={getContact} addons={addons} />
+    <StickyAddToCartBar
+      product={product}
+      getContact={getContact}
+      addons={addons}
+      preferredDeliveryDate={delivery?.date}
+      deliveryMethod={delivery?.method}
+    />
     </>
   );
 }

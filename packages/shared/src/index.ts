@@ -53,6 +53,7 @@ export * from "./lib/identity";
 export * from "./lib/email-address";
 export * from "./lib/meta-description";
 export * from "./lib/delivery";
+export * from "./lib/delivery-calendar";
 export * from "./lib/client-device";
 export * from "./lib/abandoned-cart";
 export * from "./lib/rakhi-set-size";

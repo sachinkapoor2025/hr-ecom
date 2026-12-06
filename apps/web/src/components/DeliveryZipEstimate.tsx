@@ -28,7 +28,7 @@ export function DeliveryZipEstimate() {
       {valid ? (
         <p className="mt-2 text-xs leading-snug">
           We deliver to {digits}. Flowers, hampers, and other gifts take about 5 business days in transit anywhere
-          in the US. Cakes use the Next Day, 2nd Day, or Saturday Next Day method chosen at checkout. The estimate
+          in the US. Cakes use next-business-day, second-business-day, or Saturday delivery, chosen with the date. The estimate
           does not change by ZIP.
         </p>
       ) : null}

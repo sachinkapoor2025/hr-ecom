@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { estimatedDeliveryShort } from "@hr-ecom/shared";
-import type { ProductAddonSelection } from "@hr-ecom/shared";
+import type { DeliveryDateMethodId, ProductAddonSelection } from "@hr-ecom/shared";
 import { useCart } from "@/lib/cart-context";
 
 function TrashIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -47,6 +47,8 @@ interface AddToCartControlProps {
   getContact?: () => { name?: string; email?: string; phone?: string };
   /** Selected product add-ons with quantities (UsaRakhi only). */
   addons?: ProductAddonSelection[];
+  preferredDeliveryDate?: string;
+  deliveryMethod?: DeliveryDateMethodId;
 }
 
 export function AddToCartControl({
@@ -57,6 +59,8 @@ export function AddToCartControl({
   variant = "default",
   getContact,
   addons = [],
+  preferredDeliveryDate,
+  deliveryMethod,
 }: AddToCartControlProps) {
   const { sessionReady, addItem, updateItem, removeItem, quantityFor, lineIdFor } = useCart();
   const [busy, setBusy] = useState(false);
@@ -67,6 +71,10 @@ export function AddToCartControl({
   const lineId = lineIdFor(productSlug, addons);
   const inCart = quantity > 0 && Boolean(lineId);
   const addonsPayload = addons.length ? addons : undefined;
+  const delivery =
+    preferredDeliveryDate && deliveryMethod
+      ? { date: preferredDeliveryDate, method: deliveryMethod }
+      : undefined;
 
   const run = async (fn: () => Promise<void>) => {
     setError("");
@@ -99,7 +107,7 @@ export function AddToCartControl({
             stop(e);
             void run(async () => {
               const contact = getContact?.();
-              await addItem(productSlug, 1, contact, addonsPayload);
+              await addItem(productSlug, 1, contact, addonsPayload, delivery);
               setAddedNote(`Added! Est. delivery ${estimatedDeliveryShort()}`);
               window.setTimeout(() => setAddedNote(""), 5000);
             });
@@ -140,7 +148,7 @@ export function AddToCartControl({
         disabled={busy || disabled}
         onClick={(e) => {
           stop(e);
-          void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload));
+          void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload, delivery));
         }}
         className={stepBtnClass}
       >
@@ -188,7 +196,7 @@ export function AddToCartControl({
             disabled={busy || disabled}
             onClick={(e) => {
               stop(e);
-              void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload));
+              void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload, delivery));
             }}
             className={detailPillBtnClass}
           >

@@ -12,11 +12,13 @@ import { badgeClass } from "@/lib/order-status";
 import {
   displayOrderRef,
   formatOrderStatusLabel,
+  isAcceptedPreferredDeliveryDate,
   isOrderAwaitingPayment,
   orderConfirmationHeadline,
   orderConfirmationSubcopy,
   type Order,
 } from "@hr-ecom/shared";
+import { formatPreferredDelivery } from "@/lib/delivery-selection";
 
 function formatDeliveryDate(iso?: string) {
   if (!iso) return null;
@@ -154,6 +156,11 @@ export function OrderConfirmation({ order, paid, notice }: OrderConfirmationProp
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-slate-900 line-clamp-2">{item.name}</p>
                   <p className="text-sm text-slate-500 mt-0.5">Qty: {item.quantity}</p>
+                  {item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate) ? (
+                    <p className="text-xs font-medium text-slate-600 mt-1">
+                      Preferred delivery: {formatPreferredDelivery(item.preferredDeliveryDate)}
+                    </p>
+                  ) : null}
                   {item.addons?.length ? (
                     <ul className="mt-1 space-y-0.5 text-xs text-slate-500">
                       {item.addons.map((a) => (
@@ -185,7 +192,7 @@ export function OrderConfirmation({ order, paid, notice }: OrderConfirmationProp
               </div>
             )}
             <div className="flex justify-between text-slate-600">
-              <span>Shipping</span>
+              <span>Shipping{order.shippingServiceName ? ` · ${order.shippingServiceName}` : ""}</span>
               <span className={order.shipping > 0 ? "font-medium text-slate-900" : "font-semibold text-accent"}>
                 {order.shipping > 0 ? formatMoney(order.shipping, order.currency) : "FREE"}
               </span>

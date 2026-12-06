@@ -14,10 +14,8 @@ import {
   getCatalogProductsByCategory,
   mergeProductsPreferExisting,
 } from "@/lib/catalog-fallback";
-import { applyLiveProductNames, loadProducts } from "@/lib/product-loader";
-import { resolveImageUrl } from "@/lib/images";
+import { loadProducts } from "@/lib/product-loader";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
-import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, isRakhiPrimaryProduct, type Product } from "@hr-ecom/shared";
@@ -56,14 +54,6 @@ export default async function HomePage() {
 
   const sections = await loadStorefrontSections();
 
-  const newGifts = await applyLiveProductNames(loadPicturedOrangeCountyOccasionProducts("storefront"));
-  const giftFor = (categorySlug: string) => newGifts.find((product) => product.categorySlug === categorySlug);
-  const christmasGift = giftFor("orange-county-hampers");
-  const newYearGift = giftFor("orange-county-cakes");
-  const valentineGift = giftFor("orange-county-flowers");
-  const imageOf = (product: Product | undefined) =>
-    product?.images?.[0] ? resolveImageUrl(product.images[0]) : undefined;
-
   const googleReviews = await getGoogleReviews();
   const flashCandidate = isFlashComboSaleActive()
     ? products.find((p) => p.slug === FLASH_COMBO_SALE_SLUG && p.published !== false) ??
@@ -72,7 +62,7 @@ export default async function HomePage() {
     : null;
   const flashCombo = flashCandidate && !isRakhiPrimaryProduct(flashCandidate) ? flashCandidate : null;
   const giftSectionTitles: Record<string, string> = {
-    "home-flowers": "Flower to USA",
+    "home-flowers": "Flowers to USA",
     "home-cakes": "Cakes to USA",
     "home-hampers": "Hamper to USA",
   };
@@ -130,23 +120,20 @@ export default async function HomePage() {
           {
             href: "/christmas-gifts-to-usa",
             title: "Christmas",
-            imageSrc: imageOf(christmasGift),
-            imageAlt: christmasGift?.name ?? "Christmas",
-            productName: christmasGift?.name,
+            imageSrc: "/categories/christmas.jpg",
+            imageAlt: "Christmas",
           },
           {
             href: "/new-year-gifts-to-usa",
             title: "New Year",
-            imageSrc: imageOf(newYearGift),
-            imageAlt: newYearGift?.name ?? "New Year",
-            productName: newYearGift?.name,
+            imageSrc: "/categories/new-year.jpg",
+            imageAlt: "New Year",
           },
           {
             href: "/valentines-day-gifts-to-usa",
-            title: "Valentine's",
-            imageSrc: imageOf(valentineGift),
-            imageAlt: valentineGift?.name ?? "Valentine's",
-            productName: valentineGift?.name,
+            title: "Valentine",
+            imageSrc: "/categories/valentine.jpg",
+            imageAlt: "Valentine",
           },
         ]}
       />

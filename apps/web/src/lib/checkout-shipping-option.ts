@@ -20,6 +20,10 @@ function readStoredOption(): CheckoutShippingOptionId | null {
   return null;
 }
 
+export function rememberCheckoutShippingOption(id: CheckoutShippingOptionId) {
+  writeStoredOption(id);
+}
+
 function writeStoredOption(id: CheckoutShippingOptionId) {
   try {
     sessionStorage.setItem(STORAGE_KEY, id);
@@ -40,6 +44,7 @@ export function useCheckoutShippingOption(
   const [option, setOptionState] = useState<CheckoutShippingOptionId>(fallback);
 
   useEffect(() => {
+    if (cartItems && cartItems.length === 0) return;
     const allowed = new Set(allowedIds);
     const stored = readStoredOption();
     const next =
@@ -47,9 +52,9 @@ export function useCheckoutShippingOption(
     if (next !== option) setOptionState(next);
     if (stored !== next) writeStoredOption(next);
     // Clamp when the allowed set changes (e.g. cart composition); do not depend on `option`
-    // or this effect would loop.
+    // or this effect would loop. An empty cart must not replace a method chosen on the product page.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- allowedIds + fallback only
-  }, [allowedIds.join("|"), fallback]);
+  }, [allowedIds.join("|"), fallback, cartItems?.length]);
 
   const setOption = useCallback((id: CheckoutShippingOptionId) => {
     setOptionState(id);

@@ -40,6 +40,22 @@ function withRecordedRakhiStock(product: Product): Product {
   return { ...product, inventory: quantity };
 }
 
+/** The bundled catalog is the category assignment for flowers, cakes, hampers, and combos. */
+function withCatalogCategory(product: Product): Product {
+  const catalog = getOrangeCountyOccasionProduct(product.slug) ?? getBlossompotProduct(product.slug);
+  if (!catalog?.categorySlug || catalog.categorySlug === product.categorySlug) return product;
+  return { ...product, categorySlug: catalog.categorySlug };
+}
+
+/** Combo cards and product pages use the flower and cake photos from the catalog. */
+function withComboCatalogImages(product: Product): Product {
+  const categorized = withCatalogCategory(product);
+  if (categorized.categorySlug !== "gift-combos") return categorized;
+  const images = getBlossompotProduct(categorized.slug)?.images?.filter(Boolean) ?? [];
+  if (images.length === 0) return categorized;
+  return { ...categorized, images };
+}
+
 function rememberProduct(product: Product): Product {
   const visible = sanitizePublicProductCopy(product);
   productMemoryCache.set(visible.slug, { product: visible, at: Date.now() });
@@ -77,7 +93,7 @@ export async function loadProduct(slug: string): Promise<Product | null> {
   try {
     const data = await api<{ product: Product }>(`/products/${slug}`, FRESH_PRODUCT_FETCH);
     if (isRakhiSeasonPaused(data.product)) return null;
-    return rememberProduct(withRecordedRakhiStock(data.product));
+    return rememberProduct(withComboCatalogImages(withRecordedRakhiStock(data.product)));
   } catch (err) {
     const stale = memoryProduct(slug);
     if (stale) return stale;

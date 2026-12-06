@@ -33,11 +33,12 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
   }, [banners.length, goTo, index, paused]);
 
   const banner = banners[index];
-  if (!banner) return null;
+  const frame = banners[0] ?? banner;
+  if (!banner || !frame) return null;
 
   return (
     <section
-      className="relative w-full touch-pan-y bg-white px-4 sm:px-6"
+      className="relative w-full touch-pan-y bg-white"
       aria-roledescription="carousel"
       aria-label="Seasonal gifts"
       onMouseEnter={() => setPaused(true)}
@@ -71,14 +72,15 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
     >
       <Link
         href={banner.href}
-        className="relative block h-[min(40vw,calc(100svh-var(--site-header-height,8rem)))] w-full"
+        className="relative block w-full overflow-hidden"
+        style={{ aspectRatio: `${frame.width} / ${frame.height}` }}
       >
         <Image
           src={banner.imageSrc}
           alt={banner.imageAlt}
           fill
           priority={index === 0}
-          className="object-cover object-center"
+          className="object-cover object-[center_38%]"
           sizes="100vw"
         />
       </Link>
@@ -88,7 +90,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
             type="button"
             aria-label="Previous banner"
             onClick={() => goTo(index - 1)}
-            className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#183a68] shadow-md sm:left-4 sm:h-11 sm:w-11"
+            className="absolute left-2 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#183a68] shadow-md sm:left-4 sm:flex sm:h-11 sm:w-11"
           >
             <span aria-hidden>‹</span>
           </button>
@@ -96,7 +98,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
             type="button"
             aria-label="Next banner"
             onClick={() => goTo(index + 1)}
-            className="absolute right-14 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#183a68] shadow-md sm:right-16 sm:h-11 sm:w-11"
+            className="absolute right-14 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#183a68] shadow-md sm:right-16 sm:flex sm:h-11 sm:w-11"
           >
             <span aria-hidden>›</span>
           </button>

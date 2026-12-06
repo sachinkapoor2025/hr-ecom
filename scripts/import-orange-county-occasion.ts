@@ -1,6 +1,6 @@
 /**
  * Insert Orange County flowers, hampers, and cakes that are missing from DynamoDB.
- * Existing rows are skipped, so current prices, images, and stock are not overwritten.
+ * Existing prices, images, and stock stay. A changed category is written through.
  *
  *   DRY_RUN=1 npm run import:orange-county-occasion
  *   ENVIRONMENT=prod npm run import:orange-county-occasion
@@ -8,7 +8,7 @@
 import { readFileSync } from "fs";
 import { join, resolve } from "path";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
   ORANGE_COUNTY_PRODUCT_INVENTORY,
   VENDOR_ORANGE_COUNTY,
@@ -147,12 +147,34 @@ async function main() {
       })
     );
     if (existing.Item) {
-      console.log(`skip existing ${row.slug}`);
+      if (String(existing.Item.categorySlug ?? "") === row.categorySlug) {
+        console.log(`skip existing ${row.slug}`);
+        continue;
+      }
+      const tags = Array.isArray(existing.Item.tags) ? (existing.Item.tags as string[]) : [];
+      const kindTags = new Set(["flower", "cake", "hamper"]);
+      const nextTags = [...tags.filter((tag) => !kindTags.has(tag)), ...(row.tags ?? []).filter((tag) => kindTags.has(tag))];
+      console.log(`update category ${row.slug} -> ${row.categorySlug}`);
+      if (!DRY_RUN) {
+        await ddb.send(
+          new UpdateCommand({
+            TableName: PRODUCTS_TABLE,
+            Key: { PK: productKeys.pk(row.slug), SK: productKeys.sk() },
+            UpdateExpression: "SET categorySlug = :category, GSI1PK = :gsi1pk, tags = :tags, updatedAt = :now",
+            ExpressionAttributeValues: {
+              ":category": row.categorySlug,
+              ":gsi1pk": productKeys.gsi1pk(row.categorySlug),
+              ":tags": [...new Set(nextTags)],
+              ":now": ts,
+            },
+          })
+        );
+      }
       continue;
     }
     await ddb.send(new PutCommand({ TableName: PRODUCTS_TABLE, Item: item }));
   }
-  console.log(DRY_RUN ? "Dry run only." : `Inserted missing Orange County products. Existing rows were left unchanged.`);
+  console.log(DRY_RUN ? "Dry run only." : "Orange County occasion import finished.");
 }
 
 main().catch((err) => {

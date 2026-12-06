@@ -219,6 +219,8 @@ export function getProductIncludes(product: ProductLike): string[] {
       .filter((line) => line.length > 0 && !/^shipping:/i.test(line));
   }
 
+  if (categorySlug === "gift-combos") return [];
+
   if (categorySlug === "rakhi-hampers") {
     return [...hamperIncludeLines(description), ...shippingIncludeLines()];
   }

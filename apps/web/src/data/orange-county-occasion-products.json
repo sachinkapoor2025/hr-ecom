@@ -6,7 +6,7 @@
       "description": "This luxury bloom arrangement captures the full, graceful beauty of hydrangeas in a lifelike faux design. Crafted with real touch petals, it offers the look and feel of fresh blooms as a lasting alternative to fresh flowers. Set in a glass vase with liquid illusion faux water, it gives the appearance of a freshly arranged display. Made for indoor use, it is a thoughtful gift for birthdays, anniversaries, housewarmings or any moment you want to brighten a space.\n\nProduct Details:\n\n• Lifelike Hydrangea Arrangement\n• Real Touch Petals\n• Glass Vase\n• Liquid Illusion Faux Water\n• Indoor Use Only\n• Artificial Arrangement (Not Real Flowers)\n\nShipping: $5",
       "price": 77,
       "currency": "USD",
-      "categorySlug": "orange-county-flowers",
+      "categorySlug": "orange-county-hampers",
       "images": [
         "/occasion-products/TFFF2601.png"
       ],
@@ -17,9 +17,10 @@
         "occasion-christmas",
         "occasion-new-year",
         "occasion-valentines",
-        "flower"
+        "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 49.99,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Luxury Bloom Vase Hamper (Artificial flower) | Orange County product",
@@ -51,6 +52,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 48.59,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Sweet Moments Bouquet | Orange County product",
@@ -82,6 +84,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 42.51,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Blush & Bloom Bouquet | Orange County product",
@@ -113,6 +116,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 48.59,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Blush & Daisy Bouquet | Orange County product",
@@ -144,6 +148,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 48.59,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Pink Love Bouquet | Orange County product",
@@ -175,6 +180,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 48.59,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Summer Sunshine | Orange County product",
@@ -206,6 +212,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 48.59,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Love in Full Bloom | Orange County product",
@@ -237,6 +244,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 43.19,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Pink & Purple Elegance | Orange County product",
@@ -268,6 +276,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 53.99,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Regal Petals | Orange County product",
@@ -299,6 +308,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 54.66,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Pink Pearl Blooms | Orange County product",
@@ -330,6 +340,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 74.23,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Love Bloom & Chocolate | Orange County product",
@@ -361,6 +372,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 54.66,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Golden Sunset Blooms | Orange County product",
@@ -392,6 +404,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 33.75,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Color Splash Bouquet | Orange County product",
@@ -423,6 +436,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 48.58,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Sunset Harvest Bouquet | Orange County product",
@@ -454,6 +468,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 55.33,
       "shippingUsd": 5,
       "shippingKind": "flower",
       "seoTitle": "Bright Smile Bouquet | Orange County product",
@@ -485,6 +500,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 78,
       "shippingUsd": 15.84,
       "shippingKind": "hamper",
       "seoTitle": "Festive Flavors Collection | Orange County product",
@@ -516,6 +532,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 67.49,
       "shippingUsd": 15.85,
       "shippingKind": "hamper",
       "seoTitle": "Festive Flavors & Gold | Orange County product",
@@ -547,6 +564,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 67.49,
       "shippingUsd": 0,
       "shippingKind": "hamper",
       "seoTitle": "Happy Candy Box | Orange County product",
@@ -578,6 +596,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 77.99,
       "shippingUsd": 0,
       "shippingKind": "hamper",
       "seoTitle": "The Ultimate Chocolate Treat | Orange County product",
@@ -609,6 +628,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 67.43,
       "shippingUsd": 0,
       "shippingKind": "hamper",
       "seoTitle": "Gourmet Bliss Gift Basket | Orange County product",
@@ -640,6 +660,7 @@
         "cake"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 74.25,
       "shippingKind": "cake",
       "seoTitle": "New York Cheesecake | Orange County product",
       "seoDescription": "This New York Cheesecake brings a timeless classic dessert to your celebration. With its rich and indulgent character, it is a treat that everyone can enjoy. Me",
@@ -670,6 +691,7 @@
         "cake"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 70.2,
       "shippingKind": "cake",
       "seoTitle": "Cookies and Cream Cheesecake | Orange County product",
       "seoDescription": "This Cookies and Cream Cheesecake brings together two much-loved flavors in one delightful dessert. It is a fun and indulgent treat that adds a sweet touch to a",
@@ -700,6 +722,7 @@
         "cake"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 72.9,
       "shippingKind": "cake",
       "seoTitle": "Carrot Cake | Orange County product",
       "seoDescription": "This Carrot Cake is a comforting classic that brings warmth to every celebration. Its homestyle charm makes it a favorite for gatherings both big and small. Mea",
@@ -730,6 +753,7 @@
         "cake"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 78.3,
       "shippingKind": "cake",
       "seoTitle": "Tiramisu Classico Cake | Orange County product",
       "seoDescription": "This Tiramisu Classico Cake brings the charm of a classic Italian-style dessert to your table. Elegant and indulgent, it adds a refined touch to any celebration",
@@ -760,6 +784,7 @@
         "cake"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 74.25,
       "shippingKind": "cake",
       "seoTitle": "Red Velvet Chocolate Cake | Orange County product",
       "seoDescription": "This Red Velvet Chocolate Cake brings together the classic appeal of red velvet with the richness of chocolate. Its striking look and indulgent taste make it a ",
@@ -790,6 +815,7 @@
         "cake"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 64.8,
       "shippingKind": "cake",
       "seoTitle": "Triple Chocolate Enrobed Brownie Cake | Orange County product",
       "seoDescription": "This Triple Chocolate Enrobed Brownie Cake is made for true chocolate lovers. A brownie cake enrobed in chocolate, it delivers a deep and indulgent chocolate ex",
@@ -819,6 +845,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 89.58,
       "shippingKind": "flower",
       "seoTitle": "Christmas Cottage Charm | Orange County product",
       "seoDescription": "Send a little holiday magic their way with this delightful mini holiday tree. Fresh, fragrant, and full of festive charm, it’s beautifully decorated with warm w",
@@ -848,6 +875,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 70.38,
       "shippingKind": "flower",
       "seoTitle": "Crimson Christmas | Orange County product",
       "seoDescription": "Make the season sparkle with this festive arrangement of rich red roses, elegant white Asiatic lilies, and cheerful red mini-carnations. Accented with fresh sea",
@@ -877,6 +905,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
       "shippingKind": "flower",
       "seoTitle": "Candy Cane Christmas Garden | Orange County product",
       "seoDescription": "Celebrate the season with a gift as sweet as it is festive. This charming arrangement features vibrant red roses, cheerful red carnations, and soft white poms n",
@@ -906,6 +935,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
       "shippingKind": "hamper",
       "seoTitle": "Merry Strawberry Chocolate Box | Orange County product",
       "seoDescription": "It's beginning to look a lot like Christmas! These delicious, fresh, juicy strawberries are all dressed up for the Holiday Season. Each is dipped in rich White,",
@@ -935,6 +965,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 89.58,
       "shippingKind": "hamper",
       "seoTitle": "The Holiday Dessert Tower | Orange County product",
       "seoDescription": "Celebrate the holiday season with this festive winter themed gift tower. Filled with everything you could want, from crunchy and chewy, to salty and sweet, this",
@@ -964,6 +995,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
       "shippingKind": "hamper",
       "seoTitle": "The Holiday Sweet Collection | Orange County product",
       "seoDescription": "Unwrap the joy of the season with this festive holiday gift tower, thoughtfully filled with decadent treats to delight anyone on your list. Enjoy a rich mix of ",
@@ -993,6 +1025,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 95.98,
       "shippingKind": "hamper",
       "seoTitle": "The Christmas Cozy Treats Basket | Orange County product",
       "seoDescription": "This fun and festive gift basket combines all your favorite flavors of the season and is the perfect way to send your thoughts to a friend, loved one, or host. ",
@@ -1022,6 +1055,7 @@
         "hamper"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 83.18,
       "shippingKind": "hamper",
       "seoTitle": "Christmas Treat Delight - 15 Pieces | Orange County product",
       "seoDescription": "Send some holiday cheer with this nice assortment of holiday chocolate galore! The Christmas Treat Delight includes goodies dipped in Milk, Dark and White Belgi",
@@ -1051,6 +1085,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 83.18,
       "shippingKind": "flower",
       "seoTitle": "Peppermint Striped Stargazer Lilies | Orange County product",
       "seoDescription": "Transform your winter festivities into a floral wonderland with our Peppermint Striped Stargazer Lily Bouquet. Embrace the holiday spirit and order now to bring",
@@ -1080,6 +1115,7 @@
         "flower"
       ],
       "vendorSlug": "orange-county",
+      "vendorCost": 89.58,
       "shippingKind": "flower",
       "seoTitle": "Red Velvet Christmas Blooms | Orange County product",
       "seoDescription": "Deliver the magic of Christmas with a festive floral gift that's sure to delight. Rich red roses, premium white spray roses, red carnations, miniature carnation",

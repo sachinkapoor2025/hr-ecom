@@ -72,7 +72,7 @@ export function LastMinuteDeliveryTemplate({
         </h2>
         <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
           {cakeChoices.length
-            ? "Cake delivery: Next Day, 2nd Day, or Saturday Next Day. Saturday 2nd Day is not offered."
+            ? "Choose next-business-day, second-business-day, or Saturday cake delivery. The charge below includes that cake delivery."
             : orangeCountyOnly && standardCharge <= 0
               ? "Standard USA delivery · 5 business days. Shipping is free on this order."
               : orangeCountyOnly

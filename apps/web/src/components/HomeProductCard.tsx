@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Product } from "@hr-ecom/shared";
 import { isFastSelling } from "@hr-ecom/shared";
@@ -26,6 +26,9 @@ export function HomeProductCard({
   const soldOut = (product.inventory ?? 0) <= 0;
   const fastSelling = !soldOut && (showFastSellingBadge || isFastSelling(product));
 
+  const comboImages =
+    product.categorySlug === "gift-combos" ? (product.images ?? []).filter(Boolean).slice(0, 2) : [];
+
   if (!visible) return null;
 
   return (
@@ -41,13 +44,17 @@ export function HomeProductCard({
         </div>
         <WishlistButton product={product} className="!top-2 !right-2 z-20" />
         <Link href={`/products/${product.slug}`} className="absolute inset-0 block">
-          <ProductImageRotator
-            images={product.images ?? []}
-            alt={product.name}
-            staggerKey={product.slug}
-            className="absolute inset-0 h-full w-full"
-            onUnavailable={() => setVisible(false)}
-          />
+          {comboImages.length >= 2 ? (
+            <ComboPair images={comboImages} alt={product.name} onUnavailable={() => setVisible(false)} />
+          ) : (
+            <ProductImageRotator
+              images={product.images ?? []}
+              alt={product.name}
+              staggerKey={product.slug}
+              className="absolute inset-0 h-full w-full"
+              onUnavailable={() => setVisible(false)}
+            />
+          )}
           {soldOut ? <SoldOutStamp /> : null}
         </Link>
       </div>
@@ -76,5 +83,40 @@ export function HomeProductCard({
         <AddToCartControl productSlug={product.slug} disabled={soldOut} />
       </div>
     </div>
+  );
+}
+
+function ComboPair({
+  images,
+  alt,
+  onUnavailable,
+}: {
+  images: string[];
+  alt: string;
+  onUnavailable: () => void;
+}) {
+  const [failed, setFailed] = useState<boolean[]>(() => images.map(() => false));
+  useEffect(() => {
+    if (failed.length > 0 && failed.every(Boolean)) onUnavailable();
+  }, [failed, onUnavailable]);
+  return (
+    <span className="absolute inset-0 grid grid-cols-2 bg-white">
+      {images.map((src, index) =>
+        failed[index] ? (
+          <span key={src} className="h-full w-full bg-slate-100" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={src}
+            src={src}
+            alt={index === 0 ? alt : ""}
+            className="h-full w-full object-contain"
+            onError={() =>
+              setFailed((current) => current.map((value, item) => (item === index ? true : value)))
+            }
+          />
+        )
+      )}
+    </span>
   );
 }

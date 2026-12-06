@@ -35,7 +35,7 @@ describe("orange county occasion shipping", () => {
     assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFFF2601" }), "Shipping $5");
     assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFCC2608" }), "Shipping $15.84");
     assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFWGC2616" }), "Shipping Free");
-    assert.match(orangeCountyOccasionShippingLabel({ sku: "TFBW26-2" }) ?? "", /Next Day \$22\.99/);
+    assert.match(orangeCountyOccasionShippingLabel({ sku: "TFBW26-2" }) ?? "", /next business day \$22\.99/);
     assert.equal(orangeCountyOccasionShippingLabel({ sku: "TFPRD00312" }), null);
   });
 

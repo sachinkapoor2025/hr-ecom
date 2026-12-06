@@ -16,7 +16,7 @@ function links() {
 export const flowersPageCopy: GiftTypePageCopy = {
   path: "/flower-to-usa",
   breadcrumb: "Flowers",
-  h1: "Send Flowers to USA",
+  h1: "Flowers to USA",
   paragraphs: [
     "Flowers say what a phone call sometimes cannot. When someone you love lives in the United States, a bouquet at their door can turn an ordinary afternoon into a memory. With UsaRakhi, you can send flowers to USA from India or from any other country: choose an arrangement, enter the recipient's US address, and we pack it in the United States and ship it as a domestic parcel.",
     "Many people like to add something sweet, so it is worth looking at cakes to USA and gourmet hampers to USA before you check out. How shipping works for each type of gift is set out in the shipping policy.",
@@ -95,7 +95,7 @@ export const flowersPageCopy: GiftTypePageCopy = {
 export const cakesPageCopy: GiftTypePageCopy = {
   path: "/cakes-to-usa",
   breadcrumb: "Cakes",
-  h1: "Send Cakes to USA",
+  h1: "Cakes to USA",
   paragraphs: [
     "Some celebrations are only complete with a cake. If a birthday, an anniversary or a family milestone is happening in the United States and you are not there, UsaRakhi helps you send a cake to USA from India or anywhere else. Choose a cake, enter the recipient's US address and pick a delivery method at checkout; the cake is packed in the United States and shipped inside the country.",
     "A cake sits well beside a bouquet from our flowers to USA range or a box from the gourmet hampers to USA, and each one is charged for shipping separately, which the cart adds up before you pay.",
@@ -119,7 +119,7 @@ export const cakesPageCopy: GiftTypePageCopy = {
     {
       heading: "How Cake Delivery in the USA Works",
       paragraphs: [
-        "Cakes are the only gift where you choose the delivery method yourself. At checkout, pick one method per cake: Next Day, 2nd Day or Saturday Next Day. Saturday 2nd Day is not offered. The price of each method is shown at checkout, and the arrival estimate includes packing time plus the method you select.",
+        "Cakes are the gift where you choose the delivery method. On the product page, pick next-business-day delivery, second-business-day delivery, or Saturday delivery, then choose a date. The charge for that choice is shown there and added at checkout. Saturday and Sunday are unavailable except Saturday cake delivery, and U.S. holidays are unavailable. The date is the day you would like the cake to arrive. A carrier can still reach a little earlier or later.",
         "Most orders are prepared on the same business day or the next, and weekends are not processing days. Delivery is a separate charge and is not covered by the free-shipping rule that applies to UsaRakhi gifts, so the cart will show it clearly before you pay.",
       ],
     },
@@ -143,7 +143,7 @@ export const cakesPageCopy: GiftTypePageCopy = {
     },
     {
       q: "Is cake delivery included in the cake price?",
-      a: "No. The card price is the cake. Delivery is chosen at checkout: Next Day, 2nd Day or Saturday Next Day.",
+      a: "No. The card price is the cake. On the product page, choose next-business-day, second-business-day, or Saturday delivery. That charge is added at checkout.",
     },
     {
       q: "Can I send a cake to any US state?",
@@ -159,7 +159,7 @@ export const cakesPageCopy: GiftTypePageCopy = {
     },
     {
       q: "Can I send a cake on a Saturday?",
-      a: "Choose Saturday Next Day at checkout if you want a Saturday arrival. Saturday 2nd Day is not offered, and no calendar date is guaranteed.",
+      a: "Yes. On the product page, choose Saturday cake delivery and pick a Saturday. Other Saturdays, Sundays, and U.S. holidays are unavailable. Arrival can still be a little earlier or later.",
     },
     {
       q: "Can I add a message to the cake?",
@@ -480,7 +480,7 @@ export const newYearPageCopy: SeasonalPageCopy = {
         "Triple Chocolate Enrobed Brownie Cake, for serious chocolate lovers.",
       ],
       afterBullets: [
-        "Cakes are the only gift where you choose the delivery method yourself: Next Day, 2nd Day or Saturday Next Day. Delivery is charged separately and the price of each method is shown at checkout.",
+        "On the cake’s product page, choose next-business-day delivery, second-business-day delivery, or Saturday delivery, then pick a date. Delivery is charged separately and the price of each method is shown with the calendar.",
       ],
     },
     {
@@ -495,7 +495,7 @@ export const newYearPageCopy: SeasonalPageCopy = {
       heading: "How New Year Gift Delivery in the USA Works",
       paragraphs: [
         "Every gift is packed in the United States, so there is no international customs shipment for the recipient. Flowers and hampers are in transit for about 5 business days after the order leaves our team, and cakes use the delivery method you choose at checkout. Most orders are prepared on the same business day or the next, and weekends are not processing days.",
-        "The days around Christmas and New Year are busy for carriers, and a winter storm or a holiday closure can move an arrival past the usual estimate. We do not guarantee a specific calendar date, so order several business days before the date that matters and enter the full address with the apartment or unit number and a phone number.",
+        "The days around Christmas and New Year are busy for carriers, and a winter storm or a holiday closure can move an arrival past the date you picked. Order several business days before the date that matters and enter the full address with the apartment or unit number and a phone number.",
       ],
     },
     {
@@ -518,11 +518,11 @@ export const newYearPageCopy: SeasonalPageCopy = {
     },
     {
       q: "How long does New Year gift delivery in the USA take?",
-      a: "Flowers and hampers are in transit for about 5 business days after the order leaves our team. Cakes use the delivery method you choose at checkout: Next Day, 2nd Day or Saturday Next Day. We do not guarantee a specific calendar date.",
+      a: "Flowers and hampers can be requested from about 5 business days after the order leaves our team. Cakes can be requested for the next business day, the second business day, or a Saturday. The date you pick is a preference, and a carrier can still arrive a little earlier or later.",
     },
     {
       q: "Can I send a cake for New Year's Eve?",
-      a: "Yes. Choose a cake and pick Next Day, 2nd Day or Saturday Next Day at checkout. The arrival estimate includes packing time plus the method you select, and no calendar date is guaranteed.",
+      a: "Yes. Choose a cake and pick next-business-day, second-business-day, or Saturday delivery on the product page. The date is a preference, and a carrier can still arrive a little earlier or later.",
     },
     {
       q: "How early should I order New Year gifts?",

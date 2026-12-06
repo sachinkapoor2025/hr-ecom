@@ -1,6 +1,6 @@
 /**
  * Insert BlossomPot flowers, cakes, hampers, and combos that are missing from DynamoDB.
- * Existing rows are skipped, so current prices, images, and stock are not overwritten.
+ * Existing prices, images, and stock stay. A changed category is written through.
  *
  *   DRY_RUN=1 npm run import:blossompot
  *   ENVIRONMENT=prod npm run import:blossompot
@@ -131,26 +131,57 @@ async function main() {
       const needsStock = inventory <= 0;
       const needsTag = !tags.includes("fixed-price") || !tags.includes("blossompot");
       const needsPublish = existing.Item.published === false;
-      if (!needsStock && !needsTag && !needsPublish) {
+      const categoryDiffer = String(existing.Item.categorySlug ?? "") !== row.categorySlug;
+      const currentImages = Array.isArray(existing.Item.images)
+        ? (existing.Item.images as unknown[]).map(String)
+        : [];
+      const nextImages = row.categorySlug === "gift-combos" ? images : currentImages;
+      const imagesDiffer =
+        row.categorySlug === "gift-combos" &&
+        (currentImages.length !== nextImages.length ||
+          currentImages.some((url, index) => url !== nextImages[index]));
+      if (!needsStock && !needsTag && !needsPublish && !imagesDiffer && !categoryDiffer) {
         skipped += 1;
         console.log(`skip existing ${row.slug}`);
         continue;
+      }
+      const kindTags = new Set(["flower", "cake", "hamper", "combo", "gift-combo"]);
+      const nextTags = categoryDiffer
+        ? catalogTags([...(row.tags ?? []), ...tags.filter((tag) => !kindTags.has(tag))])
+        : catalogTags(tags.length ? tags : row.tags);
+      const sets = ["inventory = :inventory", "published = :published", "tags = :tags", "updatedAt = :now"];
+      const values: Record<string, unknown> = {
+        ":inventory": needsStock ? (row.inventory ?? 200) : inventory,
+        ":published": true,
+        ":tags": nextTags,
+        ":now": ts,
+      };
+      if (imagesDiffer) {
+        sets.push("images = :images");
+        values[":images"] = nextImages;
+      }
+      if (categoryDiffer) {
+        sets.push(
+          "categorySlug = :category",
+          "GSI1PK = :gsi1pk",
+          "description = :description",
+          "seoDescription = :seoDescription"
+        );
+        values[":category"] = row.categorySlug;
+        values[":gsi1pk"] = productKeys.gsi1pk(row.categorySlug);
+        values[":description"] = row.description;
+        values[":seoDescription"] = row.seoDescription ?? row.description.slice(0, 160);
       }
       await ddb.send(
         new UpdateCommand({
           TableName: PRODUCTS_TABLE,
           Key: { PK: productKeys.pk(row.slug), SK: productKeys.sk() },
-          UpdateExpression: "SET inventory = :inventory, published = :published, tags = :tags, updatedAt = :now",
-          ExpressionAttributeValues: {
-            ":inventory": needsStock ? (row.inventory ?? 200) : inventory,
-            ":published": true,
-            ":tags": catalogTags(tags.length ? tags : row.tags),
-            ":now": ts,
-          },
+          UpdateExpression: `SET ${sets.join(", ")}`,
+          ExpressionAttributeValues: values,
         })
       );
       inserted += 1;
-      console.log(`updated purchasable ${row.slug}`);
+      console.log(categoryDiffer ? `updated category ${row.slug} -> ${row.categorySlug}` : `updated purchasable ${row.slug}`);
       continue;
     }
     await ddb.send(

@@ -55,7 +55,7 @@ export function WishlistPageClient({ visibleProducts, recommendedProducts }: Pro
         {suggestions.length > 0 && (
           <section>
             <h2 className="text-lg font-bold text-primary mb-4">Diwali and Bhai Dooj gifts</h2>
-            <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
               {suggestions.map((p) => (
                 <HomeProductCard key={p.slug} product={p} />
               ))}
@@ -71,7 +71,7 @@ export function WishlistPageClient({ visibleProducts, recommendedProducts }: Pro
       <h1 className="text-3xl font-bold text-primary mb-2">Wish Lists</h1>
       <p className="text-slate-600 mb-8">{items.length} saved {items.length === 1 ? "item" : "items"}</p>
 
-      <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => {
           const discount = getDiscountPercent(item.price, item.compareAtPrice);
           return (
@@ -134,7 +134,7 @@ export function WishlistPageClient({ visibleProducts, recommendedProducts }: Pro
       {suggestions.length > 0 && (
         <section className="mt-12 pt-10 border-t border-slate-200">
           <h2 className="text-lg font-bold text-primary mb-4">Diwali and Bhai Dooj gifts</h2>
-          <div className="grid grid-cols-2 items-stretch gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
             {suggestions.map((p) => (
               <HomeProductCard key={p.slug} product={p} />
             ))}
