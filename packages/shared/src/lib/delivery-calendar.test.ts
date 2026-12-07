@@ -35,6 +35,9 @@ describe("delivery calendar", () => {
     assert.equal(deliveryDateShippingTier("2026-12-07", SUNDAY), "next_day");
     assert.equal(deliveryDateShippingTier("2026-12-09", SUNDAY), "within_3_days");
     assert.equal(deliveryDateShippingTier("2026-12-11", SUNDAY), "within_5_days");
+    assert.equal(deliveryDateShippingTier("2026-12-14", SUNDAY), "later");
+    assert.equal(isAcceptedPreferredDeliveryDate("2026-12-14", SUNDAY), true);
+    assert.equal(datedDeliveryShippingUsd([{ quantity: 1, preferredDeliveryDate: "2026-12-14" }], SUNDAY), 0);
     assert.equal(deliveryDateShippingUsd("next_day"), 18);
     assert.equal(deliveryDateShippingUsd("within_3_days"), 16);
     assert.equal(deliveryDateShippingUsd("within_5_days"), 0);

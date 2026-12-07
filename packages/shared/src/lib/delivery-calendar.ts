@@ -1,7 +1,11 @@
-import { calendarDayKeyAmericaNy } from "./early-bird";
+import {
+  calendarDayKeyAmericaNy,
+  SCHEDULE_DELIVERY_HORIZON_DAYS,
+  scheduleDeliveryMaxDate,
+} from "./early-bird";
 
 /** How far ahead a customer can request delivery. */
-export const DELIVERY_CALENDAR_HORIZON_DAYS = 90;
+export const DELIVERY_CALENDAR_HORIZON_DAYS = SCHEDULE_DELIVERY_HORIZON_DAYS;
 
 /**
  * U.S. federal holidays and observed weekdays in the calendar window.
@@ -66,7 +70,7 @@ export function ymdAddCalendarDays(ymd: string, days: number): string {
 }
 
 export function deliveryCalendarMaxDate(now = new Date()): string {
-  return ymdAddCalendarDays(deliveryCalendarToday(now), DELIVERY_CALENDAR_HORIZON_DAYS);
+  return scheduleDeliveryMaxDate(now);
 }
 
 export function weekdayOfYmd(ymd: string): number {

@@ -457,7 +457,9 @@ export async function checkout(event: APIGatewayProxyEventV2) {
 
   const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim();
   if (preferredDeliveryDate && !isAcceptedPreferredDeliveryDate(preferredDeliveryDate)) {
-    return badRequest("That delivery date is not available. Choose a weekday that is not a U.S. holiday.");
+    return badRequest(
+      "That delivery date is not available. Choose a weekday within the next 90 days that is not a U.S. holiday."
+    );
   }
 
   const attribution = parsed.data.attribution
