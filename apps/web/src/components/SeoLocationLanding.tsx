@@ -93,7 +93,7 @@ export function SeoLocationLanding({ location }: Props) {
             <ul className="space-y-3 text-sm">
               {CHRISTMAS_CATEGORY_LINKS.map((cat) => (
                 <li key={cat.href}>
-                  <Link href={cat.href} className="font-medium text-primary hover:text-nav hover:underline">
+                  <Link href={cat.href} className="font-medium text-nav hover:underline">
                     {cat.label}
                   </Link>
                   <p className="text-slate-500 mt-0.5">{cat.text}</p>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { SeasonalPageCopy } from "@/components/SeasonalOccasionLanding";
 import { christmasPageCopy, newYearPageCopy, valentinePageCopy } from "@/lib/content/occasion-page-copy";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
@@ -10,17 +9,12 @@ function OccasionCopy({ copy }: { copy: SeasonalPageCopy }) {
       <section className="mb-10 border-b border-slate-200 pb-10" aria-labelledby={`${copy.tone}-location-copy`}>
         <p className="text-sm font-semibold uppercase tracking-wide text-nav">{copy.eyebrow}</p>
         <h2 id={`${copy.tone}-location-copy`} className="mt-1 text-2xl font-bold text-primary md:text-3xl">
-          <Link href={copy.path} className="hover:text-nav">
-            {copy.h1}
-          </Link>
+          {copy.h1}
         </h2>
         <p className="mt-2 text-sm text-slate-500">
           {copy.dateLabel}: {copy.dateValue}. {copy.dateNote}
         </p>
         <p className="mt-4 max-w-3xl leading-relaxed text-slate-700">{copy.lead}</p>
-        <Link href={copy.path} className="mt-3 inline-flex text-sm font-semibold text-nav hover:underline">
-          See the {copy.breadcrumb} collection
-        </Link>
       </section>
     );
   }

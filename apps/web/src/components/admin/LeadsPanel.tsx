@@ -30,7 +30,19 @@ const STATUS_OPTIONS: { id: string; label: string }[] = [
   { id: LEAD_STATUS.CONVERTED, label: "Converted" },
 ];
 
-const SOURCE_OPTIONS = ["all", "checkout", "newsletter", "product", "browse", "contact"];
+const SOURCE_OPTIONS = ["all", "spin", "checkout", "newsletter", "product", "browse", "contact"];
+
+function isSpinLead(lead: Lead): boolean {
+  return (
+    lead.metadata?.trigger === "daily_deal_wheel" ||
+    lead.metadata?.offer === "discount_of_the_day"
+  );
+}
+
+function leadSourceLabel(lead: Lead): string {
+  if (isSpinLead(lead)) return "Spin & Win";
+  return lead.source ?? "—";
+}
 
 export function LeadsPanel() {
   const apiClient = useApiClient();
@@ -80,7 +92,8 @@ export function LeadsPanel() {
     const q = search.trim().toLowerCase();
     let list = leads.filter((l) => {
       if (statusFilter !== "all" && (l.leadStatus ?? LEAD_STATUS.NEW) !== statusFilter) return false;
-      if (sourceFilter !== "all" && l.source !== sourceFilter) return false;
+      if (sourceFilter === "spin" && !isSpinLead(l)) return false;
+      if (sourceFilter !== "all" && sourceFilter !== "spin" && l.source !== sourceFilter) return false;
       if (dateFrom && l.createdAt.slice(0, 10) < dateFrom) return false;
       if (!q) return true;
       return (
@@ -195,7 +208,7 @@ export function LeadsPanel() {
         >
           {SOURCE_OPTIONS.map((s) => (
             <option key={s} value={s}>
-              {s === "all" ? "All sources" : s}
+              {s === "all" ? "All sources" : s === "spin" ? "Spin & Win" : s}
             </option>
           ))}
         </select>
@@ -306,7 +319,7 @@ export function LeadsPanel() {
                         ))}
                       </select>
                     </td>
-                    <td className="py-3 px-4 capitalize">{l.source ?? "—"}</td>
+                    <td className="py-3 px-4 capitalize">{leadSourceLabel(l)}</td>
                     <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
                       {new Date(l.createdAt).toLocaleString()}
                     </td>

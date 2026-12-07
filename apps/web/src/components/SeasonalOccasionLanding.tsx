@@ -1,18 +1,12 @@
-import Link from "next/link";
 import type { Product } from "@hr-ecom/shared";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { SeasonalProductCard } from "@/components/SeasonalProductCard";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
-import {
-  categoryLinksFromProducts,
-  groupSeasonalProducts,
-  type SeasonalSection,
-} from "@/lib/seasonal-gifts";
+import { groupSeasonalProducts, type SeasonalSection } from "@/lib/seasonal-gifts";
 import { breadcrumbJsonLd, faqJsonLd, itemListJsonLd } from "@/lib/seo";
-import { categoryHref } from "@/lib/category-urls";
 import { productHasListingImage } from "@/lib/product-listing";
-import { cityLinks, cityNavHref, site, valentinesWeek, valentinesWeekHref } from "@/lib/site";
+import { cityLinks, site, valentinesWeek } from "@/lib/site";
 
 const FEATURED_CITY_SLUGS = ["california", "new-york", "texas", "florida", "new-jersey", "chicago"] as const;
 
@@ -60,11 +54,6 @@ export function SeasonalOccasionLanding({
 }) {
   const groups = groupSeasonalProducts(products.filter(productHasListingImage), copy.sections);
   const visibleProducts = groups.flatMap((group) => group.products);
-  const categoryLinks = categoryLinksFromProducts(visibleProducts).filter((link) => {
-    if (copy.tone === "diwali") return link.href.includes("diwali") && link.label !== "Diwali hampers";
-    if (copy.tone === "bhai-dooj") return link.href.includes("bhai-dooj") && link.label !== "Bhai Dooj gifts";
-    return !link.href.includes("bhai-dooj") && !link.href.includes("diwali");
-  });
   const productsFirst = copy.tone === "valentine" || copy.focusedArticle === true;
   const budget = createInlineLinkBudget(copy.focusedArticle ? 40 : 6);
   const cities = FEATURED_CITY_SLUGS.map((slug) => cityLinks.find((city) => city.slug === slug)).filter(
@@ -141,11 +130,8 @@ export function SeasonalOccasionLanding({
           <section className="max-w-7xl mx-auto px-4 py-12">
             <h2 className="text-2xl font-bold text-primary mb-3">Gift boxes</h2>
             <p className="text-slate-600 mb-4">
-              Nothing in this group is in stock right now. Browse the live shop for gift boxes that can be ordered today.
+              Nothing in this group is in stock right now.
             </p>
-            <Link href="/products" className="text-nav font-semibold hover:underline">
-              Shop all gifts
-            </Link>
           </section>
         )}
       </div>
@@ -172,37 +158,7 @@ export function SeasonalOccasionLanding({
             <p key={paragraph}>{applyInlineLinks(paragraph, copy.introLinks, budget)}</p>
           ))}
         </div>
-        {!copy.focusedArticle && categoryLinks.length > 0 && (
-          <div className="mt-8">
-            <h2 className="text-lg font-bold text-primary mb-3">Shop the collections these gifts come from</h2>
-            <ul className="flex flex-wrap gap-2">
-              {categoryLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary hover:border-nav hover:text-nav"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href={
-                    copy.tone === "diwali"
-                      ? categoryHref("diwali")
-                      : copy.tone === "bhai-dooj"
-                        ? categoryHref("bhai-dooj")
-                        : "/products"
-                  }
-                  className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary hover:border-nav hover:text-nav"
-                >
-                  All gifts
-                </Link>
-              </li>
-            </ul>
-          </div>
-        )}
+        {null}
       </section>
 
       {copy.tone === "valentine" && (
@@ -214,9 +170,7 @@ export function SeasonalOccasionLanding({
                   id={day.id}
                   className="scroll-mt-[calc(var(--site-header-height,5rem)+1rem)] rounded-2xl border border-[#eadfce] bg-[#fff7f8] px-4 py-5 text-center"
                 >
-                  <Link href={valentinesWeekHref(day.id)} className="font-semibold text-[#183a68] hover:text-nav">
-                    {day.label}
-                  </Link>
+                  <p className="font-semibold text-[#183a68]">{day.label}</p>
                 </li>
               ))}
           </ul>
@@ -281,15 +235,7 @@ export function SeasonalOccasionLanding({
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-sm text-slate-600">
-            <Link href="/shipping" className="text-nav font-semibold hover:underline">
-              Read shipping and delivery
-            </Link>
-            {" · "}
-            <Link href="/faq" className="text-nav font-semibold hover:underline">
-              Ordering FAQ
-            </Link>
-          </p>
+          {null}
         </div>
       </section>
       ) : null}
@@ -302,13 +248,11 @@ export function SeasonalOccasionLanding({
         </p>
         <ul className="flex flex-wrap gap-2">
           {cities.map((city) => (
-            <li key={city.slug}>
-              <Link
-                href={cityNavHref(city)}
-                className="inline-flex rounded-full bg-slate-50 border border-slate-200 px-4 py-2 text-sm font-medium text-primary hover:text-nav"
-              >
-                Gifts to {city.label}
-              </Link>
+            <li
+              key={city.slug}
+              className="inline-flex rounded-full bg-slate-50 border border-slate-200 px-4 py-2 text-sm font-medium text-primary"
+            >
+              Gifts to {city.label}
             </li>
           ))}
         </ul>
@@ -322,12 +266,7 @@ export function SeasonalOccasionLanding({
             <h2 className="text-xl font-bold text-primary mb-2">{copy.otherOccasion.label}</h2>
             <p className="text-slate-600 leading-relaxed max-w-2xl">{copy.otherOccasion.text}</p>
           </div>
-          <Link
-            href={copy.otherOccasion.href}
-            className="mt-4 md:mt-0 inline-flex shrink-0 px-5 py-3 rounded-lg bg-primary text-white font-semibold hover:opacity-90"
-          >
-            {copy.otherOccasion.label}
-          </Link>
+          {null}
         </div>
       </section>
       ) : null}

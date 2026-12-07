@@ -20,12 +20,12 @@ function anchorKey(value: string): string {
 }
 
 /**
- * Link the first unused occurrence of each phrase.
- * A shared budget keeps a page between 3 and 5 unique anchors and destinations.
+ * Link the first unused occurrence of each ranking phrase.
+ * One destination and one anchor per page, capped so the copy stays readable.
  */
 export function applyInlineLinks(
   text: string,
-  links: readonly { phrase: string; href: string }[],
+  links: readonly { phrase: string; href: string }[] = [],
   budget: InlineLinkBudget = createInlineLinkBudget()
 ): ReactNode {
   if (!text || budget.used >= budget.max || links.length === 0) return text;

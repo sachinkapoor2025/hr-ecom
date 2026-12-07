@@ -45,15 +45,7 @@ export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
         <h3 className="text-lg font-semibold text-primary mb-3">Christmas delivery to {city.name}</h3>
         <p className="mb-3">
           Flowers and hampers for {place} take about 5 business days after dispatch. Nearby coverage
-          is listed on our{" "}
-          {editorial.nearby ? (
-            <Link href={editorial.nearby.href} className="text-nav font-medium hover:underline">
-              {editorial.nearby.phrase}
-            </Link>
-          ) : (
-            <span>{city.nearbyMetroLabel} gifts delivery</span>
-          )}{" "}
-          page.
+          includes {city.nearbyMetroLabel}.
           {editorial.cycle ? (
             <>
               {" "}

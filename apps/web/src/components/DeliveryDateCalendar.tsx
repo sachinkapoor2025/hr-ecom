@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   deliveryCalendarMaxDate,
   deliveryCalendarToday,
@@ -55,6 +56,12 @@ function earliestLabel(ymd: string): string {
 export function DeliveryDateCalendar({
   productSlug,
   onChange,
+  dialogOnly = false,
+  onClose,
+  onConfirm,
+  confirmLabel = "Done",
+  confirmPending = false,
+  notice,
 }: {
   productSlug: string;
   categorySlug: string;
@@ -64,6 +71,13 @@ export function DeliveryDateCalendar({
   image?: string;
   vendorSlug?: string;
   onChange: (selection: DeliverySelection | null) => void;
+  /** Open the date dialog immediately and hide the inline field. Used from product cards. */
+  dialogOnly?: boolean;
+  onClose?: () => void;
+  onConfirm?: (selection: DeliverySelection) => void;
+  confirmLabel?: string;
+  confirmPending?: boolean;
+  notice?: string;
 }) {
   const { format } = useCurrency();
   const tiers = useMemo(
@@ -74,7 +88,7 @@ export function DeliveryDateCalendar({
     const charge = deliveryDateShippingUsd(tier);
     return charge > 0 ? format(charge, "USD") : "Free";
   };
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(dialogOnly);
   const [method, setMethod] = useState<DeliveryDateTier>(tiers[0]?.tier ?? "next_day");
   const [selected, setSelected] = useState("");
   const [zip, setZip] = useState("");
@@ -123,48 +137,18 @@ export function DeliveryDateCalendar({
   const canPrev = cursor > today.slice(0, 7);
   const canNext = cursor < max.slice(0, 7);
 
-  return (
-    <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
-      <p className="mb-1 text-sm font-semibold text-primary">Schedule delivery</p>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen(true)}
-        className="flex w-full max-w-xs items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-nav"
-      >
-        <span className={selected ? "text-slate-800" : "text-slate-400"}>
-          {selected ? dateButtonLabel(selected) : "dd-mm-yyyy"}
-        </span>
-        <svg className="h-5 w-5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-          <rect x="3" y="5" width="18" height="16" rx="2" />
-          <path d="M3 10h18M8 3v4M16 3v4" />
-        </svg>
-      </button>
-      <p className="mt-2 text-xs text-slate-500">
-        {selected
-          ? `Preferred delivery: ${formatPreferredDelivery(selected)} · ${deliveryDateShippingLabel(method)} · ${chargeLabel(method)}`
-          : "Optional — you can also set this at checkout."}
-      </p>
-      <label className="mt-3 block text-xs font-semibold text-slate-600" htmlFor={`delivery-zip-${productSlug}`}>
-        Delivery ZIP
-      </label>
-      <input
-        id={`delivery-zip-${productSlug}`}
-        inputMode="numeric"
-        autoComplete="postal-code"
-        value={zip}
-        onChange={(event) => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))}
-        placeholder="ZIP code"
-        className="mt-1 w-full max-w-xs rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-      />
-      <p className="mt-1 text-xs text-slate-500">
-        {zip.length === 5
-          ? `Delivering to ${zip}. This shipping charge is the same for every US ZIP.`
-          : "Enter a US ZIP to confirm delivery. The charge does not change by ZIP."}
-      </p>
+  const closeDialog = () => {
+    setOpen(false);
+    onClose?.();
+  };
 
-      {open ? (
+  const confirmSelection = () => {
+    if (!selected || confirmPending) return;
+    onConfirm?.({ date: selected, method });
+    if (!onConfirm) closeDialog();
+  };
+
+  const dialog = open ? (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-900/40 p-3 sm:items-center" role="presentation">
           <div
             role="dialog"
@@ -174,7 +158,7 @@ export function DeliveryDateCalendar({
           >
             <div className="mb-3 flex shrink-0 items-start justify-between gap-3">
               <h2 className="text-lg font-bold text-primary">Select Delivery Method & Date</h2>
-              <button type="button" onClick={() => setOpen(false)} className="rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100" aria-label="Close">
+              <button type="button" onClick={closeDialog} className="rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100" aria-label="Close">
                 Close
               </button>
             </div>
@@ -257,23 +241,72 @@ export function DeliveryDateCalendar({
             </div>
             </div>
             <div className="mt-4 flex shrink-0 flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-end">
-              <p className="text-sm text-slate-600 sm:mr-auto">
-                {selected
-                  ? `${formatPreferredDelivery(selected)} · ${deliveryDateShippingLabel(method)} · ${chargeLabel(method)}`
-                  : "Select a delivery date"}
+              <p className={`text-sm sm:mr-auto ${notice ? "text-red-600" : "text-slate-600"}`}>
+                {notice
+                  ? notice
+                  : selected
+                    ? `${formatPreferredDelivery(selected)} · ${deliveryDateShippingLabel(method)} · ${chargeLabel(method)}`
+                    : "Select a delivery date"}
               </p>
               <button
                 type="button"
-                disabled={!selected}
-                onClick={() => setOpen(false)}
+                disabled={!selected || confirmPending}
+                onClick={confirmSelection}
                 className="rounded-lg bg-nav px-5 py-2.5 text-sm font-semibold text-white hover:bg-nav/90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Done
+                {confirmPending ? "Adding..." : confirmLabel}
               </button>
             </div>
           </div>
         </div>
-      ) : null}
+  ) : null;
+
+  const dialogNode =
+    dialog && typeof document !== "undefined" ? createPortal(dialog, document.body) : dialog;
+
+  if (dialogOnly) return dialogNode;
+
+  return (
+    <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
+      <p className="mb-1 text-sm font-semibold text-primary">Schedule delivery</p>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="flex w-full max-w-xs items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-nav"
+      >
+        <span className={selected ? "text-slate-800" : "text-slate-400"}>
+          {selected ? dateButtonLabel(selected) : "dd-mm-yyyy"}
+        </span>
+        <svg className="h-5 w-5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M3 10h18M8 3v4M16 3v4" />
+        </svg>
+      </button>
+      <p className="mt-2 text-xs text-slate-500">
+        {selected
+          ? `Preferred delivery: ${formatPreferredDelivery(selected)} · ${deliveryDateShippingLabel(method)} · ${chargeLabel(method)}`
+          : "Optional — you can also set this at checkout."}
+      </p>
+      <label className="mt-3 block text-xs font-semibold text-slate-600" htmlFor={`delivery-zip-${productSlug}`}>
+        Delivery ZIP
+      </label>
+      <input
+        id={`delivery-zip-${productSlug}`}
+        inputMode="numeric"
+        autoComplete="postal-code"
+        value={zip}
+        onChange={(event) => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))}
+        placeholder="ZIP code"
+        className="mt-1 w-full max-w-xs rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+      />
+      <p className="mt-1 text-xs text-slate-500">
+        {zip.length === 5
+          ? `Delivering to ${zip}. This shipping charge is the same for every US ZIP.`
+          : "Enter a US ZIP to confirm delivery. The charge does not change by ZIP."}
+      </p>
+      {dialogNode}
     </div>
   );
 }

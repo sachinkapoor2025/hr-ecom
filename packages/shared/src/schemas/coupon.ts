@@ -180,6 +180,8 @@ export const couponSchema = z.object({
   dayKey: z.string().optional(),
   /** Customer phone (welcome spin / admin abandoned outreach). */
   phone: z.string().optional(),
+  /** Name collected on the Discount of the Day spin form. */
+  name: z.string().max(80).optional(),
   /** Cognito email of admin who created the coupon. */
   createdBy: z.string().email().optional(),
   /**

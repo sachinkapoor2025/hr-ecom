@@ -12,6 +12,7 @@ export function ExploreMoreSection({
   categorySlug?: string | null;
 }) {
   const links = productExploreLinks(productSlug, categorySlug);
+  if (links.length === 0) return null;
 
   return (
     <nav className="mt-10 pt-8 border-t border-slate-200" aria-labelledby="explore-more-heading">

@@ -63,6 +63,7 @@ export function VariantImg({
       height={height}
       loading={loading}
       decoding="async"
+      fetchPriority={loading === "eager" ? "high" : "auto"}
       draggable={draggable}
       onLoad={onLoad}
       onError={handleError}

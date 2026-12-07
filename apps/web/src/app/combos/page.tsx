@@ -14,8 +14,7 @@ export const metadata: Metadata = pageMetadata({
   keywords: "flower and cake combo, cake and hamper, flower and hamper, gift combos USA, UsaRakhi",
 });
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default function CombosPage() {
   const products = blossompotProductsByCategory("gift-combos");

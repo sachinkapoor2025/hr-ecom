@@ -15,22 +15,22 @@ export const homeSeoContent = {
     intro: "Flowers, cakes, and hampers that are available to order for a United States address.",
     links: [
       {
-        label: "Flowers",
+        label: "Christmas flowers to USA",
         href: "/flower-to-usa",
         text: "Bouquets packed in the United States.",
       },
       {
-        label: "Cakes",
+        label: "Christmas cakes to USA",
         href: "/cakes-to-usa",
         text: "Celebration cakes. The delivery method is chosen at checkout.",
       },
       {
-        label: "Hampers",
+        label: "Hampers to USA",
         href: "/hampers-to-usa",
         text: "Gift hampers from the current catalogue.",
       },
       {
-        label: "Christmas gifts",
+        label: "Christmas gifts to USA",
         href: "/christmas-gifts-to-usa",
         text: "Christmas flowers, cakes, and hampers.",
       },

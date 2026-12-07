@@ -9,6 +9,7 @@ import { formatCouponExpiry } from "@/lib/welcome-coupon";
 
 type WelcomeCouponRow = {
   code: string;
+  name?: string;
   email?: string;
   phone?: string;
   discountPercent: number;
@@ -24,6 +25,7 @@ export function WelcomeLeadsPanel() {
   const apiClient = useApiClient();
   const [rows, setRows] = useState<WelcomeCouponRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [statusTab, setStatusTab] = useState<"all" | "active" | "redeemed" | "expired">("all");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
@@ -32,9 +34,13 @@ export function WelcomeLeadsPanel() {
 
   const load = useCallback(() => {
     setLoading(true);
+    setLoadError("");
     apiClient<{ coupons: WelcomeCouponRow[] }>("/admin/welcome-coupons")
       .then((d) => setRows(d.coupons ?? []))
-      .catch(() => setRows([]))
+      .catch((err) => {
+        setRows([]);
+        setLoadError(err instanceof Error ? err.message : "Could not load welcome leads");
+      })
       .finally(() => setLoading(false));
   }, [apiClient]);
 
@@ -66,6 +72,7 @@ export function WelcomeLeadsPanel() {
       const phoneDigits = (r.phone ?? "").replace(/\D/g, "");
       const qDigits = q.replace(/\D/g, "");
       return (
+        (r.name ?? "").toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
         (r.phone ?? "").toLowerCase().includes(q) ||
         (qDigits.length >= 4 && phoneDigits.includes(qDigits)) ||
@@ -84,8 +91,9 @@ export function WelcomeLeadsPanel() {
 
   const exportCsv = () => {
     downloadCsv("welcome-phone-leads.csv", [
-      ["Mobile", "Email", "Coupon", "Discount %", "Created", "Expires", "Status", "Order ID"],
+      ["Name", "Mobile", "Email", "Coupon", "Discount %", "Created", "Expires", "Status", "Order ID"],
       ...sorted.map((r) => [
+        r.name ?? "",
         r.phone ?? "",
         r.email ?? "",
         r.code,
@@ -176,7 +184,7 @@ export function WelcomeLeadsPanel() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          placeholder="Search mobile, email, or coupon…"
+          placeholder="Search name, mobile, email, or coupon…"
           className="border border-slate-200 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px]"
         />
       </div>
@@ -201,6 +209,7 @@ export function WelcomeLeadsPanel() {
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr>
+              <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Mobile</th>
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">Coupon</th>
@@ -214,14 +223,16 @@ export function WelcomeLeadsPanel() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
                   Loading…
                 </td>
               </tr>
             ) : paged.items.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  No welcome signups yet.
+                <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
+                  {loadError
+                    ? `Could not load welcome leads. ${loadError}`
+                    : "No welcome signups yet."}
                 </td>
               </tr>
             ) : (
@@ -229,6 +240,9 @@ export function WelcomeLeadsPanel() {
                 const status = statusLabel(r);
                 return (
                   <tr key={`${r.code}-${r.createdAt}`} className="border-t border-slate-100">
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {r.name?.trim() || <span className="text-slate-400">—</span>}
+                    </td>
                     <td className="px-4 py-3 font-medium whitespace-nowrap">
                       {r.phone ? (
                         <a href={`tel:${r.phone}`} className="text-nav hover:underline">

@@ -38,16 +38,25 @@ export function ProductImageRotator({
   const [urls, setUrls] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const onUnavailableRef = useRef(onUnavailable);
   onUnavailableRef.current = onUnavailable;
 
   useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const apply = () => setMobile(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
     setUrls([]);
     setIndex(0);
-    if (resolved.length === 0) return;
+    if (!visible || mobile || resolved.length === 0) return;
 
     let cancelled = false;
     const measured: SizedProductImage[] = [];
@@ -71,7 +80,7 @@ export function ProductImageRotator({
     return () => {
       cancelled = true;
     };
-  }, [resolved]);
+  }, [resolved, visible, mobile]);
 
   useEffect(() => {
     setFailed(new Set());
@@ -101,7 +110,7 @@ export function ProductImageRotator({
   }, [urls]);
 
   useEffect(() => {
-    if (urls.length <= 1 || paused || !visible) return;
+    if (mobile || urls.length <= 1 || paused || !visible) return;
 
     let hash = 0;
     for (let i = 0; i < staggerKey.length; i++) hash = (hash + staggerKey.charCodeAt(i) * (i + 1)) % 900;
@@ -111,7 +120,7 @@ export function ProductImageRotator({
       setIndex((i) => (i + 1) % urls.length);
     }, delay);
     return () => window.clearInterval(id);
-  }, [urls, paused, visible, staggerKey]);
+  }, [urls, paused, visible, staggerKey, mobile]);
 
   if (resolved.length === 0) {
     return (
@@ -121,10 +130,10 @@ export function ProductImageRotator({
     );
   }
 
-  const display = urls.length > 0 ? urls : resolved.slice(0, 1);
+  const display = mobile || urls.length === 0 ? resolved.slice(0, 1) : urls;
   const visibleIdx = new Set<number>();
-  if (display.length > 0) visibleIdx.add(index);
-  if (display.length > 1) visibleIdx.add((index + 1) % display.length);
+  if (display.length > 0) visibleIdx.add(mobile ? 0 : index);
+  if (!mobile && display.length > 1) visibleIdx.add((index + 1) % display.length);
 
   return (
     <div
@@ -142,7 +151,7 @@ export function ProductImageRotator({
             alt={i === 0 ? alt : ""}
             ariaHidden={i !== index}
             className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out ${
-              i === index ? "opacity-100" : "opacity-0"
+              mobile || i === index ? "opacity-100" : "opacity-0"
             }`}
             loading={priority && i === 0 ? "eager" : "lazy"}
             width={640}
@@ -158,7 +167,7 @@ export function ProductImageRotator({
           />
         ) : null
       )}
-      {display.length > 1 && (
+      {!mobile && display.length > 1 && (
         <div className="absolute bottom-2 left-1/2 z-[1] flex -translate-x-1/2 gap-1" aria-hidden>
           {display.map((_, i) => (
             <span
