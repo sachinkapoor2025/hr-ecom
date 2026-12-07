@@ -12,13 +12,14 @@ import {
   isAdminConfirmedSaleDiscount,
   pickDailyDealDiscount,
   dailyDealDayKey,
+  normalizeName,
   normalizePhone,
   type CouponValidationResult,
   type WelcomeCoupon,
   type StoreCoupon,
   type DailyDealPercent,
 } from "@hr-ecom/shared";
-import { collectQueryPages, collectScanPages } from "../lib/collect-scan-pages";
+import { collectQueryPages } from "../lib/collect-scan-pages";
 import { mergeListedCoupons } from "../lib/coupon-list";
 import { docClient, CONFIG_TABLE, now } from "../lib/db";
 import { ok, badRequest, forbidden, unauthorized, serverError } from "../lib/response";
@@ -54,6 +55,20 @@ function normalizeEmail(email?: string | null): string | undefined {
   if (!trimmed || !trimmed.includes("@")) return undefined;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return undefined;
   return trimmed;
+}
+
+function spinCustomerName(name?: string | null): string | undefined {
+  const cleaned = normalizeName(name);
+  if (!cleaned || cleaned.length < 2) return undefined;
+  return cleaned.slice(0, 80);
+}
+
+/** Index key is the last 10 digits. The coupon stores the number the customer typed. */
+function spinPhone(raw: string): { key: string; display: string } {
+  const key = normalizePhone(raw);
+  if (!key) throw new Error("Enter a valid mobile number to spin");
+  const display = raw.trim();
+  return { key, display: normalizePhone(display) === key ? display : key };
 }
 
 type CouponContact = { email?: string; phone?: string };
@@ -160,6 +175,87 @@ export async function validateCouponRecord(
   };
 }
 
+type SpinContactDetails = { phone?: string; email?: string; name?: string };
+
+/** Fill blank name, email, or a fuller phone on a coupon the customer already claimed. */
+async function attachSpinContact(code: string, details: SpinContactDetails): Promise<void> {
+  const normalizedCode = code.trim().toUpperCase();
+  const existing = await getConfigItem(couponKeys.pk(normalizedCode), couponKeys.sk());
+  if (!existing) return;
+
+  const sets: string[] = [];
+  const values: Record<string, string> = {};
+  const names: Record<string, string> = {};
+  const email = normalizeEmail(details.email);
+  const customerName = spinCustomerName(details.name);
+  const phone = details.phone?.trim();
+
+  if (email && !existing.email) {
+    values[":email"] = email;
+    sets.push("email = :email");
+  }
+  if (customerName && !existing.name) {
+    names["#nm"] = "name";
+    values[":name"] = customerName;
+    sets.push("#nm = :name");
+  }
+  if (
+    phone &&
+    normalizePhone(phone) &&
+    normalizePhone(phone) === normalizePhone(String(existing.phone ?? phone)) &&
+    phone.length > String(existing.phone ?? "").length
+  ) {
+    values[":phone"] = phone;
+    sets.push("phone = :phone");
+  }
+  if (!sets.length) return;
+
+  const update = {
+    TableName: CONFIG_TABLE,
+    UpdateExpression: `SET ${sets.join(", ")}`,
+    ExpressionAttributeValues: values,
+    ...(Object.keys(names).length ? { ExpressionAttributeNames: names } : {}),
+  };
+
+  await docClient.send(
+    new UpdateCommand({
+      ...update,
+      Key: { PK: couponKeys.pk(normalizedCode), SK: couponKeys.sk() },
+    })
+  );
+
+  const createdAt = existing.createdAt;
+  const source = existing.source;
+  if (
+    typeof createdAt === "string" &&
+    (source === "welcome" || source === "admin" || source === "abandoned")
+  ) {
+    await docClient
+      .send(
+        new UpdateCommand({
+          ...update,
+          Key: {
+            PK: couponKeys.feedPk(source),
+            SK: couponKeys.feedSk(createdAt, normalizedCode),
+          },
+        })
+      )
+      .catch(() => {
+        /* feed row is optional for coupons created before the list index existed */
+      });
+  }
+}
+
+async function finishExistingSpin(
+  result: WelcomeCouponIssueResult,
+  details: SpinContactDetails
+): Promise<WelcomeCouponIssueResult> {
+  await attachSpinContact(result.code, details).catch((err) => {
+    console.error("attachSpinContact failed", err);
+  });
+  return result;
+}
+
 /**
  * Discount of the Day — spin result.
  * One coupon per phone per calendar day (America/New_York); valid for WELCOME_COUPON_HOURS.
@@ -168,16 +264,22 @@ export async function validateCouponRecord(
 export async function issueWelcomeCoupon(input: {
   phone: string;
   email?: string;
+  name?: string;
   sessionId?: string;
   /** Client spin result — accepted only if 6|7|8|10 so animation can start instantly. */
   discountPercent?: number;
 }): Promise<WelcomeCouponIssueResult> {
-  const phone = normalizePhone(input.phone);
-  if (!phone) throw new Error("Enter a valid mobile number to spin");
+  const { key: phone, display: phoneDisplay } = spinPhone(input.phone);
   const email = normalizeEmail(input.email);
+  const customerName = spinCustomerName(input.name);
   const timestamp = now();
   const dayKey = dailyDealDayKey();
   const contact: CouponContact = { phone, email };
+  const details: SpinContactDetails = {
+    phone: phoneDisplay,
+    ...(email ? { email } : {}),
+    ...(customerName ? { name: customerName } : {}),
+  };
 
   const phoneRecord = await getWelcomePhoneRecord(phone);
   const existingCode = phoneRecord?.code as string | undefined;
@@ -186,15 +288,18 @@ export async function issueWelcomeCoupon(input: {
   if (existingDayKey === dayKey && existingCode) {
     const active = await getActiveWelcomeCouponForContact(contact, existingCode);
     if (active) {
-      return { ...active, alreadyClaimedToday: true };
+      return finishExistingSpin({ ...active, alreadyClaimedToday: true }, details);
     }
-    return {
-      code: existingCode,
-      expiresAt: (phoneRecord?.expiresAt as string) ?? timestamp,
-      discountPercent: Number(phoneRecord?.discountPercent ?? 0),
-      reused: true,
-      alreadyClaimedToday: true,
-    };
+    return finishExistingSpin(
+      {
+        code: existingCode,
+        expiresAt: (phoneRecord?.expiresAt as string) ?? timestamp,
+        discountPercent: Number(phoneRecord?.discountPercent ?? 0),
+        reused: true,
+        alreadyClaimedToday: true,
+      },
+      details
+    );
   }
 
   // Legacy email-only spins: if this email already claimed today, reuse that claim.
@@ -205,20 +310,23 @@ export async function issueWelcomeCoupon(input: {
         { email },
         emailRecord.code as string
       );
-      if (active) return { ...active, alreadyClaimedToday: true };
-      return {
-        code: emailRecord.code as string,
-        expiresAt: (emailRecord.expiresAt as string) ?? timestamp,
-        discountPercent: Number(emailRecord.discountPercent ?? 0),
-        reused: true,
-        alreadyClaimedToday: true,
-      };
+      if (active) return finishExistingSpin({ ...active, alreadyClaimedToday: true }, details);
+      return finishExistingSpin(
+        {
+          code: emailRecord.code as string,
+          expiresAt: (emailRecord.expiresAt as string) ?? timestamp,
+          discountPercent: Number(emailRecord.discountPercent ?? 0),
+          reused: true,
+          alreadyClaimedToday: true,
+        },
+        details
+      );
     }
   }
 
   const existingActive = await getActiveWelcomeCouponForContact(contact, existingCode);
   if (existingActive) {
-    return { ...existingActive, alreadyClaimedToday: false };
+    return finishExistingSpin({ ...existingActive, alreadyClaimedToday: false }, details);
   }
 
   // Always issue maximum Discount of the Day (10%), regardless of client spin hint.
@@ -230,7 +338,8 @@ export async function issueWelcomeCoupon(input: {
     SK: couponKeys.sk(),
     code,
     ...(email ? { email } : {}),
-    phone,
+    ...(customerName ? { name: customerName } : {}),
+    phone: phoneDisplay,
     discountPercent,
     expiresAt,
     createdAt: timestamp,
@@ -246,8 +355,9 @@ export async function issueWelcomeCoupon(input: {
     code,
     expiresAt,
     createdAt: timestamp,
-    phone,
+    phone: phoneDisplay,
     ...(email ? { email } : {}),
+    ...(customerName ? { name: customerName } : {}),
     dayKey,
     discountPercent,
   };
@@ -301,7 +411,8 @@ export async function issueWelcomeCoupon(input: {
             expiresAt,
             createdAt: timestamp,
             email,
-            phone,
+            phone: phoneDisplay,
+            ...(customerName ? { name: customerName } : {}),
             dayKey,
             discountPercent,
           },
@@ -318,16 +429,19 @@ export async function issueWelcomeCoupon(input: {
     await docClient.send(new TransactWriteCommand({ TransactItems: transactItems }));
   } catch {
     const activeCoupon = await getActiveWelcomeCouponForContact(contact);
-    if (activeCoupon) return { ...activeCoupon, alreadyClaimedToday: true };
+    if (activeCoupon) return finishExistingSpin({ ...activeCoupon, alreadyClaimedToday: true }, details);
     const again = await getWelcomePhoneRecord(phone);
     if (again?.dayKey === dayKey && again.code) {
-      return {
-        code: again.code as string,
-        expiresAt: (again.expiresAt as string) ?? timestamp,
-        discountPercent: Number(again.discountPercent ?? 0),
-        reused: true,
-        alreadyClaimedToday: true,
-      };
+      return finishExistingSpin(
+        {
+          code: again.code as string,
+          expiresAt: (again.expiresAt as string) ?? timestamp,
+          discountPercent: Number(again.discountPercent ?? 0),
+          reused: true,
+          alreadyClaimedToday: true,
+        },
+        details
+      );
     }
     throw new Error("Could not issue discount coupon");
   }
@@ -486,8 +600,37 @@ export async function validateCouponHandler(event: APIGatewayProxyEventV2) {
   return ok(result);
 }
 
+const COUPON_FEED_BACKFILL_PK = "CONFIG#COUPON_FEED_BACKFILL";
+const COUPON_FEED_BACKFILL_SK = "CURSOR";
+
+async function ensureCouponFeedRow(item: Record<string, unknown>): Promise<void> {
+  const source = item.source;
+  const code = typeof item.code === "string" ? item.code.trim().toUpperCase() : "";
+  const createdAt = typeof item.createdAt === "string" ? item.createdAt : "";
+  if (
+    (source !== "welcome" && source !== "admin" && source !== "abandoned") ||
+    !code ||
+    !createdAt
+  ) {
+    return;
+  }
+  await docClient.send(
+    new PutCommand({
+      TableName: CONFIG_TABLE,
+      Item: couponFeedItem({ ...(item as StoreCoupon), code, createdAt, source }),
+      ConditionExpression: "attribute_not_exists(PK)",
+    })
+  );
+}
+
+/**
+ * Read a few scan pages and copy any missing coupons onto the list feed.
+ * A full config-table scan can exceed the API Gateway limit and then the
+ * admin screen shows zero leads even though the spin was saved.
+ */
 async function scanCouponsBySources(
-  sources: Array<"welcome" | "admin" | "abandoned">
+  sources: Array<"welcome" | "admin" | "abandoned">,
+  options: { maxPages: number; maxMs: number; maxFeedWrites: number; cursorSk: string }
 ): Promise<Record<string, unknown>[]> {
   const values: Record<string, string> = {
     ":prefix": "COUPON#",
@@ -498,7 +641,22 @@ async function scanCouponsBySources(
     values[key] = source;
     return `#src = ${key}`;
   });
-  return collectScanPages(async (startKey) => {
+
+  const cursor = await getConfigItem(COUPON_FEED_BACKFILL_PK, options.cursorSk).catch(
+    () => undefined
+  );
+  let startKey =
+    cursor?.lastKey && typeof cursor.lastKey === "object"
+      ? (cursor.lastKey as Record<string, unknown>)
+      : undefined;
+
+  const items: Record<string, unknown>[] = [];
+  const started = Date.now();
+  let pages = 0;
+  let feedWrites = 0;
+  let lastKey: Record<string, unknown> | undefined = startKey;
+
+  while (pages < options.maxPages && Date.now() - started < options.maxMs) {
     const result = await docClient.send(
       new ScanCommand({
         TableName: CONFIG_TABLE,
@@ -508,11 +666,39 @@ async function scanCouponsBySources(
         ExclusiveStartKey: startKey,
       })
     );
-    return {
-      items: (result.Items ?? []) as Record<string, unknown>[],
-      lastKey: result.LastEvaluatedKey as Record<string, unknown> | undefined,
-    };
-  });
+    const pageItems = (result.Items ?? []) as Record<string, unknown>[];
+    items.push(...pageItems);
+    for (const item of pageItems) {
+      if (feedWrites >= options.maxFeedWrites) break;
+      feedWrites += 1;
+      await ensureCouponFeedRow(item).catch(() => {
+        /* already on the feed, or a conditional write lost a race */
+      });
+    }
+    pages += 1;
+    lastKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+    if (!lastKey) break;
+    startKey = lastKey;
+  }
+
+  await docClient
+    .send(
+      new PutCommand({
+        TableName: CONFIG_TABLE,
+        Item: {
+          PK: COUPON_FEED_BACKFILL_PK,
+          SK: options.cursorSk,
+          ...(lastKey ? { lastKey } : {}),
+          updatedAt: now(),
+          wrapped: !lastKey,
+        },
+      })
+    )
+    .catch((err) => {
+      console.error("coupon feed backfill cursor failed", err);
+    });
+
+  return items;
 }
 
 /** Strongly consistent feed read so a coupon written in this request is listed immediately. */
@@ -539,23 +725,30 @@ function sortCouponsNewestFirst<T extends { createdAt: string }>(coupons: T[]): 
   return coupons.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
+async function listCouponsForAdmin(
+  sources: Array<"welcome" | "admin">
+): Promise<StoreCoupon[]> {
+  const feeds = await Promise.all(sources.map((source) => queryCouponFeed(source)));
+  let scanned: Record<string, unknown>[] = [];
+  try {
+    scanned = await scanCouponsBySources(sources, {
+      maxPages: 8,
+      maxMs: 6000,
+      maxFeedWrites: 25,
+      cursorSk: sources.length === 1 ? `CURSOR#${sources[0]}` : COUPON_FEED_BACKFILL_SK,
+    });
+  } catch (err) {
+    console.error("coupon history scan failed", sources.join(","), err);
+  }
+
+  return sortCouponsNewestFirst(
+    mergeListedCoupons<StoreCoupon>([...feeds, scanned as StoreCoupon[]])
+  );
+}
+
 export async function listWelcomeCoupons(event: APIGatewayProxyEventV2) {
   if (!requireAdmin(event)) return forbidden();
-
-  const [scanned, welcomeFeed, adminFeed] = await Promise.all([
-    scanCouponsBySources(["welcome", "admin"]),
-    queryCouponFeed("welcome"),
-    queryCouponFeed("admin"),
-  ]);
-
-  const coupons = sortCouponsNewestFirst(
-    mergeListedCoupons<StoreCoupon>([
-      welcomeFeed as StoreCoupon[],
-      adminFeed as StoreCoupon[],
-      scanned as StoreCoupon[],
-    ])
-  );
-
+  const coupons = await listCouponsForAdmin(["welcome", "admin"]);
   return ok({ coupons });
 }
 
@@ -706,14 +899,6 @@ export async function createAdminAbandonedCoupon(event: APIGatewayProxyEventV2) 
 
 export async function listAdminCoupons(event: APIGatewayProxyEventV2) {
   if (!requireAdmin(event)) return forbidden();
-
-  const [scanned, feed] = await Promise.all([
-    scanCouponsBySources(["admin"]),
-    queryCouponFeed("admin"),
-  ]);
-  const coupons = sortCouponsNewestFirst(
-    mergeListedCoupons<StoreCoupon>([feed as StoreCoupon[], scanned as StoreCoupon[]])
-  );
-
+  const coupons = await listCouponsForAdmin(["admin"]);
   return ok({ coupons });
 }

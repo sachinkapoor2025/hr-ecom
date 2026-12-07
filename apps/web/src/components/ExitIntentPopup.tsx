@@ -86,6 +86,7 @@ export function ExitIntentPopup() {
   const [open, setOpen] = useState(false);
   const [countryIso, setCountryIso] = useState(DEFAULT_COUNTRY_ISO);
   const [localNumber, setLocalNumber] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phase, setPhase] = useState<
     "idle" | "spinning" | "celebrating" | "done" | "blocked"
@@ -153,8 +154,13 @@ export function ExitIntentPopup() {
   const spin = (e: React.FormEvent) => {
     e.preventDefault();
     const fullPhone = buildPhoneValue(countryIso, localNumber);
+    const trimmedName = name.trim().replace(/\s+/g, " ");
     const trimmedEmail = email.trim();
     if (phase !== "idle") return;
+    if (trimmedName.length < 2) {
+      setError("Enter your name to spin for today’s discount.");
+      return;
+    }
     if (!isValidPhone(fullPhone)) {
       setError("Enter a valid mobile number to spin for today’s discount.");
       return;
@@ -185,6 +191,7 @@ export function ExitIntentPopup() {
       sessionId,
       body: JSON.stringify({
         sessionId,
+        name: trimmedName,
         phone: fullPhone,
         ...(trimmedEmail ? { email: trimmedEmail } : {}),
         page: pathname,
@@ -424,6 +431,17 @@ export function ExitIntentPopup() {
                 </div>
               ) : (
                 <form onSubmit={spin} className="space-y-3">
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    autoComplete="name"
+                    required
+                    maxLength={80}
+                    disabled={phase === "spinning"}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-nav disabled:opacity-60"
+                  />
                   <PhoneInput
                     label=""
                     countryIso={countryIso}

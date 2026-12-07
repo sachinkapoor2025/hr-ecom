@@ -6,6 +6,7 @@ import {
   EMAIL_ADDRESS_MESSAGE,
   isValidEmailAddress,
   leadCaptureSchema,
+  LEAD_STATUS,
   updateLeadSchema,
   orderStatusUpdateSchema,
   correctOrderAddressSchema,
@@ -151,6 +152,7 @@ export async function captureLead(event: APIGatewayProxyEventV2) {
         welcomeCoupon = await issueWelcomeCoupon({
           phone,
           email,
+          name: parsed.data.name,
           sessionId,
           discountPercent: Number.isFinite(requested) ? requested : undefined,
         });
@@ -188,6 +190,7 @@ export async function captureLead(event: APIGatewayProxyEventV2) {
         GSI1SK: customerKeys.gsi1sk(timestamp),
         createdAt: timestamp,
         updatedAt: timestamp,
+        leadStatus: LEAD_STATUS.NEW,
       },
     })
   );
@@ -200,12 +203,16 @@ export async function captureLead(event: APIGatewayProxyEventV2) {
 
   const emailResult = await notifyAdminLead(leadPayload);
   const isStayUpdated = leadPayload.metadata?.stayUpdated === "1";
-  // Contact must deliver email. Spin coupons with email must notify. Stay Updated
-  // already persisted the lead — don't fail the subscribe UX if admin SMTP blips.
-  // Reviews publish immediately and no longer require an approval email.
+  const isSpinOfferSaved = leadPayload.metadata?.offer === "discount_of_the_day";
+  // Contact must deliver email. A spin coupon is already saved — mail failure must
+  // not hide that customer from Welcome Leads or discard their code.
+  // Stay Updated already persisted the lead. Reviews publish without an approval email.
   const emailRequired =
     leadPayload.source === "contact" ||
-    (leadPayload.source === "newsletter" && Boolean(email) && !isStayUpdated);
+    (leadPayload.source === "newsletter" &&
+      Boolean(email) &&
+      !isStayUpdated &&
+      !isSpinOfferSaved);
 
   if (emailRequired && emailResult.skipped) {
     console.error("Email skipped — SMTP not configured:", leadPayload.source);
@@ -220,6 +227,10 @@ export async function captureLead(event: APIGatewayProxyEventV2) {
       emailResult.error ??
         "Your message was saved but email could not be sent. Please WhatsApp us or email order@usarakhi.com directly."
     );
+  }
+
+  if (isSpinOfferSaved && !emailResult.ok && !emailResult.skipped) {
+    console.error("Spin notification failed after the lead was saved:", emailResult.error);
   }
 
   return created({
