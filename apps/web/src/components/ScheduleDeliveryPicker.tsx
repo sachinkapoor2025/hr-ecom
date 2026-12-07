@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SCHEDULE_DELIVERY_MAX_DATE } from "@hr-ecom/shared";
 import {
   loadPreferredDeliveryDate,
   preferredDeliveryDateBounds,
@@ -19,7 +18,7 @@ function formatLong(dateYmd: string): string {
   });
 }
 
-/** Customer-selectable delivery date (max 28 Aug 2026). */
+/** Customer-selectable delivery date, through the same horizon as the product calendar. */
 export function ScheduleDeliveryPicker({
   className = "",
   compact = false,
@@ -46,8 +45,8 @@ export function ScheduleDeliveryPicker({
       </label>
       {!compact && (
         <p className="text-xs text-slate-600 mb-2">
-          Choose when you want your Rakhi delivered. Latest available date:{" "}
-          <strong>{formatLong(SCHEDULE_DELIVERY_MAX_DATE)}</strong>.
+          Choose when you want this delivered. Latest available date:{" "}
+          <strong>{formatLong(max)}</strong>.
         </p>
       )}
       <input

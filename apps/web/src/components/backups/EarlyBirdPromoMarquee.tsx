@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   EARLY_BIRD_DISCOUNT_PERCENT,
   EARLY_BIRD_ENDS_DATE,
-  SCHEDULE_DELIVERY_MAX_DATE,
+  scheduleDeliveryMaxDate,
   WELCOME_COUPON_HOURS,
   isEarlyBirdPromoActive,
 } from "@hr-ecom/shared";
@@ -92,7 +92,7 @@ export function EarlyBirdPromoMarquee() {
 
   const promoEndLabel = formatPromoEnd(EARLY_BIRD_ENDS_DATE);
   const promoEndShort = formatShortDayMonth(EARLY_BIRD_ENDS_DATE);
-  const scheduleMaxLabel = formatPromoEnd(SCHEDULE_DELIVERY_MAX_DATE);
+  const scheduleMaxLabel = formatPromoEnd(scheduleDeliveryMaxDate());
 
   const remainingMs = coupon?.expiresAt
     ? Math.max(0, new Date(coupon.expiresAt).getTime() - nowMs)

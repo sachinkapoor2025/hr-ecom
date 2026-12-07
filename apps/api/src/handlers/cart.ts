@@ -19,8 +19,8 @@ import {
   isFreeStandardShippingProduct,
   isOrangeCountyVendorProduct,
   isUsarakhiStorefrontPaused,
-  isAcceptedPreferredDeliveryDate,
   isDeliveryDateMethodId,
+  preferredDeliveryDateError,
   shippingVendorKey,
   VENDOR_ORANGE_COUNTY,
   type Cart,
@@ -259,8 +259,9 @@ export async function addToCart(event: APIGatewayProxyEventV2) {
   const signature = cartAddonSignature(addons);
   const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim();
   const deliveryMethod = parsed.data.deliveryMethod;
-  if (preferredDeliveryDate && !isAcceptedPreferredDeliveryDate(preferredDeliveryDate)) {
-    return badRequest("That delivery date is not available");
+  if (preferredDeliveryDate) {
+    const dateError = preferredDeliveryDateError(preferredDeliveryDate);
+    if (dateError) return badRequest(dateError);
   }
   if (deliveryMethod && !isDeliveryDateMethodId(deliveryMethod)) {
     return badRequest("That delivery method is not available");

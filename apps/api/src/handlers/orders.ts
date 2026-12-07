@@ -20,6 +20,7 @@ import {
   buildOrderShipments,
   singleCheckoutShipment,
   isAcceptedPreferredDeliveryDate,
+  preferredDeliveryDateError,
   datedDeliveryShippingUsd,
   deliveryDateShippingLabel,
   deliveryDateShippingTier,
@@ -266,6 +267,31 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   const stockError = await validateOrderInventory(orderItems);
   if (stockError) return badRequest(stockError);
 
+  const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim() || undefined;
+  if (preferredDeliveryDate) {
+    const dateError = preferredDeliveryDateError(preferredDeliveryDate);
+    if (dateError) return badRequest(dateError);
+  }
+  for (const item of orderItems) {
+    const itemDate = item.preferredDeliveryDate?.trim();
+    if (itemDate) {
+      const dateError = preferredDeliveryDateError(itemDate);
+      if (dateError) return badRequest(dateError);
+      if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(itemDate);
+      continue;
+    }
+    if (preferredDeliveryDate) {
+      item.preferredDeliveryDate = preferredDeliveryDate;
+      if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(preferredDeliveryDate);
+    }
+  }
+  const orderDeliveryDate =
+    preferredDeliveryDate ||
+    orderItems
+      .map((item) => item.preferredDeliveryDate?.trim())
+      .filter((date): date is string => Boolean(date))
+      .sort()[0];
+
   const subtotal = cartSubtotal(orderItems);
   const checkoutShipments =
     parsed.data.shipments?.length
@@ -455,11 +481,6 @@ export async function checkout(event: APIGatewayProxyEventV2) {
 
   const orderNumber = await allocateOrderNumberForCart(orderItems as CartItem[], vendorSlugs);
 
-  const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim();
-  if (preferredDeliveryDate && !isAcceptedPreferredDeliveryDate(preferredDeliveryDate)) {
-    return badRequest("That delivery date is not available. Choose a weekday that is not a U.S. holiday.");
-  }
-
   const attribution = parsed.data.attribution
     ? {
         ...parsed.data.attribution,
@@ -489,8 +510,8 @@ export async function checkout(event: APIGatewayProxyEventV2) {
     shippingAddress: orderShipments[0]?.shippingAddress ?? parsed.data.shippingAddress,
     shipments: orderShipments,
     shippingOption,
-    ...(preferredDeliveryDate
-      ? { estimatedDeliveryAt: preferredDeliveryDateToIso(preferredDeliveryDate) }
+    ...(orderDeliveryDate
+      ? { estimatedDeliveryAt: preferredDeliveryDateToIso(orderDeliveryDate) }
       : {}),
     shippingServiceCode: shippingOptionServiceCode(shippingOption),
     shippingServiceName: chargedServiceName,
