@@ -8,9 +8,10 @@ import { site, whatsappChatUrl } from "@/lib/site";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo";
 
 const SHOP_CATEGORIES = [
-  { href: "/flower-to-usa", label: "Flowers", text: "Bouquets packed in the United States." },
-  { href: "/cakes-to-usa", label: "Cakes", text: "Cakes with the delivery method chosen at checkout." },
-  { href: "/hampers-to-usa", label: "Hampers", text: "Gift hampers from the current catalogue." },
+  { href: "/flower-to-usa", label: "Christmas flowers to USA", text: "Bouquets packed in the United States." },
+  { href: "/cakes-to-usa", label: "Christmas cakes to USA", text: "Cakes with the delivery method chosen at checkout." },
+  { href: "/hampers-to-usa", label: "Hampers to USA", text: "Gift hampers from the current catalogue." },
+  { href: "/christmas-gifts-to-usa", label: "Christmas gifts to USA", text: "Flowers, cakes, and hampers for a US address." },
 ];
 
 /** Products first, then country-specific gift copy. Same card grid as US location pages. */
@@ -96,7 +97,9 @@ export function CountryGiftLanding({
               <ul className="space-y-3 text-sm">
                 {SHOP_CATEGORIES.map((cat) => (
                   <li key={cat.href}>
-                    <p className="font-medium text-primary">{cat.label}</p>
+                    <Link href={cat.href} className="font-medium text-nav hover:underline">
+                      {cat.label}
+                    </Link>
                     <p className="text-slate-500 mt-0.5">{cat.text}</p>
                   </li>
                 ))}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SecondaryCity } from "@/lib/content/city-delivery-tiers";
 import { secondaryCityGiftNote } from "@/lib/content/city-delivery-tiers";
-import { christmasFaqs } from "@/lib/content/location-christmas";
+import { CHRISTMAS_CATEGORY_LINKS, christmasFaqs } from "@/lib/content/location-christmas";
 import { locationEditorialLinks } from "@/lib/contextual-links";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site, whatsappChatUrl } from "@/lib/site";
@@ -72,6 +72,19 @@ export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
             </>
           ) : null}
         </p>
+      </section>
+
+      <section>
+        <h3 className="text-lg font-semibold text-primary mb-3">Shop Christmas gifts</h3>
+        <ul className="grid sm:grid-cols-2 gap-2 text-sm">
+          {CHRISTMAS_CATEGORY_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="text-nav font-semibold hover:underline">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section>

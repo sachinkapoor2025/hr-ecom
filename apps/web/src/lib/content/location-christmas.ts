@@ -1,10 +1,10 @@
 /** Christmas copy for /send-gifts-to-* pages. Variants keep each place from sharing the same paragraph. */
 
 export const CHRISTMAS_CATEGORY_LINKS = [
-  { label: "Christmas Flowers to USA", href: "/flower-to-usa", text: "Bouquets packed in the USA and shipped as domestic parcels." },
-  { label: "Christmas Cakes to USA", href: "/cakes-to-usa", text: "Cheesecakes and celebration cakes. The delivery method is chosen at checkout." },
-  { label: "Christmas Hampers to USA", href: "/hampers-to-usa", text: "Gourmet boxes and chocolate hampers for a household to share." },
-  { label: "Send Christmas Gifts to USA", href: "/christmas-gifts-to-usa", text: "The full Christmas collection of flowers and holiday hampers." },
+  { label: "Christmas flowers to USA", href: "/flower-to-usa", text: "Bouquets packed in the USA and shipped as domestic parcels." },
+  { label: "Christmas cakes to USA", href: "/cakes-to-usa", text: "Cheesecakes and celebration cakes. The delivery method is chosen at checkout." },
+  { label: "Hampers to USA", href: "/hampers-to-usa", text: "Gourmet boxes and chocolate hampers for a household to share." },
+  { label: "Christmas gifts to USA", href: "/christmas-gifts-to-usa", text: "The full Christmas collection of flowers, cakes, and holiday hampers." },
 ] as const;
 
 function variantIndex(slug: string, modulo: number, salt = 0): number {

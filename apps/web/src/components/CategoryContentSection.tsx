@@ -243,7 +243,9 @@ export function CategoryContentSection({ content, categoryName }: Props) {
           <ul className="space-y-3 text-sm">
             {content.relatedCategories.map((cat) => (
               <li key={cat.href}>
-                <span className="font-medium text-primary">{cat.label}</span>
+                <Link href={cat.href} className="font-medium text-nav hover:underline">
+                  {cat.label}
+                </Link>
                 <p className="text-slate-500 mt-0.5">
                   <RichText text={cat.text} links={inlineLinks} budget={budget} />
                 </p>

@@ -19,8 +19,40 @@ type Candidate = {
   priority: number;
 };
 
-/** In-content links are turned off. Menus, the footer, and product cards stay. */
-export const mainContentLinks: readonly ContextualLink[] = [];
+/**
+ * Head keywords for the pages we want to rank. Longer phrases are matched first.
+ * Each destination is linked once per page.
+ */
+export const mainContentLinks: readonly ContextualLink[] = [
+  { phrase: "Christmas gifts to the USA", href: "/christmas-gifts-to-usa" },
+  { phrase: "Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
+  { phrase: "send Christmas gifts to the USA", href: "/christmas-gifts-to-usa" },
+  { phrase: "send Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
+  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa" },
+  { phrase: "send Christmas gifts from India", href: "/send-christmas-gifts-from-india" },
+  { phrase: "Christmas gifts from India", href: "/send-christmas-gifts-from-india" },
+  { phrase: "Christmas hampers to the USA", href: "/hampers-to-usa" },
+  { phrase: "Christmas hampers to USA", href: "/hampers-to-usa" },
+  { phrase: "hampers to the USA", href: "/hampers-to-usa" },
+  { phrase: "hampers to USA", href: "/hampers-to-usa" },
+  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
+  { phrase: "gift hampers", href: "/hampers-to-usa" },
+  { phrase: "Christmas flowers to the USA", href: "/flower-to-usa" },
+  { phrase: "Christmas flowers to USA", href: "/flower-to-usa" },
+  { phrase: "flowers to the USA", href: "/flower-to-usa" },
+  { phrase: "flowers to USA", href: "/flower-to-usa" },
+  { phrase: "Christmas flowers", href: "/flower-to-usa" },
+  { phrase: "Christmas cakes to the USA", href: "/cakes-to-usa" },
+  { phrase: "Christmas cakes to USA", href: "/cakes-to-usa" },
+  { phrase: "cakes to the USA", href: "/cakes-to-usa" },
+  { phrase: "cakes to USA", href: "/cakes-to-usa" },
+  { phrase: "Christmas cakes", href: "/cakes-to-usa" },
+  { phrase: "New Year gifts to the USA", href: "/new-year-gifts-to-usa" },
+  { phrase: "New Year gifts to USA", href: "/new-year-gifts-to-usa" },
+  { phrase: "New Year gifts", href: "/new-year-gifts-to-usa" },
+  { phrase: "Valentine's Day gifts to USA", href: "/valentines-day-gifts-to-usa" },
+  { phrase: "Valentine's Day gifts", href: "/valentines-day-gifts-to-usa" },
+];
 
 const CANDIDATES: Candidate[] = mainContentLinks.map((link) => ({ ...link, priority: 1 }));
 
@@ -141,8 +173,18 @@ export function locationEditorialLinks(
   return { topical, cycle: null, nearby: null, extras: [] };
 }
 
-export function productExploreLinks(_productSlug?: string, _categorySlug?: string | null): ContextualLink[] {
-  return [];
+const PRODUCT_EXPLORE_LINKS: ContextualLink[] = [
+  { phrase: "Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
+  { phrase: "Hampers to USA", href: "/hampers-to-usa" },
+  { phrase: "Christmas flowers to USA", href: "/flower-to-usa" },
+  { phrase: "Christmas cakes to USA", href: "/cakes-to-usa" },
+];
+
+export function productExploreLinks(productSlug?: string, categorySlug?: string | null): ContextualLink[] {
+  const self = new Set<string>();
+  if (categorySlug) self.add(normalizeHref(categoryHref(categorySlug)));
+  if (productSlug) self.add(normalizeHref(`/products/${productSlug}`));
+  return PRODUCT_EXPLORE_LINKS.filter((link) => !self.has(normalizeHref(link.href)));
 }
 
 export function blogInlineLinks(slug: string, text: string): ContextualLink[] {

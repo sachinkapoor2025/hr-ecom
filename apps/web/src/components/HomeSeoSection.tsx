@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { mainContentLinks } from "@/lib/contextual-links";
 import { whatsappChatUrl } from "@/lib/site";
@@ -61,7 +62,9 @@ export function HomeSeoSection() {
               <ul className="space-y-3 text-sm">
                 {categories.links.map((item) => (
                   <li key={item.href}>
-                    <p className="font-semibold text-primary">{item.label}</p>
+                    <Link href={item.href} className="font-semibold text-nav hover:underline">
+                      {item.label}
+                    </Link>
                     <p className="text-slate-500 mt-0.5">{item.text}</p>
                   </li>
                 ))}
