@@ -80,7 +80,7 @@ export function HomeProductCard({
         </div>
       </Link>
       <div className="mt-auto px-3 pb-3">
-        <AddToCartControl productSlug={product.slug} disabled={soldOut} />
+        <AddToCartControl productSlug={product.slug} disabled={soldOut} chooseDeliveryDate />
       </div>
     </div>
   );
