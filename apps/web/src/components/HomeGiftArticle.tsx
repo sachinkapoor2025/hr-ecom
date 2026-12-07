@@ -1,13 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { homePageArticle } from "@/lib/content/document-pages";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
-
-const GIFT_CATEGORY_LINKS = {
-  Flowers: "/flower-to-usa",
-  Cakes: "/cakes-to-usa",
-  Hampers: "/hampers-to-usa",
-} as const;
 
 function GiftCatalogItem({
   item,
@@ -16,18 +9,7 @@ function GiftCatalogItem({
   item: string;
   linked: (text: string) => ReactNode;
 }) {
-  const match = /^(Flowers|Cakes|Hampers):\s+([\s\S]*)$/.exec(item);
-  if (!match) return <>{linked(item)}</>;
-  const label = match[1] as keyof typeof GIFT_CATEGORY_LINKS;
-  return (
-    <>
-      <Link href={GIFT_CATEGORY_LINKS[label]} className="font-semibold text-primary hover:underline">
-        {label}
-      </Link>
-      {": "}
-      {linked(match[2])}
-    </>
-  );
+  return <>{linked(item)}</>;
 }
 
 export function HomeGiftArticle() {

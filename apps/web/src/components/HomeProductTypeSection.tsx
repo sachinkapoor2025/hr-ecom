@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Product } from "@hr-ecom/shared";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { productHasListingImage } from "@/lib/product-listing";
@@ -6,10 +5,8 @@ import { productHasListingImage } from "@/lib/product-listing";
 export function HomeProductTypeSection({
   id,
   title,
-  href,
   products,
   embedded = false,
-  showViewAll = false,
 }: {
   id: string;
   title: string;
@@ -32,11 +29,7 @@ export function HomeProductTypeSection({
         <h1 id={`${id}-heading`} className="font-serif text-2xl font-bold text-[#183a68] sm:text-3xl">
           {title}
         </h1>
-        {href && (showViewAll || pictured.length > 4) ? (
-          <Link href={href} className="shrink-0 text-sm font-semibold text-nav hover:underline">
-            View all
-          </Link>
-        ) : null}
+        {null}
       </div>
       <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
         {visible.map((product) => (

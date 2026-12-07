@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { BlogShowMoreProducts } from "@/components/BlogShowMoreProducts";
 import { BlogCoverImage } from "@/components/BlogCoverImage";
 import { BlogFaqSection } from "@/components/BlogFaqSection";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
@@ -146,9 +145,6 @@ export default async function BlogPostPage({ params }: Props) {
         ) : null}
       </article>
 
-      <div className="max-w-5xl mx-auto px-4 pb-12">
-        <BlogShowMoreProducts />
-      </div>
     </div>
   );
 }

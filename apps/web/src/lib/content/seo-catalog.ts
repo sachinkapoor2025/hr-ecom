@@ -118,45 +118,7 @@ export function seoLandingPages(): SeoLandingPage[] {
   }
   pages.push(
     { path: "/gifts-from-uk", label: "Gifts from UK", occasions: ["diwali", "bhai-dooj"] },
-    { path: "/gifts-from-canada", label: "Gifts from Canada", occasions: ["diwali", "bhai-dooj"] },
-    { path: "/blog/send-diwali-gifts-to-usa", label: "Send Diwali gifts", occasions: ["diwali"] },
-    { path: "/blog/diwali-gift-hampers-for-family-in-america", label: "Diwali hampers", occasions: ["diwali"] },
-    { path: "/blog/diwali-pooja-gift-box-usa-delivery", label: "Diwali pooja box", occasions: ["diwali"] },
-    {
-      path: "/blog/diwali-sweets-and-dry-fruits-shipped-in-the-usa",
-      label: "Diwali sweets and dry fruits",
-      occasions: ["diwali"],
-    },
-    {
-      path: "/blog/order-diwali-gifts-online-from-india-to-usa",
-      label: "Order Diwali gifts from India",
-      occasions: ["diwali"],
-    },
-    {
-      path: "/blog/bhai-dooj-gifts-for-a-brother-in-the-usa",
-      label: "Bhai Dooj gifts for a brother",
-      occasions: ["bhai-dooj"],
-    },
-    {
-      path: "/blog/bhai-dooj-or-diwali-hamper-which-to-send",
-      label: "Bhai Dooj or Diwali hamper",
-      occasions: ["bhai-dooj", "diwali"],
-    },
-    {
-      path: "/blog/bhai-dooj-kaju-katli-kumkum-gifts-usa",
-      label: "Bhai Dooj kaju katli",
-      occasions: ["bhai-dooj"],
-    },
-    {
-      path: "/blog/bhai-dooj-chocolate-and-dry-fruit-boxes-usa",
-      label: "Bhai Dooj chocolate and dry fruit",
-      occasions: ["bhai-dooj"],
-    },
-    {
-      path: "/blog/when-to-order-bhai-dooj-gifts-for-usa-delivery",
-      label: "When to order Bhai Dooj gifts",
-      occasions: ["bhai-dooj"],
-    }
+    { path: "/gifts-from-canada", label: "Gifts from Canada", occasions: ["diwali", "bhai-dooj"] }
   );
   for (const [slug, name] of METROS) {
     pages.push({

@@ -1,8 +1,6 @@
-﻿import Link from "next/link";
-import type { Product } from "@hr-ecom/shared";
+﻿import type { Product } from "@hr-ecom/shared";
 import { FAST_SELLING_HAMPER_COUNT, FAST_SELLING_THRESHOLD, pickFastSellingHomeProducts } from "@hr-ecom/shared";
 import { HomeProductCard } from "@/components/HomeProductCard";
-import { categoryHref } from "@/lib/category-urls";
 
 type FastSellingSectionProps = {
   products: Product[];
@@ -28,14 +26,7 @@ export function FastSellingSection({ products, limit = 5 }: FastSellingSectionPr
               <li>Popular picks for Raksha Bandhan — order before they sell out</li>
             </ul>
           </div>
-          <div className="flex flex-col items-start sm:items-end gap-1 shrink-0">
-            <Link href={categoryHref("rakhi-hampers")} className="text-nav font-semibold text-sm hover:underline">
-              Shop hampers →
-            </Link>
-            <Link href="/products" className="text-nav font-semibold text-sm hover:underline">
-              Shop all →
-            </Link>
-          </div>
+          {null}
         </div>
         <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
           {fastSelling.map((p) => (

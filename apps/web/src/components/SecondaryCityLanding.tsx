@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SecondaryCity } from "@/lib/content/city-delivery-tiers";
 import { secondaryCityGiftNote } from "@/lib/content/city-delivery-tiers";
-import { CHRISTMAS_CATEGORY_LINKS, christmasFaqs } from "@/lib/content/location-christmas";
+import { christmasFaqs } from "@/lib/content/location-christmas";
 import { locationEditorialLinks } from "@/lib/contextual-links";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site, whatsappChatUrl } from "@/lib/site";
@@ -45,15 +45,7 @@ export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
         <h3 className="text-lg font-semibold text-primary mb-3">Christmas delivery to {city.name}</h3>
         <p className="mb-3">
           Flowers and hampers for {place} take about 5 business days after dispatch. Nearby coverage
-          is listed on our{" "}
-          {editorial.nearby ? (
-            <Link href={editorial.nearby.href} className="text-nav font-medium hover:underline">
-              {editorial.nearby.phrase}
-            </Link>
-          ) : (
-            <span>{city.nearbyMetroLabel} gifts delivery</span>
-          )}{" "}
-          page.
+          includes {city.nearbyMetroLabel}.
           {editorial.cycle ? (
             <>
               {" "}
@@ -80,19 +72,6 @@ export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
             </>
           ) : null}
         </p>
-      </section>
-
-      <section>
-        <h3 className="text-lg font-semibold text-primary mb-3">Shop Christmas gifts</h3>
-        <ul className="grid sm:grid-cols-2 gap-2 text-sm">
-          {CHRISTMAS_CATEGORY_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="text-nav font-semibold hover:underline">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section>

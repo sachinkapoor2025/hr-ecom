@@ -19,41 +19,8 @@ type Candidate = {
   priority: number;
 };
 
-/** In-sentence links. One destination per page, and only these shop categories. */
-export const mainContentLinks: readonly ContextualLink[] = [
-  { phrase: "Christmas flowers to USA", href: "/flower-to-usa" },
-  { phrase: "Christmas flowers", href: "/flower-to-usa" },
-  { phrase: "flowers to the USA", href: "/flower-to-usa" },
-  { phrase: "flowers to USA", href: "/flower-to-usa" },
-  { phrase: "send flowers", href: "/flower-to-usa" },
-  { phrase: "Flowers", href: "/flower-to-usa" },
-  { phrase: "flowers", href: "/flower-to-usa" },
-  { phrase: "flower", href: "/flower-to-usa" },
-  { phrase: "Christmas cakes to USA", href: "/cakes-to-usa" },
-  { phrase: "Christmas cakes", href: "/cakes-to-usa" },
-  { phrase: "cakes to the USA", href: "/cakes-to-usa" },
-  { phrase: "cakes to USA", href: "/cakes-to-usa" },
-  { phrase: "Cakes", href: "/cakes-to-usa" },
-  { phrase: "cakes", href: "/cakes-to-usa" },
-  { phrase: "cake", href: "/cakes-to-usa" },
-  { phrase: "Christmas hampers to USA", href: "/hampers-to-usa" },
-  { phrase: "Christmas hampers", href: "/hampers-to-usa" },
-  { phrase: "hampers to the USA", href: "/hampers-to-usa" },
-  { phrase: "hampers to USA", href: "/hampers-to-usa" },
-  { phrase: "gourmet hampers", href: "/hampers-to-usa" },
-  { phrase: "gift hampers", href: "/hampers-to-usa" },
-  { phrase: "gift hamper", href: "/hampers-to-usa" },
-  { phrase: "Hampers", href: "/hampers-to-usa" },
-  { phrase: "hampers", href: "/hampers-to-usa" },
-  { phrase: "hamper", href: "/hampers-to-usa" },
-  { phrase: "Christmas gifts to USA", href: "/christmas-gifts-to-usa" },
-  { phrase: "Christmas gifts", href: "/christmas-gifts-to-usa" },
-  { phrase: "New Year gifts to USA", href: "/new-year-gifts-to-usa" },
-  { phrase: "New Year gifts", href: "/new-year-gifts-to-usa" },
-  { phrase: "Valentine's Day gifts", href: "/valentines-day-gifts-to-usa" },
-  { phrase: "Valentine's Day", href: "/valentines-day-gifts-to-usa" },
-  { phrase: "Valentine's", href: "/valentines-day-gifts-to-usa" },
-];
+/** In-content links are turned off. Menus, the footer, and product cards stay. */
+export const mainContentLinks: readonly ContextualLink[] = [];
 
 const CANDIDATES: Candidate[] = mainContentLinks.map((link) => ({ ...link, priority: 1 }));
 
@@ -101,7 +68,7 @@ export function pickTopicalLinks(
   }
 ): ContextualLink[] {
   const max = options.max ?? MAX_CONTEXTUAL_LINKS;
-  if (max <= 0 || !text.trim()) return [];
+  if (max <= 0 || !text.trim() || CANDIDATES.length === 0) return [];
   const blocked = new Set((options.blockedHrefs ?? []).map(normalizeHref));
   const prefer = new Set((options.preferHrefs ?? []).map(normalizeHref));
 
@@ -175,11 +142,7 @@ export function locationEditorialLinks(
 }
 
 export function productExploreLinks(_productSlug?: string, _categorySlug?: string | null): ContextualLink[] {
-  return [
-    { phrase: "Flowers", href: "/flower-to-usa" },
-    { phrase: "Cakes", href: "/cakes-to-usa" },
-    { phrase: "Hampers", href: "/hampers-to-usa" },
-  ];
+  return [];
 }
 
 export function blogInlineLinks(slug: string, text: string): ContextualLink[] {

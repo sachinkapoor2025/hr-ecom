@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { mainContentLinks } from "@/lib/contextual-links";
 import { whatsappChatUrl } from "@/lib/site";
@@ -62,9 +61,7 @@ export function HomeSeoSection() {
               <ul className="space-y-3 text-sm">
                 {categories.links.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="font-semibold text-nav hover:underline">
-                      {item.label}
-                    </Link>
+                    <p className="font-semibold text-primary">{item.label}</p>
                     <p className="text-slate-500 mt-0.5">{item.text}</p>
                   </li>
                 ))}
@@ -89,9 +86,6 @@ export function HomeSeoSection() {
                 Browse the Rakhi collections or message us — we help sisters worldwide place Raksha Bandhan orders.
               </p>
               <div className="flex flex-wrap gap-3 text-sm">
-                <Link href="/products" className="bg-white text-nav px-4 py-2 rounded-lg font-medium hover:bg-slate-100">
-                  Shop all rakhis
-                </Link>
                 <a
                   href={whatsappChatUrl("Hi UsaRakhi, I want to send rakhi to the USA.")}
                   target="_blank"
@@ -106,11 +100,8 @@ export function HomeSeoSection() {
         </div>
 
         <section className="mt-12 pt-10 border-t border-slate-200">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="mb-6">
             <h3 className="text-xl font-semibold text-primary">Frequently Asked Questions</h3>
-            <Link href="/faq" className="text-sm text-nav font-semibold hover:underline">
-              View all FAQs →
-            </Link>
           </div>
           <div className="grid items-start md:grid-cols-2 gap-6">
             {faqs.map((faq) => (

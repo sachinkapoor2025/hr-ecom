@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import type { CategoryRichContent, CategoryRichSection } from "@/lib/content/category-rich-content";
-import { categoryInlineLinks, normalizeHref } from "@/lib/contextual-links";
+import { categoryInlineLinks } from "@/lib/contextual-links";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { whatsappChatUrl } from "@/lib/site";
 
@@ -103,20 +103,6 @@ export function CategoryContentSection({ content, categoryName }: Props) {
   ].join("\n");
   const inlineLinks = categoryInlineLinks(content.slug, articleText);
   const budget = createInlineLinkBudget(4);
-  const usedHrefs = new Set(inlineLinks.map((link) => normalizeHref(link.href)));
-  const usedAnchors = new Set(inlineLinks.map((link) => link.phrase.toLowerCase()));
-  const sidebarRoom = Math.max(0, 4 - inlineLinks.length);
-  const sidebarHrefs = new Set<string>();
-  for (const cat of content.relatedCategories) {
-    if (sidebarHrefs.size >= sidebarRoom) break;
-    const href = normalizeHref(cat.href);
-    const anchor = cat.label.toLowerCase();
-    if (usedHrefs.has(href) || usedAnchors.has(anchor)) continue;
-    if (href === "/contact") continue;
-    usedHrefs.add(href);
-    usedAnchors.add(anchor);
-    sidebarHrefs.add(cat.href);
-  }
   const supportHeading = content.support?.heading ?? `Need help choosing ${categoryName}?`;
   const supportBody =
     content.support?.body ??
@@ -257,13 +243,7 @@ export function CategoryContentSection({ content, categoryName }: Props) {
           <ul className="space-y-3 text-sm">
             {content.relatedCategories.map((cat) => (
               <li key={cat.href}>
-                {sidebarHrefs.has(cat.href) ? (
-                  <Link href={cat.href} className="font-medium text-nav hover:underline">
-                    {cat.label}
-                  </Link>
-                ) : (
-                  <span className="font-medium text-primary">{cat.label}</span>
-                )}
+                <span className="font-medium text-primary">{cat.label}</span>
                 <p className="text-slate-500 mt-0.5">
                   <RichText text={cat.text} links={inlineLinks} budget={budget} />
                 </p>
