@@ -26,7 +26,7 @@ import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
 import { RecipientAddressFields } from "@/components/RecipientAddressFields";
 import { formatPreferredDelivery, loadDeliverySelection } from "@/lib/delivery-selection";
 import { getBlossompotProduct } from "@/lib/blossompot-catalog";
-import { isAcceptedPreferredDeliveryDate, type CartItem } from "@hr-ecom/shared";
+import { isAcceptedPreferredDeliveryDate, preferredDeliveryDateError, type CartItem } from "@hr-ecom/shared";
 import { loadWelcomeCoupon } from "@/lib/welcome-coupon";
 import {
   emptyShippingAddress,
@@ -697,6 +697,11 @@ function CheckoutPageInner() {
 
       const unitsError = validateDeliveryUnits(deliveryUnits, payload);
       if (unitsError) throw new Error(unitsError);
+      const deliveryDate = preferredCheckoutDate(cart?.items ?? []);
+      if (deliveryDate) {
+        const dateError = preferredDeliveryDateError(deliveryDate);
+        if (dateError) throw new Error(dateError);
+      }
 
       const shipments = buildCheckoutShipmentsFromUnits(deliveryUnits, payload);
 
@@ -728,9 +733,7 @@ function CheckoutPageInner() {
           attribution: getAttributionSnapshotForCheckout(),
           ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
           shippingOption: "standard",
-          ...(preferredCheckoutDate(cart?.items ?? [])
-            ? { preferredDeliveryDate: preferredCheckoutDate(cart?.items ?? []) }
-            : {}),
+          ...(deliveryDate ? { preferredDeliveryDate: deliveryDate } : {}),
         }),
       });
 

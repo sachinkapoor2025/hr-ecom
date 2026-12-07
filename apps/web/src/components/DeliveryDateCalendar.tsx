@@ -237,7 +237,7 @@ export function DeliveryDateCalendar({
                         ? `${formatPreferredDelivery(cell.ymd)}. ${cell.reason}`
                         : formatPreferredDelivery(cell.ymd)
                     }
-                    onClick={() => choose(cell.ymd, true)}
+                    onClick={() => choose(cell.ymd, false)}
                     className={`h-9 rounded-md text-sm ${
                       selected === cell.ymd
                         ? "bg-nav font-semibold text-white"
@@ -255,6 +255,21 @@ export function DeliveryDateCalendar({
             </div>
             <p className="mt-3 text-center text-xs text-slate-500">Saturday and Sunday are unavailable.</p>
             </div>
+            </div>
+            <div className="mt-4 flex shrink-0 flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-end">
+              <p className="text-sm text-slate-600 sm:mr-auto">
+                {selected
+                  ? `${formatPreferredDelivery(selected)} · ${deliveryDateShippingLabel(method)} · ${chargeLabel(method)}`
+                  : "Select a delivery date"}
+              </p>
+              <button
+                type="button"
+                disabled={!selected}
+                onClick={() => setOpen(false)}
+                className="rounded-lg bg-nav px-5 py-2.5 text-sm font-semibold text-white hover:bg-nav/90 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Done
+              </button>
             </div>
           </div>
         </div>

@@ -961,8 +961,14 @@ export default function AdminOrderDetailPage() {
             <p className="text-slate-600 mt-1">Shipping: {shippingStatusLabel(order.status)}</p>
             {(order.shippingServiceName || order.shippingServiceCode) && (
               <p className="text-slate-600 mt-1">
-                USPS service: {order.shippingServiceName ?? order.shippingServiceCode}
-                {order.shippingServiceCode && order.shippingServiceName ? (
+                {order.shippingServiceName?.includes("delivery") ||
+                order.shippingServiceName === "Scheduled delivery"
+                  ? "Delivery"
+                  : "USPS service"}
+                : {order.shippingServiceName ?? order.shippingServiceCode}
+                {order.shippingServiceCode &&
+                order.shippingServiceName &&
+                !order.shippingServiceName.toLowerCase().includes("delivery") ? (
                   <span className="text-slate-400"> ({order.shippingServiceCode})</span>
                 ) : null}
               </p>

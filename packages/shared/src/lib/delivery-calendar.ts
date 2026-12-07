@@ -232,10 +232,12 @@ export function deliveryDateBlockReason(
   const today = deliveryCalendarToday(now);
   const max = deliveryCalendarMaxDate(now);
   if (isDeliveryDateTier(method)) {
-    const first = earliestDeliveryYmd("next_day", now);
-    if (ymd < today || ymd < first || ymd > max) return "Outside the delivery window";
+    if (ymd < today) return "Choose a delivery date from today onward";
+    if (ymd === today) return "Same-day delivery is not available";
     if (isDeliveryWeekend(ymd)) return "No delivery on Saturday or Sunday";
     if (isUsDeliveryHoliday(ymd)) return "No delivery on this U.S. holiday";
+    const tier = deliveryDateShippingTier(ymd, now);
+    if (tier === "later") return "Choose next-day, 3-day, or 5-day delivery";
     return null;
   }
   const earliest = earliestDeliveryYmd(method, now);
@@ -259,7 +261,26 @@ export function isSelectableDeliveryDate(
   return deliveryDateBlockReason(ymd, method, now) === null;
 }
 
-/** A saved date is kept when it fits any method the store actually offers. */
+/**
+ * Next-day, within-3-days, or within-5-days date, measured from today.
+ * Weekends, U.S. holidays, past dates, and dates outside those windows are excluded.
+ */
+export function acceptedStorefrontDeliveryTier(ymd: string, now = new Date()): DeliveryDateTier | null {
+  if (deliveryDateBlockReason(ymd, "next_day", now)) return null;
+  const tier = deliveryDateShippingTier(ymd, now);
+  return tier === "later" ? null : tier;
+}
+
+/** Why a checkout delivery date cannot be used. Null means Razorpay can proceed. */
+export function preferredDeliveryDateError(ymd: string, now = new Date()): string | null {
+  if (isAcceptedPreferredDeliveryDate(ymd, now)) return null;
+  return deliveryDateBlockReason(ymd, "next_day", now) ?? "That delivery date is not available";
+}
+
+/** A saved date is kept when it is one of the three delivery windows, or the exact cake delivery day. */
 export function isAcceptedPreferredDeliveryDate(ymd: string, now = new Date()): boolean {
-  return DELIVERY_DATE_METHODS.some((method) => isSelectableDeliveryDate(ymd, method, now));
+  if (acceptedStorefrontDeliveryTier(ymd, now)) return true;
+  return (["cake_next_day", "cake_second_day", "cake_saturday_next_day"] as const).some(
+    (method) => ymd === earliestDeliveryYmd(method, now) && isSelectableDeliveryDate(ymd, method, now)
+  );
 }
