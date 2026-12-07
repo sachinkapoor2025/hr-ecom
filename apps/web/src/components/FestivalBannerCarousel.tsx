@@ -80,6 +80,7 @@ export function FestivalBannerCarousel({ banners }: { banners: readonly Festival
           alt={banner.imageAlt}
           fill
           priority={index === 0}
+          quality={70}
           className="object-cover object-[center_38%]"
           sizes="100vw"
         />

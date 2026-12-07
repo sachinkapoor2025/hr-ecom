@@ -24,7 +24,11 @@ export function HomeProductTypeSection({
   if (visible.length === 0) return null;
 
   return (
-    <section id={id} className={`${embedded ? "py-8" : "max-w-7xl mx-auto px-4 py-8"}`} aria-labelledby={`${id}-heading`}>
+    <section
+      id={id}
+      className={`${embedded ? "py-8" : "max-w-7xl mx-auto px-4 py-8"} [content-visibility:auto] [contain-intrinsic-size:auto_640px]`}
+      aria-labelledby={`${id}-heading`}
+    >
       <div className="mb-5 flex items-end justify-between gap-4">
         <h1 id={`${id}-heading`} className="font-serif text-2xl font-bold text-[#183a68] sm:text-3xl">
           {title}

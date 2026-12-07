@@ -2,8 +2,7 @@ import { GiftTypeCatalog, giftTypeMetadata } from "@/components/GiftTypeCatalog"
 import { sendChristmasFromIndiaCopy } from "@/lib/content/gift-type-pages";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata = giftTypeMetadata({
   title: "Send Christmas Gifts from India",

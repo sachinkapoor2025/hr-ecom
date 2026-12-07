@@ -30,8 +30,11 @@ import {
 const PRODUCT_MEMORY_TTL_MS = 60 * 60 * 1000; // 1 hour
 const productMemoryCache = new Map<string, { product: Product; at: number }>();
 
-/** Same cache policy for listing + PDP — never serve a stale Next Data Cache price. */
-const FRESH_PRODUCT_FETCH = { revalidate: false as const };
+/**
+ * One-minute product cache. A year-long ISR cache served old prices; no-store
+ * made every mobile visit wait on the API. Sixty seconds stays current.
+ */
+const FRESH_PRODUCT_FETCH = { revalidate: 60 as const };
 
 /** Rows zeroed by the season pause or a bulk inventory clear sell again at the restock quantity. */
 function withRecordedRakhiStock(product: Product): Product {

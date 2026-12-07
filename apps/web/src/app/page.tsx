@@ -35,9 +35,8 @@ function homeSectionTitle(title: string): string {
   return title.endsWith(" to USA") ? title : `${title} to USA`;
 }
 
-/** Same as PDP: always render from live product API so listing prices cannot drift. */
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+/** Cache the public homepage for a minute so phones are not waiting on a full render. */
+export const revalidate = 60;
 
 export default async function HomePage() {
   let products: Product[] = [];

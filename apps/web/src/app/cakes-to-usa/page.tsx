@@ -1,8 +1,7 @@
 import { GiftTypeCatalog, giftTypeMetadata, giftTypeProducts } from "@/components/GiftTypeCatalog";
 import { cakesPageCopy } from "@/lib/content/gift-type-pages";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 60;
 
 export const metadata = giftTypeMetadata({
   title: "Send Cake to USA from India | Cake Delivery USA | UsaRakhi",
