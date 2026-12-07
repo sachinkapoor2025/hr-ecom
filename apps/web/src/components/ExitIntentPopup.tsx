@@ -270,8 +270,8 @@ export function ExitIntentPopup() {
       role="dialog"
       aria-label="Discount of the Day"
     >
-      <div className="flex min-h-full items-start justify-center px-3 pb-4 pt-24 sm:px-4 sm:pt-28">
-      <div className="relative my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5">
+      <div className="flex min-h-full items-start justify-center px-3 py-3 sm:px-4 sm:py-4">
+      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5">
         <ConfettiBurst active={celebrating} burstKey={burstKey} />
 
         <div className="relative bg-primary px-5 pb-4 pt-5 pr-14 text-white">
