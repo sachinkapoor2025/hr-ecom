@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cityNavHref, site, usCityLinks } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata, canonical } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import {
@@ -14,10 +15,9 @@ import {
 } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Shipping Policy — Flowers, Cakes, and Gift Delivery in the USA",
-  description:
-    "UsaRakhi shipping policy for flowers, cakes, hampers, and festive gifts. See processing time, delivery estimates, and the shipping charge for each product type.",
+  ...sheetPage("/shipping"),
   path: "/shipping",
+  absoluteTitle: true,
 });
 
 const hamperRates = [

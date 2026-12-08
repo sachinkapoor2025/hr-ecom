@@ -8,9 +8,10 @@ import { faqsForProduct } from "@/lib/content/product-faqs";
 import { resolveImageUrl } from "@/lib/images";
 import { loadProduct, loadRelatedProducts, getStaticProductSlugs } from "@/lib/product-loader";
 import { api } from "@/lib/api";
-import { categoryHref } from "@/lib/category-urls";
+import { shopCategoryHref } from "@/lib/category-urls";
 import { getCategoryPageSeo } from "@/lib/content/category-seo";
 import { isFestiveCategorySlug, type Product } from "@hr-ecom/shared";
+import { sheetProductSeo } from "@/lib/content/seo-sheet";
 import { categoryMetaKeywords } from "@/lib/content/seo-catalog";
 
 const CATEGORY_LANDING: Record<string, { href: string; label: string }> = {
@@ -77,18 +78,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await loadProduct(slug);
   if (!p) return { title: "Product" };
 
+  const sheet = sheetProductSeo(p.name);
   const savedTitle = p.seoTitle?.trim();
-  const title = savedTitle && p.name && savedTitle.startsWith(p.name) ? savedTitle : p.name;
+  const title = sheet?.title ?? (savedTitle && savedTitle.startsWith(p.name) ? savedTitle : p.name);
 
   return productPageMetadata({
     title,
-    seoDescription: p.seoDescription,
-    description: p.description,
+    seoDescription: sheet?.description ?? p.seoDescription,
+    description: sheet?.description ?? p.description,
     path: `/products/${slug}`,
     price: p.price,
     currency: p.currency,
     ogImage: resolveImageUrl(p.images?.[0]),
-    keywords: productSearchKeywords(p),
+    keywords: sheet?.keywords ?? productSearchKeywords(p),
+    absoluteTitle: Boolean(sheet),
   });
 }
 
@@ -104,7 +107,7 @@ export default async function ProductPage({ params }: Props) {
   const crumbs = [
     { label: "Home", href: "/" },
     { label: "Shop", href: "/products" },
-    { label: categoryLabel, href: landing?.href ?? categoryHref(product.categorySlug) },
+    { label: categoryLabel, href: landing?.href ?? shopCategoryHref(product.categorySlug) },
     { label: product.name },
   ];
 

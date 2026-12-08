@@ -22,6 +22,7 @@ import {
 import { loadStorefrontSections, type StorefrontSection } from "@/lib/storefront-sections";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, serviceAreaJsonLd } from "@/lib/seo";
 import { buildLocationContent } from "@/components/SeoLocationLanding";
+import { seoSheetCities } from "@/lib/content/seo-sheet";
 import { christmasKeywords, christmasMeta } from "@/lib/content/location-christmas";
 import { site } from "@/lib/site";
 
@@ -57,6 +58,14 @@ const specifiedLocationSeo: Record<string, { title: string; description: string 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = locationPublicPath(slug);
+  const sheetCity = seoSheetCities[slug];
+  if (sheetCity) {
+    return pageMetadata({
+      ...sheetCity,
+      path,
+      absoluteTitle: true,
+    });
+  }
   const specified = specifiedLocationSeo[slug];
   if (specified) {
     const location = getSeoLocation(slug);

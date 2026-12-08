@@ -1,6 +1,5 @@
 import {
   addressFingerprint,
-  DEFAULT_SENDER_MESSAGE,
   cartLineUnitTotal,
   EMAIL_ADDRESS_MESSAGE,
   isValidEmailAddress,
@@ -66,8 +65,10 @@ function withSender(
     ...address,
     country: "US",
     senderName: (primary.senderName ?? "").trim() || "Sender",
-    senderMessage: (primary.senderMessage ?? "").trim() || DEFAULT_SENDER_MESSAGE,
-    giftMessageOccasion: primary.giftMessageOccasion ?? "christmas",
+    senderMessage: (primary.senderMessage ?? "").trim(),
+    giftMessageOccasion: (primary.senderMessage ?? "").trim()
+      ? (primary.giftMessageOccasion ?? "custom")
+      : "custom",
   };
 }
 

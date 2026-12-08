@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
+import { sheetPage } from "@/lib/content/seo-sheet";
+import { shopCategoryHref } from "@/lib/category-urls";
 import { site } from "@/lib/site";
+import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { aboutPageJsonLd, pageMetadata } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "About UsaRakhi — Send Flowers, Cakes, and Gift Hampers to the USA",
-    description:
-      "UsaRakhi helps you send flowers, cakes, gift hampers, chocolates, and festive gifts to family and friends across the USA. Order online and we deliver inside the United States.",
+    ...sheetPage("/about"),
     path: "/about",
+    absoluteTitle: true,
   });
 }
 
@@ -61,11 +63,14 @@ export default function AboutPage() {
             and other sweet gifts, where those products are available
           </li>
           <li>
-            <Link href="/raksha-bandhan" className="text-nav hover:underline">
+            <Link
+              href={isRakhiContentHidden() ? "/products" : "/raksha-bandhan"}
+              className="text-nav hover:underline"
+            >
               Rakhi
             </Link>{" "}
             for Raksha Bandhan, including{" "}
-            <Link href="/bhaiya-bhabhi-rakhi-to-usa" className="text-nav hover:underline">
+            <Link href={shopCategoryHref("bhaiya-bhabhi-rakhi")} className="text-nav hover:underline">
               Bhaiya-Bhabhi Rakhi
             </Link>{" "}
             sets

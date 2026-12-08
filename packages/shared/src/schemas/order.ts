@@ -62,7 +62,7 @@ export function inferGiftMessageOccasion(message: string | undefined | null): Gi
   for (const key of ["christmas", "new-year", "valentines"] as const) {
     if (trimmed === GIFT_MESSAGE_PRESETS[key]) return key;
   }
-  return trimmed ? "custom" : "christmas";
+  return "custom";
 }
 
 export const DEFAULT_SENDER_MESSAGE = GIFT_MESSAGE_PRESETS.christmas;
@@ -74,11 +74,14 @@ export const checkoutShippingAddressSchema = shippingAddressSchema.extend({
     .trim()
     .min(1, "Sender name is required")
     .max(80, "Sender name is too long"),
-  senderMessage: z
-    .string()
-    .trim()
-    .min(10, "Please write a short festive message")
-    .max(500, "Message is too long (max 500 characters)"),
+  senderMessage: z.preprocess(
+    (value) => {
+      if (typeof value !== "string") return value;
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : undefined;
+    },
+    z.string().max(500, "Message is too long (max 500 characters)").optional()
+  ),
 });
 
 /** Line assignment for a checkout shipment (must partition the cart). */

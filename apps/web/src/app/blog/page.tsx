@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BlogCoverImage } from "@/components/BlogCoverImage";
 import { loadBlogPostsWithImages } from "@/lib/blog-images";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
@@ -10,10 +11,9 @@ export const revalidate = 60;
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "Christmas Gift Guides — Send Christmas Gifts to the USA",
-    description:
-      "Guides for sending Christmas gifts to the USA: Christmas flowers, Christmas cakes, Christmas hampers, and when to order.",
+    ...sheetPage("/blog"),
     path: "/blog",
+    absoluteTitle: true,
   });
 }
 

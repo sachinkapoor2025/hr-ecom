@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { pageMetadata } from "@/lib/seo";
 import { loadProducts, loadProductsByCategory } from "@/lib/product-loader";
 import type { Product, Category } from "@hr-ecom/shared";
-import { categoryHref } from "@/lib/category-urls";
+import { categoryHref, shopCategoryHref } from "@/lib/category-urls";
 import { festiveCategoryOrder, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
 
 /** Match PDP: no ISR HTML with stale product prices. */
@@ -180,7 +180,7 @@ export default async function ProductsPage({ searchParams }: Props) {
           {shopCategories.map((c) => (
             <Link
               key={c.slug}
-              href={categoryHref(c.slug)}
+              href={shopCategoryHref(c.slug)}
               className={`px-3 py-1 rounded-full text-sm border ${category === c.slug ? "bg-nav text-white border-nav" : "border-slate-300 hover:border-nav"}`}
             >
               {c.name}
@@ -198,7 +198,7 @@ export default async function ProductsPage({ searchParams }: Props) {
               <section key={section.slug}>
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-bold text-primary capitalize">{section.name}</h2>
-                  <Link href={categoryHref(section.slug)} className="text-nav font-semibold text-sm hover:underline">
+                  <Link href={shopCategoryHref(section.slug)} className="text-nav font-semibold text-sm hover:underline">
                     View All →
                   </Link>
                 </div>

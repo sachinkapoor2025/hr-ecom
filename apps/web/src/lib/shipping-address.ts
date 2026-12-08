@@ -1,5 +1,9 @@
-import type { ShippingAddress } from "@hr-ecom/shared";
-import { DEFAULT_SENDER_MESSAGE } from "@hr-ecom/shared";
+import {
+  DEFAULT_SENDER_MESSAGE,
+  inferGiftMessageOccasion,
+  type GiftMessageOccasion,
+  type ShippingAddress,
+} from "@hr-ecom/shared";
 
 const STORAGE_KEY = "hr_ecom_saved_addresses";
 
@@ -63,6 +67,21 @@ export const US_STATES: { code: string; name: string }[] = [
   { code: "WY", name: "Wyoming" },
 ];
 
+/** Drop the old automatic Christmas note. A message the customer wrote is kept. */
+export function checkoutSenderMessage(
+  message: string | undefined | null,
+  occasion?: GiftMessageOccasion | null
+): { senderMessage: string; giftMessageOccasion: GiftMessageOccasion } {
+  const trimmed = message?.trim() ?? "";
+  if (!trimmed || trimmed === DEFAULT_SENDER_MESSAGE) {
+    return { senderMessage: "", giftMessageOccasion: "custom" };
+  }
+  return {
+    senderMessage: trimmed,
+    giftMessageOccasion: occasion ?? inferGiftMessageOccasion(trimmed),
+  };
+}
+
 export function emptyShippingAddress(): ShippingAddress {
   return {
     name: "",
@@ -75,8 +94,8 @@ export function emptyShippingAddress(): ShippingAddress {
     phone: "",
     email: "",
     senderName: "",
-    senderMessage: DEFAULT_SENDER_MESSAGE,
-    giftMessageOccasion: "christmas",
+    senderMessage: "",
+    giftMessageOccasion: "custom",
   };
 }
 

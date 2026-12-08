@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Privacy Policy",
-  description: `How ${site.name} collects, uses, and protects your information when you shop for Diwali and Bhai Dooj gifts delivered in the USA.`,
+  ...sheetPage("/privacy"),
   path: "/privacy",
+  absoluteTitle: true,
 });
 
 export default function PrivacyPage() {

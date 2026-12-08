@@ -1,5 +1,5 @@
 import type { Product } from "@hr-ecom/shared";
-import { categoryHref } from "@/lib/category-urls";
+import { shopCategoryHref } from "@/lib/category-urls";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadPicturedOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { productHasListingImage } from "@/lib/product-listing";
@@ -76,7 +76,7 @@ export async function loadStorefrontSections(): Promise<StorefrontSection[]> {
     ...rakhiGroups.map((group) => ({
       id: `home-${group.slug}`,
       title: RAKHI_CATEGORY_LABELS[group.slug],
-      href: categoryHref(group.slug),
+      href: shopCategoryHref(group.slug),
       products: pictured(group.products),
     })),
   ];

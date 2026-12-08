@@ -719,7 +719,7 @@ export const categoryRichContent: Record<string, CategoryRichContent> = {
       },
       {
         q: "Where can I learn more about choosing a Rakhi hamper?",
-        a: "Read our guide: Rakhi Hamper Gift Box USA — sweets, dry fruits, and designer rakhi tips at /blog/rakhi-hamper-gift-box-usa.",
+        a: "Open a hamper in this category. The product page lists the rakhi, sweets, and dry fruits that are packed.",
       },
     ],
     relatedCategories: relatedExcept("rakhi-hampers"),

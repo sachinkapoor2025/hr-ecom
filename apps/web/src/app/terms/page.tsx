@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { trustFacts } from "@/lib/trust";
 import { site } from "@/lib/site";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Terms & Conditions",
-  description: `Terms and conditions for shopping on ${site.name}.com — Diwali and Bhai Dooj gift delivery in the United States.`,
+  ...sheetPage("/terms"),
   path: "/terms",
+  absoluteTitle: true,
 });
 
 export default function TermsPage() {

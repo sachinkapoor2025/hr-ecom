@@ -3,17 +3,15 @@ import Link from "next/link";
 import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { publicFaqs, site } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export function generateMetadata(): Metadata {
-  const hidden = isRakhiContentHidden();
   return pageMetadata({
-    title: hidden ? "FAQ — Diwali and Bhai Dooj Gifts USA" : "FAQ — Send Rakhi to USA",
-    description: hidden
-      ? "Frequently asked questions about Diwali and Bhai Dooj gift delivery in the USA, shipping time, and ordering from India."
-      : "Frequently asked questions about sending Rakhi to USA: delivery time, ordering from India, chocolates, Bhaiya Bhabhi sets, and Raksha Bandhan shipping.",
+    ...sheetPage("/faq"),
     path: "/faq",
+    absoluteTitle: true,
   });
 }
 

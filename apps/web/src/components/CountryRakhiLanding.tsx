@@ -4,7 +4,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import type { ProductSort } from "@/components/ProductSortBar";
 import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { categoryHref } from "@/lib/category-urls";
+import { shopCategoryHref } from "@/lib/category-urls";
 import type { CountryRakhiPage } from "@/lib/content/country-rakhi-pages";
 import { site, whatsappChatUrl } from "@/lib/site";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo";
@@ -91,7 +91,7 @@ export function CountryRakhiLanding({
                 Shop Rakhi collection
               </a>
               <Link
-                href={categoryHref("rakhi-combo")}
+                href={shopCategoryHref("rakhi-combo")}
                 className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-primary hover:border-nav"
               >
                 Rakhi Combos
@@ -224,7 +224,7 @@ export function CountryRakhiLanding({
           ).map(([slug, label]) => (
             <Link
               key={slug}
-              href={categoryHref(slug)}
+              href={shopCategoryHref(slug)}
               className="rounded-full border border-slate-200 bg-white px-4 py-2 hover:border-nav text-slate-700"
             >
               {label}
