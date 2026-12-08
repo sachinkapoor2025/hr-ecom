@@ -69,7 +69,7 @@ export default function AboutPage() {
             — pay in INR or USD. The parcel still ships inside the United States
           </li>
           <li>
-            <Link href="/combos" className="text-nav hover:underline">
+            <Link href="/combo-to-usa" className="text-nav hover:underline">
               Gift combos
             </Link>{" "}
             that pair flowers, cakes, and hampers

@@ -72,7 +72,7 @@ export const navItems = [
   { label: "Christmas", href: "/christmas-gifts-to-usa" },
   { label: "New Year", href: "/new-year-gifts-to-usa" },
   { label: "Valentine's", href: "/valentines-day-gifts-to-usa" },
-  { label: "Combos", href: "/combos" },
+  { label: "Combos", href: "/combo-to-usa" },
 ] as const;
 
 /** Nav / footer location links. Optional `href` + `menuLabel` for country landings (not US city pages). */

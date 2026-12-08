@@ -32,7 +32,7 @@ const LANDING_HREF: Record<string, string> = {
   "orange-county-flowers": "/flower-to-usa",
   "orange-county-cakes": "/cakes-to-usa",
   "orange-county-hampers": "/hampers-to-usa",
-  "gift-combos": "/combos",
+  "gift-combos": "/combo-to-usa",
 };
 
 /** Storefront path for a category API slug, e.g. `/single-rakhi-to-usa`. */

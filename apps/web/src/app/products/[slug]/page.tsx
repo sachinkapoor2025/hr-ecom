@@ -18,7 +18,7 @@ const CATEGORY_LANDING: Record<string, { href: string; label: string }> = {
   "orange-county-flowers": { href: "/flower-to-usa", label: "Flowers" },
   "orange-county-cakes": { href: "/cakes-to-usa", label: "Cakes" },
   "orange-county-hampers": { href: "/hampers-to-usa", label: "Hampers" },
-  "gift-combos": { href: "/combos", label: "Combo Products" },
+  "gift-combos": { href: "/combo-to-usa", label: "Combo Products" },
 };
 
 function categoryBreadcrumbLabel(categorySlug: string): string {

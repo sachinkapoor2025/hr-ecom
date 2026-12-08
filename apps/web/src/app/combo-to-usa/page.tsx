@@ -7,8 +7,8 @@ import { sheetPage } from "@/lib/content/seo-sheet";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  ...sheetPage("/combos"),
-  path: "/combos",
+  ...sheetPage("/combo-to-usa"),
+  path: "/combo-to-usa",
   absoluteTitle: true,
 });
 
@@ -23,7 +23,7 @@ export default function CombosPage() {
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Shop", path: "/products" },
-            { name: "Combo Products", path: "/combos" },
+            { name: "Combo Products", path: "/combo-to-usa" },
           ]),
         ]}
       />

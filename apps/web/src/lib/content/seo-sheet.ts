@@ -24,7 +24,7 @@ export const seoSheetPages: Record<string, SheetMeta> = {
     "description": "Send thoughtful gift hampers to USA from India and worldwide. Explore chocolate hampers, gourmet gift baskets and festive gifts for your loved ones.",
     "keywords": "gift hampers to USA"
   },
-  "/combos": {
+  "/combo-to-usa": {
     "title": "Send Gift Combos to USA | Flowers, Cakes & Gifts",
     "description": "Surprise your loved ones with beautiful gift combos delivered across the USA. Explore flowers with cakes, chocolates and special gift combinations.",
     "keywords": "gift combos to USA"

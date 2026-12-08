@@ -62,7 +62,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
     ],
     links: [
       { href: shopCategoryHref("rakhi-combo"), label: "Rakhi combo category" },
-      { href: "/combos", label: "Gift combos" },
+      { href: "/combo-to-usa", label: "Gift combos" },
     ],
   },
   "rakhi-with-dryfruits": {

@@ -32,7 +32,7 @@ function orderingReply(): string {
 }
 
 function comboReply(): string {
-  return `Three combo gifts are on the site:\n- Flower & Cake\n- Cake & Hamper\n- Flower & Hamper\n\nEach combo has its own product page, photo, and price. The price is the sum of the two gifts named in that description.\n\n[Combo products](${siteUrl}/combos)`;
+  return `Three combo gifts are on the site:\n- Flower & Cake\n- Cake & Hamper\n- Flower & Hamper\n\nEach combo has its own product page, photo, and price. The price is the sum of the two gifts named in that description.\n\n[Combo products](${siteUrl}/combo-to-usa)`;
 }
 
 function paymentReply(): string {

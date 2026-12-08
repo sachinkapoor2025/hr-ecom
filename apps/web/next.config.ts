@@ -50,6 +50,8 @@ const nextConfig: NextConfig = {
       { source: "/cakes/", destination: "/cakes-to-usa", statusCode: 301 },
       { source: "/hampers", destination: "/hampers-to-usa", statusCode: 301 },
       { source: "/hampers/", destination: "/hampers-to-usa", statusCode: 301 },
+      { source: "/combos", destination: "/combo-to-usa", statusCode: 301 },
+      { source: "/combos/", destination: "/combo-to-usa", statusCode: 301 },
       { source: "/about-us", destination: "/about", statusCode: 301 },
       { source: "/about-us/", destination: "/about", statusCode: 301 },
       { source: "/contact-us", destination: "/contact", statusCode: 301 },

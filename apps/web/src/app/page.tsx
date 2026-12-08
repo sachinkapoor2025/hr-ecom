@@ -146,7 +146,7 @@ export default async function HomePage() {
       <HomeProductTypeSection
         id="home-combos"
         title="Combo Products"
-        href="/combos"
+        href="/combo-to-usa"
         products={blossompotProductsByCategory("gift-combos")}
         showViewAll
       />
