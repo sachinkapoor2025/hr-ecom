@@ -37,25 +37,30 @@ export const sendChristmasFromIndiaCopy: GiftTypePageCopy = {
   breadcrumb: "Send Christmas Gifts from India",
   h1: "Send Christmas Gifts from India",
   paragraphs: [
-    "Order Christmas gifts from India for a family address in the United States. The cards above are the Christmas flowers, cakes, and hampers in the current catalog. The photo, name, and price match the product page.",
-    "Enter the US street, city, state, and ZIP at checkout. Pay in INR or USD. The gift is packed in the United States and shipped inside the country.",
+    "Christmas is the season when distance feels the longest. If your family is celebrating in the United States and you are in India, a gift at the door lets them know you are thinking of them. Choose a Christmas flower or a holiday hamper, enter the US address, and we pack it in the United States and ship it as a domestic parcel.",
+    "Festive flowers currently listed include Christmas Cottage Charm, Crimson Christmas, and Peppermint Striped Stargazer Lilies. Holiday hampers include Merry Strawberry Chocolate Box, The Holiday Dessert Tower, The Holiday Sweet Collection, The Christmas Cozy Treats Basket, and Christmas Treat Delight - 15 Pieces. A cake can go in the same cart.",
   ],
   sections: [
     {
       heading: "How an order from India works",
       paragraphs: [
-        "Choose a gift, add it to the cart, and open checkout. The delivery address is the United States address where the gift should arrive. Shipping choices and charges are shown there before you pay.",
+        "Add the gift to the cart, enter the recipient's street address, city, state, and ZIP, and pay in INR or USD. Payment is by Razorpay, including UPI, or by USD card through Stripe. The gift does not leave India. It is packed in the United States.",
+        "Flowers and hampers are in transit for about 5 business days after the order leaves our team. Flower arrangements are charged $5 each when that flower rate applies. Cakes use next-business-day, second-business-day, or Saturday delivery. Christmas Day 2026 is Friday, December 25. We do not guarantee a specific calendar date, so order well ahead.",
       ],
     },
   ],
   faqs: [
     {
       q: "Can I pay in INR from India?",
-      a: "Yes. Checkout accepts INR and USD. The gift still ships to the United States address you enter.",
+      a: "Yes. Checkout accepts INR through Razorpay, including UPI, and USD by card. The gift still ships to the United States address you enter.",
     },
     {
       q: "Does the parcel leave India?",
-      a: "No. UsaRakhi packs the order in the United States and sends it as a domestic parcel.",
+      a: "No. UsaRakhi packs the order in the United States and sends it as a domestic parcel. The recipient does not pay customs or import duty.",
+    },
+    {
+      q: "When should I order from India for Christmas?",
+      a: "Christmas Day 2026 is Friday, December 25. Flowers and hampers take about 5 business days. Order several business days ahead, because December is busy for carriers.",
     },
   ],
   related: christmasRelated,

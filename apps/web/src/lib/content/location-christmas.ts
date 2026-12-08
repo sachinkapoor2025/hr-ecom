@@ -68,6 +68,19 @@ export function christmasDelivery(slug: string, place: string, warehouse: boolea
   return { heading, paragraphs: [timing, address] };
 }
 
+/** Named Christmas gifts, matching the Christmas gifts page, written for one place. */
+export function christmasCatalog(place: string): { heading: string; paragraphs: string[] } {
+  return {
+    heading: `Christmas flowers and holiday hampers for ${place}`,
+    paragraphs: [
+      `A Christmas arrangement brings colour to a ${place} table. The festive flowers currently listed include Christmas Cottage Charm, Crimson Christmas, and Peppermint Striped Stargazer Lilies. Open an arrangement before you add it to the cart. The product page lists the flowers and whether a vase is included.`,
+      `A hamper arrives packed and ready for a ${place} household to share. The festive hampers currently listed include Merry Strawberry Chocolate Box, The Holiday Dessert Tower, The Holiday Sweet Collection, The Christmas Cozy Treats Basket, and Christmas Treat Delight - 15 Pieces. Check the product page if anyone has a food allergy.`,
+      `If you also want a dessert, add a cake to the same cart. Each gift keeps its own shipping charge. Flower arrangements are charged $5 each when that flower rate applies. Cakes use next-business-day, second-business-day, or Saturday delivery, and the price of each method is shown with the calendar.`,
+      `You can order from India or from any other country. Enter the ${place} street address, city, state, and ZIP, then pay in USD or INR. Payment is by Razorpay, including UPI, or by USD card through Stripe. The gift is packed in the United States, so there is no international customs shipment for the recipient. Christmas Day 2026 is Friday, December 25. Order well ahead, because a winter storm or a holiday closure can move an arrival past the usual estimate.`,
+    ],
+  };
+}
+
 export function christmasFaqs(slug: string, place: string): { q: string; a: string }[] {
   const fromIndia = pick(slug, 5, [
     `Yes. Place the order on UsaRakhi and enter a ${place} address. The gift is packed in the United States and shipped inside the country.`,
@@ -84,11 +97,19 @@ export function christmasFaqs(slug: string, place: string): { q: string; a: stri
     },
     {
       q: `What Christmas gifts can I send to ${place}?`,
-      a: `The products on this page are the ones available now: Christmas flowers, Christmas cakes, and Christmas hampers. Open a product to read what is packed. We do not list gifts that are not in the current catalogue.`,
+      a: `Christmas flower arrangements such as Christmas Cottage Charm, Crimson Christmas, and Peppermint Striped Stargazer Lilies, plus holiday hampers such as Merry Strawberry Chocolate Box, The Holiday Dessert Tower, The Holiday Sweet Collection, The Christmas Cozy Treats Basket, and Christmas Treat Delight - 15 Pieces. Cakes can be added for a festive meal. The catalog changes, so check this page for what is currently listed.`,
     },
     {
       q: `When should I order Christmas gifts for ${place}?`,
       a: `Christmas Day 2026 is Friday, December 25. Order several business days before the date that matters. A winter delay or a missing apartment number can move the arrival.`,
+    },
+    {
+      q: `Will someone in ${place} pay customs or import duty?`,
+      a: `No. Christmas gifts are packed in the United States and shipped as domestic parcels, so there is no international customs shipment for the recipient.`,
+    },
+    {
+      q: `How much does it cost to ship Christmas gifts to ${place}?`,
+      a: `Flower arrangements are charged $5 each when that flower rate applies. Hampers show their own shipping amount, and some include free shipping. Cake delivery is charged separately at checkout. The cart shows every charge before you pay.`,
     },
   ] as const;
 }

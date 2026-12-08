@@ -51,9 +51,11 @@ export default function ShippingPage() {
       <h1 className="text-3xl font-bold text-primary mb-6">Shipping Policy</h1>
       <div className="space-y-6 text-slate-700 leading-relaxed">
         <p>
-          {site.name} ships flowers, cakes, gourmet hampers, and festive gifts to all 50 United States. Orders are
-          packed in the United States and sent as domestic parcels. Family ordering from India or anywhere else
-          enters a US delivery address at checkout.
+          {site.name} ships Christmas flowers, holiday hampers, celebration cakes, and other gifts to all 50 United
+          States. Orders are packed in the United States and sent as domestic parcels, so the recipient does not
+          clear an international customs shipment. Family ordering from India or anywhere else enters a US delivery
+          address at checkout. Christmas Day 2026 is Friday, December 25. Order several business days ahead, because
+          carriers are busy in December and a winter storm or a holiday closure can move an arrival.
         </p>
 
         <h2 className="text-xl font-bold text-primary">Processing time</h2>

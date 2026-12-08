@@ -105,7 +105,7 @@ const cityPages: CityPageContent[] = [
     "Oakland",
     "Long Beach",
     "Silicon Valley",
-  ], "California has one of the largest Indian-American communities in the USA — perfect for sending gifts to brothers in LA, the Bay Area, or San Diego."),
+  ], "California addresses, from Los Angeles and the Bay Area to San Diego, use the same Christmas flowers, cakes, and holiday hampers as the rest of the USA."),
   stateContent("new-york", "New York", [
     "New York City (Manhattan, Brooklyn, Queens)",
     "Buffalo",

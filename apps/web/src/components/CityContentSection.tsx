@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CityPageContent } from "@/lib/content/city-pages";
+import { christmasCatalog } from "@/lib/content/location-christmas";
 import { locationEditorialLinks } from "@/lib/contextual-links";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site, whatsappChatUrl } from "@/lib/site";
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function CityContentSection({ content }: Props) {
+  const catalog = christmasCatalog(content.label);
   const festivalNote = `Christmas in ${content.label} is easier to share when the gift is already in the house. ${site.name} packs Christmas flowers, cakes, and hampers in the United States and ships them to a ${content.label} address as a domestic parcel. Flowers and hampers take about 5 business days. Cakes use the delivery method chosen at checkout.`;
   const articleText = [...content.intro, ...content.delivery.paragraphs, festivalNote, ...content.faqs.map((faq) => faq.a)].join(
     "\n"
@@ -32,6 +34,15 @@ export function CityContentSection({ content }: Props) {
               </p>
             ))}
           </header>
+
+          <section>
+            <h3 className="text-xl font-semibold text-primary mb-3">{catalog.heading}</h3>
+            {catalog.paragraphs.map((p) => (
+              <p key={p} className="mb-3">
+                {applyInlineLinks(p, editorial.topical, budget)}
+              </p>
+            ))}
+          </section>
 
           <section>
             <h3 className="text-xl font-semibold text-primary mb-3">{content.delivery.heading}</h3>

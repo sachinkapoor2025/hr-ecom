@@ -550,7 +550,8 @@ export function aboutPageJsonLd() {
     "@type": "AboutPage",
     name: `About ${site.name}`,
     url: canonical("/about"),
-    description: publicSiteDescription(),
+    description:
+      "UsaRakhi sends Christmas flowers, holiday hampers, and celebration cakes to United States addresses. Gifts are packed in the United States and shipped as domestic parcels.",
     mainEntity: { "@id": `${siteUrl}/#organization` },
   };
 }

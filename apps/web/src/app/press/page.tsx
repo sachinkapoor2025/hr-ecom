@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { site } from "@/lib/site";
 import { siteUrl } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo";
@@ -9,58 +8,12 @@ import { SiteLogoLink } from "@/components/SiteLogo";
 export function generateMetadata(): Metadata {
   return pageMetadata({
     title: "Press Kit & Media",
-    description: isRakhiContentHidden()
-      ? `Media resources, brand story, and contact information for journalists covering ${site.name} and festive gift delivery in the USA.`
-      : `Media resources, brand story, and contact information for journalists covering ${site.name} and Rakhi delivery to the USA.`,
+    description: `Media resources, brand story, and contact information for journalists covering ${site.name} and Christmas gift delivery in the USA.`,
     path: "/press",
   });
 }
 
 export default function PressPage() {
-  if (isRakhiContentHidden()) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <h1 className="text-3xl font-bold text-primary mb-6">Press Kit</h1>
-        <div className="space-y-8 text-slate-700 leading-relaxed">
-          <p>
-            {site.name} ({siteUrl}) sends Diwali and Bhai Dooj gift hampers across the United States. The store is operated by Divit Global Ventures. Orders ship from within America in 5 business days.
-          </p>
-          <ul className="list-disc pl-5 space-y-2 text-sm">
-            <li>
-              Diwali combos, Bhai Dooj gifts, sweets, dry fruits, chocolates, and pooja sets
-            </li>
-            <li>USA domestic shipping to all 50 states</li>
-            <li>Payments: Razorpay for USD and INR</li>
-            <li>Fulfillment: San Jose, CA area — US domestic delivery</li>
-          </ul>
-          <h2 className="text-xl font-bold text-primary">What journalists can say</h2>
-          <p>
-            {site.name} sells finished Diwali and Bhai Dooj hampers for delivery inside the United States. Shoppers
-            can order from India, the UK, Canada, or elsewhere and pay in INR or USD. The gift is packed as the
-            product page describes — sweets, dry fruits, chocolates, or a pooja item — and ships domestically.
-          </p>
-          <ul className="list-disc pl-5 space-y-2 text-sm">
-            <li>Operator: Divit Global Ventures (DGV)</li>
-            <li>Fulfillment: within the United States, including a California team</li>
-            <li>Standard delivery: 5 business days</li>
-            <li>Payments: Razorpay for USD and INR. Card numbers are not stored on the site.</li>
-            <li>Site: {siteUrl}</li>
-          </ul>
-          <p>
-            Media contact:{" "}
-            <a href={`mailto:${site.supportEmail}`} className="text-nav underline">
-              {site.supportEmail}
-            </a>
-            . For delivery terms, see the shipping page. For brand background, see{" "}
-            <Link href="/about" className="text-nav font-semibold hover:underline">
-              About {site.name}
-            </Link>
-            .
-          </p>
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <h1 className="text-3xl font-bold text-primary mb-6">Press Kit</h1>
@@ -73,21 +26,33 @@ export default function PressPage() {
         <section>
           <h2 className="text-xl font-bold text-primary mb-3">About {site.name}</h2>
           <p>
-            {site.name} ({siteUrl}) is a dedicated online Rakhi store operated by Divit Global Ventures, helping
-            sisters worldwide send premium Rakhis to brothers across all 50 US states. Domestic US fulfillment
-            delivers in 5–7 business days — sisters order from India, UK, Canada, Australia, and worldwide.
+            {site.name} ({siteUrl}) sends Christmas flowers, holiday hampers, and celebration cakes to United
+            States addresses. The store is operated by Divit Global Ventures. A shopper in India or anywhere else
+            places the order online. The gift is packed in the United States and shipped as a domestic parcel, so
+            the recipient does not clear an international customs shipment.
           </p>
         </section>
 
         <section>
           <h2 className="text-xl font-bold text-primary mb-3">Key facts</h2>
           <ul className="list-disc pl-5 space-y-2 text-sm">
-            <li>126+ Rakhi designs across Single, Combo, Kids, Bhaiya Bhabhi, and Lumba categories</li>
-            <li>USA domestic shipping to all 50 states in 5–7 business days</li>
-            <li>Raksha Bandhan 2026: August 28, 2026</li>
-            <li>Payments: Razorpay for USD and INR</li>
-            <li>Fulfillment: San Jose, CA area — US domestic delivery</li>
+            <li>Christmas flowers, Christmas cakes, and holiday hampers that are listed on the website</li>
+            <li>Packed in the United States and delivered to all 50 states</li>
+            <li>Flowers and hampers: about 5 business days in transit. Cakes: the delivery method chosen at checkout</li>
+            <li>Christmas Day 2026: Friday, December 25</li>
+            <li>Payments: Razorpay for USD and INR, including UPI, and Stripe for USD cards. Card numbers are not stored</li>
+            <li>Flower arrangements: $5 each when that flower rate applies. Some hampers include free shipping</li>
           </ul>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold text-primary mb-3">What journalists can say</h2>
+          <p>
+            {site.name} sells Christmas gifts for delivery inside the United States. Shoppers can order from India,
+            the UK, Canada, or elsewhere and pay in INR or USD. The gift is packed as the product page describes —
+            a flower arrangement, a holiday hamper, or a cake — and ships domestically. We do not guarantee a
+            specific calendar date.
+          </p>
         </section>
 
         <section>
@@ -100,15 +65,17 @@ export default function PressPage() {
             <br />
             WhatsApp: {site.whatsappDisplay}
           </p>
-        </section>
-
-        <section>
-          <h2 className="text-xl font-bold text-primary mb-3">Suggested story angles</h2>
-          <ul className="list-disc pl-5 space-y-2 text-sm">
-            <li>First dedicated Rakhi-to-USA e-commerce platform for the NRI diaspora</li>
-            <li>How sisters in India bridge distance for Raksha Bandhan with same-week US delivery</li>
-            <li>Rakhi combos with premium chocolates — modern gifting for NRI families</li>
-          </ul>
+          <p className="mt-3 text-sm">
+            Delivery terms are on the{" "}
+            <Link href="/shipping" className="text-nav underline">
+              shipping page
+            </Link>
+            . The Christmas range is on{" "}
+            <Link href="/christmas-gifts-to-usa" className="text-nav underline">
+              Christmas gifts to USA
+            </Link>
+            .
+          </p>
         </section>
 
         <section>

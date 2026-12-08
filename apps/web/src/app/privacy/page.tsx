@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         </ul>
         <h2 className="text-xl font-bold text-primary">Orders</h2>
         <p>
-          A delivery address is used to ship the Diwali or Bhai Dooj gift and to send order updates. Payment status
+          A delivery address is used to ship the Christmas gift — flowers, a hamper, or a cake — and to send order updates. Payment status
           comes from Razorpay. Full card numbers are not stored on {site.domain}.
         </p>
         <h2 className="text-xl font-bold text-primary">Analytics</h2>
