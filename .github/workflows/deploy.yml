@@ -405,6 +405,50 @@ jobs:
           apply_marketing_env "$DEV_API_FUNCTION"
           apply_marketing_env "$DEV_SES_FUNCTION"
 
+  # One-shot code publish for the live checkout function. The storefront pays
+  # through hr-ecom-api-prod, which still rejects dates after 28 August 2026.
+  # This updates that function's code only. It does not change settings or other functions.
+  publish-prod-api-code:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && contains(github.event.head_commit.message, '[publish prod api]') }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @hr-ecom/shared
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_PROD_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_PROD_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/setup-sam@v3
+      - name: Publish API code to hr-ecom-api-prod
+        working-directory: infrastructure
+        env:
+          PROD_API_FUNCTION: hr-ecom-api-prod
+        run: |
+          set -euo pipefail
+          if [ "$PROD_API_FUNCTION" != "hr-ecom-api-prod" ]; then
+            echo "::error::Refusing to publish any function other than hr-ecom-api-prod."
+            exit 1
+          fi
+          found="$(aws lambda get-function --function-name "$PROD_API_FUNCTION" --query "Configuration.FunctionName" --output text)"
+          if [ "$found" != "hr-ecom-api-prod" ]; then
+            echo "::error::hr-ecom-api-prod was not found."
+            exit 1
+          fi
+          sam build ApiFunction
+          (cd .aws-sam/build/ApiFunction && zip -qr "$RUNNER_TEMP/api-prod.zip" .)
+          aws lambda update-function-code \
+            --function-name "$PROD_API_FUNCTION" \
+            --zip-file "fileb://$RUNNER_TEMP/api-prod.zip" \
+            > "$RUNNER_TEMP/lambda-update.json"
+          aws lambda wait function-updated --function-name "$PROD_API_FUNCTION"
+
   prod-change-set-preflight:
     if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'preflight' }}
     runs-on: ubuntu-latest
