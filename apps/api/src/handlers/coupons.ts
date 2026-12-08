@@ -893,6 +893,7 @@ export async function createAdminAbandonedCoupon(event: APIGatewayProxyEventV2) 
       provider: whatsapp.provider,
       deepLink: whatsapp.deepLink,
       error: whatsapp.error,
+      ...("dailyLimit" in whatsapp && whatsapp.dailyLimit ? { dailyLimit: true } : {}),
     },
   });
 }
