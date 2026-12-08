@@ -14,7 +14,7 @@ UsaRakhi sends flowers, cakes, gift hampers, seasonal gifts, and gift combos to 
 - Flowers: ${siteUrl}/flower-to-usa
 - Cakes: ${siteUrl}/cakes-to-usa
 - Hampers: ${siteUrl}/hampers-to-usa
-- Combo products (Flower & Cake, Cake & Hamper, Flower & Hamper): ${siteUrl}/combos
+- Combo products (Flower & Cake, Cake & Hamper, Flower & Hamper): ${siteUrl}/combo-to-usa
 - Christmas gifts: ${siteUrl}/christmas-gifts-to-usa
 - New Year gifts: ${siteUrl}/new-year-gifts-to-usa
 - Valentine's gifts: ${siteUrl}/valentines-day-gifts-to-usa

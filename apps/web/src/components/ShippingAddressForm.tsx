@@ -308,21 +308,22 @@ export function ShippingAddressForm({
             {selectedOccasion === "custom" && (
               <div className="mt-3">
                 <textarea
+                  id="custom-message"
+                  aria-label="Custom message"
                   value={customDraft}
                   onChange={(e) => {
                     const next = e.target.value.slice(0, GIFT_MESSAGE_MAX_LENGTH);
                     setCustomDraft(next);
                     onChange({ ...value, giftMessageOccasion: "custom", senderMessage: next });
                   }}
-                  required
                   rows={4}
                   maxLength={GIFT_MESSAGE_MAX_LENGTH}
-                  placeholder="Write your gift note — it will appear on the shipping label"
+                  placeholder="Write your personal message here..."
                   className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent text-sm leading-relaxed"
                 />
                 <p className="text-xs text-slate-500 mt-1">
-                  Printed on the shipping label · {GIFT_MESSAGE_MAX_LENGTH - customDraft.length} characters
-                  remaining
+                  Optional. Printed on the shipping label when you write one ·{" "}
+                  {GIFT_MESSAGE_MAX_LENGTH - customDraft.length} characters remaining
                 </p>
               </div>
             )}

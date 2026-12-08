@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { trustFacts } from "@/lib/trust";
 import { site } from "@/lib/site";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Terms & Conditions",
-  description: `Terms and conditions for shopping on ${site.name}.com — Diwali and Bhai Dooj gift delivery in the United States.`,
+  ...sheetPage("/terms"),
   path: "/terms",
+  absoluteTitle: true,
 });
 
 export default function TermsPage() {
@@ -29,7 +30,7 @@ export default function TermsPage() {
 
         <h2 className="text-xl font-bold text-primary">1. Orders &amp; Delivery</h2>
         <p>
-          UsaRakhi delivers Diwali and Bhai Dooj gift combos to addresses within the United States. Estimated delivery time is typically 5–7 business days, depending on the delivery location and other circumstances.
+          UsaRakhi delivers Christmas flowers, holiday hampers, and cakes to addresses within the United States. Flowers and hampers are in transit for about 5 business days after the order leaves our team. Cakes use the delivery method chosen at checkout. We do not guarantee a specific calendar date. Christmas Day 2026 is Friday, December 25.
         </p>
         <p>
           Customers are responsible for providing a complete and accurate US shipping address and valid contact details

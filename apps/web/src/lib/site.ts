@@ -72,7 +72,7 @@ export const navItems = [
   { label: "Christmas", href: "/christmas-gifts-to-usa" },
   { label: "New Year", href: "/new-year-gifts-to-usa" },
   { label: "Valentine's", href: "/valentines-day-gifts-to-usa" },
-  { label: "Combos", href: "/combos" },
+  { label: "Combos", href: "/combo-to-usa" },
 ] as const;
 
 /** Nav / footer location links. Optional `href` + `menuLabel` for country landings (not US city pages). */
@@ -276,7 +276,7 @@ export function publicTestimonials(): PublicTestimonial[] {
 }
 
 export const FESTIVE_SITE_DESCRIPTION =
-  "UsaRakhi.com — Diwali and Bhai Dooj gift hampers delivered across the USA. Sweets, dry fruits, chocolates, and pooja sets shipped domestically within the United States.";
+  "UsaRakhi.com — Christmas flowers, holiday hampers, and cakes delivered across the USA. Packed in the United States and shipped as domestic parcels.";
 
 export function publicSiteDescription(): string {
   return isRakhiContentHidden() ? FESTIVE_SITE_DESCRIPTION : site.description;
@@ -335,35 +335,43 @@ export const faqs = [
 
 export const festivalFaqs = [
   {
-    q: "What can I send for Diwali and Bhai Dooj in the USA?",
-    a: "UsaRakhi lists Diwali gift combos, Bhai Dooj gift boxes, sweet hampers, dry fruit boxes, chocolate combos, and pooja sets. Each product page lists what is packed inside.",
+    q: "Can I send Christmas gifts to the USA from India?",
+    a: "Yes. Place the order on UsaRakhi and enter a United States delivery address. The gift is packed in the United States and shipped inside the country.",
   },
   {
-    q: "How long does USA delivery take?",
-    a: "Standard delivery is 5 business days in transit to all 50 US states. UsaRakhi gifts ship free at $15 or more. Flowers, some hampers, and cakes have their own shipping charge, and cakes use a separate delivery method at checkout. The shipping page lists each rate.",
+    q: "What Christmas gifts can I send to the USA?",
+    a: "You can send Christmas flower arrangements, holiday hampers and treat baskets, along with cakes that suit a festive meal. The catalog changes, so check the Christmas page for what is currently listed.",
   },
   {
-    q: "Can I order from India for a US address?",
-    a: "Yes. Pay in INR or USD with Razorpay (including UPI, cards, and netbanking), or pay in USD with Stripe. Enter the US delivery address at checkout. The gift ships from within the United States.",
+    q: "How long does Christmas gift delivery in the USA take?",
+    a: "Flowers and hampers are in transit for about 5 business days after the order leaves our team. Cakes use the delivery method you choose at checkout. We do not guarantee a specific calendar date.",
   },
   {
-    q: "Who can receive a festive gift?",
-    a: "You can send Diwali and Bhai Dooj gifts to a brother, sister, parent, friend, or any other recipient at a US address. Sender and recipient names are entered at checkout.",
+    q: "When should I order so my gift arrives before Christmas?",
+    a: "Christmas Day 2026 is Friday, December 25. Order several business days before the date that matters, and earlier is better. Carriers are very busy in December, and weather or holiday closures can add time.",
+  },
+  {
+    q: "How much does it cost to ship Christmas gifts?",
+    a: "Flower arrangements are charged $5 each when that flower rate applies. Hampers show their own shipping amount, and some include free shipping. The cart shows every charge before you pay.",
+  },
+  {
+    q: "Can I send Christmas flowers together with a hamper or a cake?",
+    a: "Yes. Add them to the same cart. Each gift keeps its own shipping charge, and the cart adds them together before you pay.",
+  },
+  {
+    q: "Will the recipient have to pay customs or import duty?",
+    a: "No. Gifts are packed in the United States and shipped as domestic parcels, so there is no international customs shipment for the recipient.",
   },
   {
     q: "What payment methods do you accept?",
     a: "Razorpay for USD and INR (cards, UPI, and netbanking), and Stripe for USD card payments. We never store card numbers.",
   },
   {
-    q: "When should I order for Diwali and Bhai Dooj 2026?",
-    a: "Diwali 2026 is 8 November and Bhai Dooj is 10 November. Standard USA delivery is 5 business days after dispatch, so order early enough for the gift to arrive before the celebration. Suggested order-by dates are on the shipping page.",
-  },
-  {
     q: "How do I know what is packed in a hamper?",
-    a: "The product name and the included list on that product page are the contents. Sweets, nuts, chocolate, or pooja items are not added unless that listing includes them.",
+    a: "The product page for each hamper lists the packed items. Check it if anyone has a food allergy.",
   },
 ] as const;
 
 export function publicFaqs() {
-  return isRakhiContentHidden() ? festivalFaqs : faqs;
+  return festivalFaqs;
 }

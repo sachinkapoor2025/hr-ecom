@@ -1,5 +1,5 @@
-import { USARAKHI_MIN_ORDER_USD } from "@hr-ecom/shared";
-import { categoryHref } from "@/lib/category-urls";
+import { isRakhiContentHidden, isRakhiPublicPath, USARAKHI_MIN_ORDER_USD } from "@hr-ecom/shared";
+import { shopCategoryHref } from "@/lib/category-urls";
 
 const freeShippingMinimum = `$${USARAKHI_MIN_ORDER_USD}`;
 
@@ -26,8 +26,8 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "A designer mix when you are not sure which style he will prefer",
     ],
     links: [
-      { href: categoryHref("2-set-rakhi"), label: "Set of 2 Rakhis" },
-      { href: categoryHref("rakhi-combo"), label: "Rakhi with chocolates" },
+      { href: shopCategoryHref("2-set-rakhi"), label: "Set of 2 Rakhis" },
+      { href: shopCategoryHref("rakhi-combo"), label: "Rakhi with chocolates" },
       { href: "/shipping", label: "USA shipping details" },
     ],
   },
@@ -44,8 +44,8 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "A brother’s US street address, city, state, and ZIP are required at checkout",
     ],
     links: [
-      { href: categoryHref("rakhi-hampers"), label: "Rakhi hampers" },
-      { href: "/blog/rakhi-hamper-gift-box-usa", label: "Hamper gift guide" },
+      { href: shopCategoryHref("rakhi-hampers"), label: "Rakhi hampers" },
+      { href: "/hampers-to-usa", label: "Hampers to USA" },
     ],
   },
   "rakhi-with-chocolates": {
@@ -61,8 +61,8 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "Order with enough time for 5–7 business day domestic shipping before Raksha Bandhan",
     ],
     links: [
-      { href: categoryHref("rakhi-combo"), label: "Rakhi combo category" },
-      { href: "/blog/best-rakhi-combo-with-chocolates", label: "Chocolate combo guide" },
+      { href: shopCategoryHref("rakhi-combo"), label: "Rakhi combo category" },
+      { href: "/combo-to-usa", label: "Gift combos" },
     ],
   },
   "rakhi-with-dryfruits": {
@@ -78,7 +78,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "Sisters comparing hamper-style boxes with a clear what’s-included list",
     ],
     links: [
-      { href: categoryHref("rakhi-hampers"), label: "Browse hampers" },
+      { href: shopCategoryHref("rakhi-hampers"), label: "Browse hampers" },
       { href: "/products", label: "All rakhis" },
     ],
   },
@@ -95,7 +95,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "Use the contact form if you need help reading a listing before you pay",
     ],
     links: [
-      { href: categoryHref("single-rakhi"), label: "Single rakhi" },
+      { href: shopCategoryHref("single-rakhi"), label: "Single rakhi" },
       { href: "/contact", label: "Ask about a listing" },
     ],
   },
@@ -112,7 +112,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "Gift sets whose own description uses premium or luxury language",
     ],
     links: [
-      { href: categoryHref("rakhi-hampers"), label: "Hampers" },
+      { href: shopCategoryHref("rakhi-hampers"), label: "Hampers" },
       { href: "/collections/designer-rakhis", label: "Designer rakhis" },
     ],
   },
@@ -129,7 +129,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "A larger festive box — compare hampers and read the included items",
     ],
     links: [
-      { href: categoryHref("single-rakhi"), label: "Single rakhi to USA" },
+      { href: shopCategoryHref("single-rakhi"), label: "Single rakhi to USA" },
       { href: "/send-rakhi-from-india", label: "Ordering from India" },
     ],
   },
@@ -146,8 +146,8 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "Same domestic USA delivery window of 5–7 business days",
     ],
     links: [
-      { href: categoryHref("bhaiya-bhabhi-rakhi"), label: "Bhaiya Bhabhi rakhi" },
-      { href: "/blog/what-is-bhaiya-bhabhi-rakhi", label: "What a Bhaiya Bhabhi set is" },
+      { href: shopCategoryHref("bhaiya-bhabhi-rakhi"), label: "Bhaiya Bhabhi rakhi" },
+      { href: "/shipping", label: "Shipping and delivery" },
     ],
   },
   "rakhi-for-bhabhi": {
@@ -163,8 +163,8 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "Read the listing so you know whether one or two pieces are packed",
     ],
     links: [
-      { href: categoryHref("lumba-rakhi"), label: "Lumba rakhi" },
-      { href: "/blog/what-to-gift-bhabhi-on-raksha-bandhan", label: "Bhabhi gift guide" },
+      { href: shopCategoryHref("lumba-rakhi"), label: "Lumba rakhi" },
+      { href: "/shipping", label: "Shipping and delivery" },
     ],
   },
   "rakhi-for-cousin-brother": {
@@ -180,7 +180,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "More than one cousin at one address — look at multi-piece sets",
     ],
     links: [
-      { href: categoryHref("kids-rakhi"), label: "Kids rakhi" },
+      { href: shopCategoryHref("kids-rakhi"), label: "Kids rakhi" },
       { href: "/collections/rakhi-sets", label: "Rakhi sets" },
     ],
   },
@@ -214,7 +214,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "A starting point before you open premium or hamper collections",
     ],
     links: [
-      { href: categoryHref("single-rakhi"), label: "Single rakhi" },
+      { href: shopCategoryHref("single-rakhi"), label: "Single rakhi" },
       { href: "/collections/rakhi-under-30", label: "Rakhi under $30" },
     ],
   },
@@ -231,7 +231,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "The same domestic packaging and 5–7 business day USA delivery",
     ],
     links: [
-      { href: categoryHref("rakhi-combo"), label: "Combos" },
+      { href: shopCategoryHref("rakhi-combo"), label: "Combos" },
       { href: "/collections/premium-rakhi", label: "Premium rakhis" },
     ],
   },
@@ -266,7 +266,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
     ],
     links: [
       { href: "/products", label: "Full shop" },
-      { href: "/blog/trending-rakhi-designs-usa-2026", label: "2026 design notes" },
+      { href: "/reviews", label: "Customer reviews" },
     ],
   },
   "trending-rakhis": {
@@ -299,7 +299,7 @@ export const collectionGuides: Record<string, CollectionGuide> = {
       "The recipient: brother, Bhaiya, or a set that also includes Bhabhi",
     ],
     links: [
-      { href: categoryHref("single-rakhi"), label: "Single rakhi category" },
+      { href: shopCategoryHref("single-rakhi"), label: "Single rakhi category" },
       { href: "/collections/premium-rakhi", label: "Premium collection" },
     ],
   },
@@ -318,11 +318,21 @@ export const collectionGuides: Record<string, CollectionGuide> = {
     links: [
       { href: "/raksha-bandhan", label: "Raksha Bandhan page" },
       { href: "/shipping", label: "Delivery windows" },
-      { href: categoryHref("rakhi-hampers"), label: "Hampers" },
+      { href: shopCategoryHref("rakhi-hampers"), label: "Hampers" },
     ],
   },
 };
 
 export function getCollectionGuide(slug: string): CollectionGuide | undefined {
-  return collectionGuides[slug];
+  const guide = collectionGuides[slug];
+  if (!guide) return undefined;
+  const seen = new Set<string>();
+  const links = guide.links.filter((link) => {
+    const path = link.href.split("?")[0] ?? link.href;
+    if (isRakhiContentHidden() && isRakhiPublicPath(path)) return false;
+    if (seen.has(link.href)) return false;
+    seen.add(link.href);
+    return true;
+  });
+  return links.length === guide.links.length ? guide : { ...guide, links };
 }

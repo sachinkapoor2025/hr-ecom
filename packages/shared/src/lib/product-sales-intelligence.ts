@@ -188,11 +188,8 @@ export function lineGrossNative(item: CartItem): number {
 export function allocateLineDiscount(order: Order, item: CartItem): number {
   const discount = Number(order.discount) || 0;
   if (discount <= 0) return 0;
-  if (item.couponExcluded) return 0;
   const eligible = couponEligibleSubtotal(order.items);
   if (eligible <= 0) return 0;
-  const line = lineGrossNative(item);
-  // couponEligibleSubtotal already excludes couponExcluded / flash combo
   const eligibleLine = couponEligibleSubtotal([item]);
   if (eligibleLine <= 0) return 0;
   return round2(discount * (eligibleLine / eligible));

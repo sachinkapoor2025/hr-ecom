@@ -1,34 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isRakhiContentHidden } from "@hr-ecom/shared";
 import { publicFaqs, site } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export function generateMetadata(): Metadata {
-  const hidden = isRakhiContentHidden();
   return pageMetadata({
-    title: hidden ? "FAQ — Diwali and Bhai Dooj Gifts USA" : "FAQ — Send Rakhi to USA",
-    description: hidden
-      ? "Frequently asked questions about Diwali and Bhai Dooj gift delivery in the USA, shipping time, and ordering from India."
-      : "Frequently asked questions about sending Rakhi to USA: delivery time, ordering from India, chocolates, Bhaiya Bhabhi sets, and Raksha Bandhan shipping.",
+    ...sheetPage("/faq"),
     path: "/faq",
+    absoluteTitle: true,
   });
 }
 
 export default function FaqPage() {
   const faqs = publicFaqs();
-  const hidden = isRakhiContentHidden();
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <PageBreadcrumb current="FAQ" />
       <JsonLd data={faqJsonLd(faqs)} />
       <h1 className="text-3xl font-bold text-primary mb-2">Frequently Asked Questions</h1>
       <p className="text-slate-600 mb-8">
-        {hidden
-          ? `Answers about Diwali and Bhai Dooj gift delivery in the USA with ${site.name}.`
-          : `Everything you need to know about sending Rakhi to USA with ${site.name}.`}
+        Answers about sending Christmas gifts to the USA with {site.name}. Flowers and hampers are packed in the
+        United States. Christmas Day 2026 is Friday, December 25.
       </p>
       <div className="space-y-4">
         {faqs.map((f) => (

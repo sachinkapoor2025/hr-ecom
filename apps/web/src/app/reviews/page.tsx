@@ -10,9 +10,9 @@ import { pageMetadata, canonical } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Customer Reviews — Diwali and Bhai Dooj Gifts USA",
+  title: "Customer Reviews — Christmas Gifts to USA",
   description:
-    "Read reviews of UsaRakhi Diwali and Bhai Dooj gift delivery in the USA. Share how your festive hamper, sweets, chocolates, or dry fruits arrived.",
+    "Read reviews of UsaRakhi Christmas gift delivery in the USA. Share how your Christmas flowers, holiday hamper, or cake arrived.",
   path: "/reviews",
 });
 
@@ -24,10 +24,10 @@ function reviewsPageJsonLd(ratingValue: number, reviewCount: number) {
     "@type": "WebPage",
     name: `Customer Reviews — ${site.name}`,
     url: canonical("/reviews"),
-    description: "Customer reviews for UsaRakhi Diwali and Bhai Dooj gift delivery in the USA.",
+    description: "Customer reviews for UsaRakhi Christmas gift delivery in the USA.",
     mainEntity: {
       "@type": "Product",
-      name: `${site.name} Diwali and Bhai Dooj Gifts`,
+      name: `${site.name} Christmas Gifts`,
       aggregateRating: {
         "@type": "AggregateRating",
         ratingValue: ratingValue.toFixed(1),
@@ -54,16 +54,16 @@ export default async function ReviewsPage() {
         <PageBreadcrumb current="Reviews" />
         <h1 className="text-3xl font-bold text-primary mb-3">Customer Reviews</h1>
         <p className="text-slate-600 leading-relaxed mb-2">
-          Families order Diwali gift combos and Bhai Dooj gifts from UsaRakhi for delivery across the United States.
-          Orders ship from within America, so sweets, chocolates, dry fruits, and pooja sets are not held in
-          international customs.
+          Families order Christmas flowers, holiday hampers, and cakes from UsaRakhi for delivery across the United
+          States. Orders are packed in the United States, so the recipient does not clear an international customs
+          shipment.
         </p>
         <p className="text-sm text-slate-500">
-          Received a Diwali or Bhai Dooj gift?{" "}
+          Received a Christmas gift?{" "}
           <a href="#write-review" className="text-nav font-semibold hover:underline">
             Write a review below
           </a>{" "}
-          — it helps other families choose a festive hamper with confidence.
+          — it helps other families choose Christmas flowers, a hamper, or a cake with confidence.
           {googleReviews.mapsUrl ? (
             <>
               {" "}
@@ -89,7 +89,7 @@ export default async function ReviewsPage() {
       <section className="max-w-3xl mx-auto px-4 pb-4 text-slate-700 leading-relaxed">
         <h2 className="text-xl font-bold text-primary mb-3">How to read reviews before you order</h2>
         <p className="mb-4">
-          This page collects feedback on {site.name} Diwali and Bhai Dooj gift delivery to US addresses. Google reviews appear when they are available, followed by reviews published on the site. The form is for customers who have already received an order and want to describe that delivery in their own words.
+          This page collects feedback on {site.name} Christmas gift delivery to US addresses. Google reviews appear when they are available, followed by reviews published on the site. The form is for customers who have already received an order and want to describe that delivery in their own words.
         </p>
         <p>
           Use the comments to judge packaging, communication, and whether the hamper matched its listing. Product

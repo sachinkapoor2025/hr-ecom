@@ -29,12 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const content = getCityContent(slug);
   if (!city) return { title: "City" };
   return pageMetadata({
-    title: `Send Diwali and Bhai Dooj Gifts to ${city.label}, USA | Fast Delivery`,
+    title: `Send Christmas Gifts to ${city.label}, USA | UsaRakhi`,
     description:
       content?.metaExtra ??
-      `Send Diwali gifts and Bhai Dooj gifts to ${city.label}, USA with ${site.name}. Sweet combos, chocolates, and dry fruit hampers with 5–7 day delivery.`,
+      `Send Christmas gifts to ${city.label}, USA with ${site.name}. Christmas flowers, cakes, and hampers are packed in the USA and delivered in about 5 business days.`,
     path: `/send-gifts-to-${slug}`,
-    keywords: `diwali gifts ${city.label}, bhai dooj gifts ${city.label}, sweet combos, dry fruit hampers, UsaRakhi`,
+    keywords: `christmas gifts ${city.label}, christmas flowers ${city.label}, christmas hampers ${city.label}, UsaRakhi`,
   });
 }
 
@@ -68,7 +68,7 @@ export default async function CityPage({ params }: Props) {
       />
       <Breadcrumbs items={crumbs} />
       <h1 className="text-3xl font-bold text-primary mb-6">
-        Send Diwali and Bhai Dooj Gifts to {city.label}, USA
+        Send Christmas Gifts to {city.label}, USA
       </h1>
       <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
         {cityProducts.map((p) => (
@@ -78,21 +78,21 @@ export default async function CityPage({ params }: Props) {
       {cityProducts.length === 0 && (
         <p className="text-slate-500 mt-4">
           No products yet.{" "}
-          <Link href="/products" className="text-nav hover:underline">
-            Browse Diwali and Bhai Dooj gifts
+          <Link href="/christmas-gifts-to-usa" className="text-nav hover:underline">
+            Browse Christmas gifts
           </Link>
         </p>
       )}
 
       <p className="mt-8 text-slate-600">
-        Diwali gift combos, Bhai Dooj gifts, sweets, chocolates, and dry fruit hampers for {city.label}.
-        Order from India, the UK, Canada, or anywhere. We ship domestically within America in 5–7
-        business days.
+        Christmas flowers, Christmas cakes, and holiday hampers for {city.label}. Order from India or
+        anywhere else. The gift is packed in the United States and shipped as a domestic parcel. Flowers
+        and hampers take about 5 business days. Cakes use the delivery method chosen at checkout.
       </p>
       <CityContentSection content={content} />
 
       <section className="mt-12 p-6 bg-slate-50 rounded-xl text-sm text-slate-600">
-        <h2 className="font-semibold text-primary mb-2">Also deliver Diwali gifts to</h2>
+        <h2 className="font-semibold text-primary mb-2">Also deliver Christmas gifts to</h2>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {usCityLinks
             .filter((c) => c.slug !== slug)

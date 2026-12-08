@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Privacy Policy",
-  description: `How ${site.name} collects, uses, and protects your information when you shop for Diwali and Bhai Dooj gifts delivered in the USA.`,
+  ...sheetPage("/privacy"),
   path: "/privacy",
+  absoluteTitle: true,
 });
 
 export default function PrivacyPage() {
@@ -31,7 +32,7 @@ export default function PrivacyPage() {
         </ul>
         <h2 className="text-xl font-bold text-primary">Orders</h2>
         <p>
-          A delivery address is used to ship the Diwali or Bhai Dooj gift and to send order updates. Payment status
+          A delivery address is used to ship the Christmas gift — flowers, a hamper, or a cake — and to send order updates. Payment status
           comes from Razorpay. Full card numbers are not stored on {site.domain}.
         </p>
         <h2 className="text-xl font-bold text-primary">Analytics</h2>

@@ -453,9 +453,6 @@ export async function checkout(event: APIGatewayProxyEventV2) {
       return badRequest("Phone or email is required to apply a coupon");
     }
     const eligibleSubtotal = couponEligibleSubtotal(orderItems as CartItem[]);
-    if (eligibleSubtotal <= 0) {
-      return badRequest("Coupons cannot be applied to flash sale items");
-    }
     const coupon = await validateCouponRecord(parsed.data.couponCode, {
       email: checkoutEmail,
       phone: checkoutPhone,

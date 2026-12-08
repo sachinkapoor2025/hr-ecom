@@ -41,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/flower-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/cakes-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/hampers-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${siteUrl}/combo-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/christmas-gifts-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     { url: `${siteUrl}/valentines-day-gifts-to-usa`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
     ...valentineDayPages().map((day) => ({

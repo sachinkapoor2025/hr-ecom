@@ -83,6 +83,8 @@ export function productPageMetadata(opts: {
   currency: string;
   keywords?: string;
   ogImage?: string;
+  /** Use the title exactly. Sheet titles already include their own ending. */
+  absoluteTitle?: boolean;
 }): Metadata {
   const description = productMetaDescription(opts.seoDescription, opts.description);
   const url = canonical(opts.path);
@@ -91,7 +93,7 @@ export function productPageMetadata(opts: {
   const currency = opts.currency === "INR" ? "INR" : "USD";
 
   return {
-    title: opts.title,
+    title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description,
     keywords: pageKeywords(opts.keywords),
     alternates: { canonical: url },
@@ -548,7 +550,8 @@ export function aboutPageJsonLd() {
     "@type": "AboutPage",
     name: `About ${site.name}`,
     url: canonical("/about"),
-    description: publicSiteDescription(),
+    description:
+      "UsaRakhi sends Christmas flowers, holiday hampers, and celebration cakes to United States addresses. Gifts are packed in the United States and shipped as domestic parcels.",
     mainEntity: { "@id": `${siteUrl}/#organization` },
   };
 }

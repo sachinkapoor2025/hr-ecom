@@ -2,6 +2,7 @@ import Link from "next/link";
 import { locationSeoKeywords, type SeoLocation } from "@/lib/content/seo-data";
 import {
   CHRISTMAS_CATEGORY_LINKS,
+  christmasCatalog,
   christmasDelivery,
   christmasFaqs,
   christmasIntro,
@@ -38,6 +39,7 @@ interface Props {
 export function SeoLocationLanding({ location }: Props) {
   const content = buildLocationContent(location);
   const place = displayName(location);
+  const catalog = christmasCatalog(place);
   const articleText = [
     ...content.intro,
     ...content.delivery.paragraphs,
@@ -65,6 +67,15 @@ export function SeoLocationLanding({ location }: Props) {
               </p>
             ))}
           </header>
+
+          <section>
+            <h3 className="text-xl font-semibold text-primary mb-3">{catalog.heading}</h3>
+            {catalog.paragraphs.map((p) => (
+              <p key={p} className="mb-3">
+                {applyInlineLinks(p, editorial.topical, budget)}
+              </p>
+            ))}
+          </section>
 
           <section>
             <h3 className="text-xl font-semibold text-primary mb-3">{content.delivery.heading}</h3>

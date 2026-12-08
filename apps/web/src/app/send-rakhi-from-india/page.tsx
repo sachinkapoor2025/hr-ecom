@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { categoryHref } from "@/lib/category-urls";
+import { shopCategoryHref } from "@/lib/category-urls";
 import { site, whatsappChatUrl } from "@/lib/site";
 import { faqJsonLd, pageMetadata, canonical } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -112,10 +112,10 @@ export default function SendRakhiFromIndiaPage() {
               Shop Rakhis →
             </Link>
             <Link
-              href={categoryHref("rakhi-hampers")}
+              href={shopCategoryHref("rakhi-hampers")}
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-primary hover:border-nav"
             >
-              View Hampers
+              Rakhi Hampers
             </Link>
             <a
               href={whatsappChatUrl("Hi UsaRakhi, I want to send rakhi from India to USA.")}
@@ -181,9 +181,9 @@ export default function SendRakhiFromIndiaPage() {
           ))}
         </div>
         <p className="text-sm text-slate-500 mt-8">
-          Prefer a longer guide?{" "}
-          <Link href="/blog/send-rakhi-to-usa-from-india" className="text-nav font-semibold hover:underline">
-            Read the full from-India blog →
+          Questions about delivery?{" "}
+          <Link href="/shipping" className="text-nav font-semibold hover:underline">
+            Shipping and delivery
           </Link>
         </p>
       </section>

@@ -33,4 +33,12 @@ test("checkout stores one selected gift message", () => {
 test("a custom note is not treated as a preset", () => {
   assert.equal(inferGiftMessageOccasion(GIFT_MESSAGE_PRESETS["new-year"]), "new-year");
   assert.equal(inferGiftMessageOccasion("With love from the whole family"), "custom");
+  assert.equal(inferGiftMessageOccasion(""), "custom");
+});
+
+test("checkout accepts an order with no gift message", () => {
+  const parsed = checkoutShippingAddressSchema.parse(address);
+  assert.equal(parsed.senderMessage, undefined);
+  const blank = checkoutShippingAddressSchema.parse({ ...address, senderMessage: "   " });
+  assert.equal(blank.senderMessage, undefined);
 });

@@ -48,8 +48,6 @@ import {
   isValidShippingPhone,
   DEFAULT_SENDER_MESSAGE,
   cartLineUnitTotal,
-  cartHasCouponExcludedItems,
-  isFlashComboProduct,
   STRIPE_PAYMENTS_ENABLED,
   orangeCountyOccasionFlatShippingUsd,
   cartHasMultipleShippingVendors,
@@ -800,15 +798,6 @@ function CheckoutPageInner() {
         const lineCurrency = (item.currency ?? cartCurrency) as DisplayCurrency;
         return sum + convert(cartLineUnitTotal(item) * item.quantity, lineCurrency);
       }, 0);
-  const couponEligibleDisplaySubtotal = isRetry
-    ? displaySubtotal
-    : checkoutItems.reduce((sum, item) => {
-        if (item.couponExcluded || isFlashComboProduct(item.productSlug)) return sum;
-        const lineCurrency = (item.currency ?? cartCurrency) as DisplayCurrency;
-        return sum + convert(cartLineUnitTotal(item) * item.quantity, lineCurrency);
-      }, 0);
-  const hasCouponExcludedLines =
-    !isRetry && cartHasCouponExcludedItems(checkoutItems);
   const itemCount = checkoutItems.reduce((sum, i) => sum + i.quantity, 0);
   const multiShippingQuote = isRetry
     ? { totalCharge: retryOrder!.shipping, perShipment: [] as ReturnType<typeof quoteShippingFromDeliveryUnits>["perShipment"] }
@@ -1096,10 +1085,9 @@ function CheckoutPageInner() {
               <CouponInput
                 email={address.email}
                 phone={address.phone}
-                subtotal={couponEligibleDisplaySubtotal}
+                subtotal={displaySubtotal}
                 currency={displayCurrency}
                 formatMoney={format}
-                hasCouponExcludedItems={hasCouponExcludedLines}
                 initialCode={savedCouponCode}
                 onApplied={(amount, code) => {
                   setDiscount(amount);

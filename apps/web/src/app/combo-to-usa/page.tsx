@@ -3,15 +3,13 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Combo Gifts to USA | Flower, Cake, and Hamper Combos | UsaRakhi",
-  description:
-    "Send a flower and cake combo, a cake and hamper combo, or a flower and hamper combo to a United States address. Packed in the USA.",
-  path: "/combos",
+  ...sheetPage("/combo-to-usa"),
+  path: "/combo-to-usa",
   absoluteTitle: true,
-  keywords: "flower and cake combo, cake and hamper, flower and hamper, gift combos USA, UsaRakhi",
 });
 
 export const revalidate = 60;
@@ -25,7 +23,7 @@ export default function CombosPage() {
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Shop", path: "/products" },
-            { name: "Combo Products", path: "/combos" },
+            { name: "Combo Products", path: "/combo-to-usa" },
           ]),
         ]}
       />

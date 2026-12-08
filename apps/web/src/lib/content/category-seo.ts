@@ -52,10 +52,10 @@ export const categoryPageSeo: Record<
     h1: "Send Kids Rakhi to USA",
   },
   "rakhi-combo": {
-    title: "Send Rakhi Combo to USA | Free Shipping | USA Rakhi",
+    title: "Send Rakhi Combos to USA | Rakhi with Chocolates",
     description:
-      "Order Rakhi with chocolates to USA with chocolates, sweets, dry fruits, and premium Rakhi sets. Fast USA delivery and secure online shopping.",
-    h1: "Send Rakhi with Chocolates to USA",
+      "Send Rakhi combos to your brother in the USA. Explore Rakhi gift sets and thoughtful festive surprises for Raksha Bandhan.",
+    h1: "Send Rakhi Combos to USA",
   },
   "rakhi-hampers": {
     title: "Send Rakhi Hamper to USA | Free Shipping | USA Rakhi",

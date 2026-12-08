@@ -105,14 +105,9 @@ function lineTotal(item: CouponLine): number {
   return (item.price + addonTotal) * item.quantity;
 }
 
-/** Subtotal of cart lines that coupons may discount. */
+/** Merchandise subtotal a coupon discounts, including flash-sale and fixed-price gifts. */
 export function couponEligibleSubtotal(items: CouponLine[]): number {
-  return Math.round(
-    items.reduce((sum, item) => {
-      if (item.couponExcluded || isFlashComboProduct(item.productSlug)) return sum;
-      return sum + lineTotal(item);
-    }, 0) * 100
-  ) / 100;
+  return Math.round(items.reduce((sum, item) => sum + lineTotal(item), 0) * 100) / 100;
 }
 
 export function cartHasCouponExcludedItems(items: CouponLine[]): boolean {

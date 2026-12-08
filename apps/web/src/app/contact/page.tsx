@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { pageMetadata, contactPageJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { ContactForm } from "./ContactForm";
@@ -8,9 +9,9 @@ import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "Contact Us — Gift Delivery Support",
-    description: `Contact ${site.name} about flowers, cakes, hampers, Christmas, New Year, and Valentine's gifts. Email ${site.supportEmail} or WhatsApp ${site.whatsappDisplay}.`,
+    ...sheetPage("/contact"),
     path: "/contact",
+    absoluteTitle: true,
   });
 }
 

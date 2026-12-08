@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SecondaryCity } from "@/lib/content/city-delivery-tiers";
 import { secondaryCityGiftNote } from "@/lib/content/city-delivery-tiers";
-import { CHRISTMAS_CATEGORY_LINKS, christmasFaqs } from "@/lib/content/location-christmas";
+import { CHRISTMAS_CATEGORY_LINKS, christmasCatalog, christmasFaqs } from "@/lib/content/location-christmas";
 import { locationEditorialLinks } from "@/lib/contextual-links";
 import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 import { site, whatsappChatUrl } from "@/lib/site";
@@ -9,20 +9,19 @@ import { site, whatsappChatUrl } from "@/lib/site";
 /** Shared template for secondary /send-gifts-to-{city} pages. Answers stay specific to the city. */
 export function buildSecondaryCityFaqs(city: SecondaryCity) {
   const place = `${city.name}, ${city.state}`;
-  const faqs = christmasFaqs(city.slug, place);
-  return [
-    faqs[0],
-    {
-      q: `How long does Christmas delivery to ${place} take?`,
-      a: `Christmas flowers and hampers for ${place} take about 5 business days after dispatch. Cakes use the delivery method chosen at checkout. Nearby coverage is also described on the ${city.nearbyMetroLabel} page.`,
-    },
-    faqs[2],
-    faqs[3],
-  ] as const;
+  return christmasFaqs(city.slug, place).map((faq, index) =>
+    index === 1
+      ? {
+          q: `How long does Christmas delivery to ${place} take?`,
+          a: `Christmas flowers and hampers for ${place} take about 5 business days after dispatch. Cakes use the delivery method chosen at checkout. Nearby coverage is also described on the ${city.nearbyMetroLabel} page.`,
+        }
+      : faq
+  );
 }
 
 export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
   const place = `${city.name}, ${city.state}`;
+  const catalog = christmasCatalog(place);
   const faqs = buildSecondaryCityFaqs(city);
   const intro = `${secondaryCityGiftNote(city.slug, city.name, city.state)} Families in India, the UK, Canada, and worldwide order online. We fulfill from our US operations, so the gift avoids international customs delays.`;
   const shopLine =
@@ -39,6 +38,15 @@ export function SecondaryCityLanding({ city }: { city: SecondaryCity }) {
         </h2>
         <p className="mb-4">{applyInlineLinks(intro, editorial.topical, budget)}</p>
         <p>{applyInlineLinks(shopLine, editorial.topical, budget)}</p>
+      </section>
+
+      <section>
+        <h3 className="text-lg font-semibold text-primary mb-3">{catalog.heading}</h3>
+        {catalog.paragraphs.map((paragraph) => (
+          <p key={paragraph} className="mb-3">
+            {applyInlineLinks(paragraph, editorial.topical, budget)}
+          </p>
+        ))}
       </section>
 
       <section>

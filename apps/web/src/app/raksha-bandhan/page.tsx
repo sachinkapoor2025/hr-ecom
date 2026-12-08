@@ -14,18 +14,16 @@ import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import { loadProductsByCategory } from "@/lib/product-loader";
 import { productHasListingImage } from "@/lib/product-listing";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { faqJsonLd, pageMetadata, rakshaBandhanEventJsonLd } from "@/lib/seo";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
 import { resolveImageUrl } from "@/lib/images";
 import { sortAvailableProductsFirst } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Raksha Bandhan 2026 USA — Send Rakhi Online | August 28",
-  description:
-    "Raksha Bandhan 2026 is August 28. Highly recommended USA Rakhi delivery — ships from within America, standard 5–7 day shipping, gift combos. Order from India, UK & worldwide.",
+  ...sheetPage("/raksha-bandhan"),
   path: "/raksha-bandhan",
-  keywords:
-    "best website send rakhi USA, raksha bandhan 2026, rakhi delivery USA domestic shipping, send rakhi from India to USA, order rakhi August 5 2026, rakhi with chocolates USA, usarakhi",
+  absoluteTitle: true,
 });
 
 export default async function RakshaBandhanPage() {

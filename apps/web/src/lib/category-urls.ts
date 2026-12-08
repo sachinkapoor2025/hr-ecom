@@ -1,3 +1,5 @@
+import { isRakhiContentHidden, isRakhiPublicPath } from "@hr-ecom/shared";
+
 /**
  * Public SEO category URLs (root-level, no /categories/ prefix).
  * Internal API slugs stay unchanged; only storefront paths differ.
@@ -25,10 +27,32 @@ const PUBLIC_TO_INTERNAL = Object.fromEntries(
   Object.entries(CATEGORY_PUBLIC_SLUG).map(([internal, pub]) => [pub, internal])
 ) as Record<string, string>;
 
+/** Pages that are not the `{slug}-to-usa` pattern. */
+const LANDING_HREF: Record<string, string> = {
+  "orange-county-flowers": "/flower-to-usa",
+  "orange-county-cakes": "/cakes-to-usa",
+  "orange-county-hampers": "/hampers-to-usa",
+  "gift-combos": "/combo-to-usa",
+};
+
 /** Storefront path for a category API slug, e.g. `/single-rakhi-to-usa`. */
 export function categoryHref(slug: string): string {
+  const landing = LANDING_HREF[slug];
+  if (landing) return landing;
   const pub = CATEGORY_PUBLIC_SLUG[slug];
   return pub ? `/${pub}` : `/${slug}-to-usa`;
+}
+
+/**
+ * Link customers should click. Rakhi category URLs currently redirect to the
+ * Diwali page, so those links stay on the matching shop filter instead.
+ */
+export function shopCategoryHref(slug: string): string {
+  const href = categoryHref(slug);
+  if (isRakhiContentHidden() && isRakhiPublicPath(href)) {
+    return `/products?category=${encodeURIComponent(slug)}`;
+  }
+  return href;
 }
 
 /** Resolve API slug from a public path segment (no slashes). */

@@ -17,16 +17,14 @@ import {
 import { loadProducts } from "@/lib/product-loader";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
+import { sheetPage } from "@/lib/content/seo-sheet";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, isRakhiPrimaryProduct, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Send Gifts to USA from India | Online Gift Delivery USA | UsaRakhi",
-  description:
-    "Send gifts to the USA from India or anywhere: flowers, cakes, gourmet hampers, Christmas and New Year gifts. Packed in the USA and shipped as domestic parcels. Pay in USD or INR.",
+  ...sheetPage("/"),
   path: "/",
   absoluteTitle: true,
-  keywords: "send gifts to USA from India, online gift delivery USA, flowers, cakes, gourmet hampers",
 });
 
 /** Homepage product headings. Location pages keep the shorter catalog names. */
@@ -148,7 +146,7 @@ export default async function HomePage() {
       <HomeProductTypeSection
         id="home-combos"
         title="Combo Products"
-        href="/combos"
+        href="/combo-to-usa"
         products={blossompotProductsByCategory("gift-combos")}
         showViewAll
       />
