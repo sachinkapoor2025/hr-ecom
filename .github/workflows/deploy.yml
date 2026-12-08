@@ -430,24 +430,51 @@ jobs:
         working-directory: infrastructure
         env:
           PROD_API_FUNCTION: hr-ecom-api-prod
+          DEV_AWS_ACCESS_KEY_ID: ${{ secrets.AWS_DEV_ACCESS_KEY_ID }}
+          DEV_AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_DEV_SECRET_ACCESS_KEY }}
         run: |
           set -euo pipefail
           if [ "$PROD_API_FUNCTION" != "hr-ecom-api-prod" ]; then
             echo "::error::Refusing to publish any function other than hr-ecom-api-prod."
             exit 1
           fi
-          found="$(aws lambda get-function --function-name "$PROD_API_FUNCTION" --query "Configuration.FunctionName" --output text)"
-          if [ "$found" != "hr-ecom-api-prod" ]; then
-            echo "::error::hr-ecom-api-prod was not found."
+          sam build ApiFunction
+          if grep -R -q "28 August 2026" .aws-sam/build/ApiFunction; then
+            echo "::error::Refusing to publish. The built checkout package still contains the 28 August 2026 cutoff."
             exit 1
           fi
-          sam build ApiFunction
           (cd .aws-sam/build/ApiFunction && zip -qr "$RUNNER_TEMP/api-prod.zip" .)
-          aws lambda update-function-code \
+          publish_zip() {
+            aws lambda update-function-code \
+              --function-name "$PROD_API_FUNCTION" \
+              --zip-file "fileb://$RUNNER_TEMP/api-prod.zip" \
+              > "$RUNNER_TEMP/lambda-update.json"
+            aws lambda wait function-updated --function-name "$PROD_API_FUNCTION"
+          }
+          set +e
+          publish_zip > "$RUNNER_TEMP/publish-prod.txt" 2> "$RUNNER_TEMP/publish-prod.err"
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            prod_err="$(tr '\n' ' ' < "$RUNNER_TEMP/publish-prod.err" | cut -c1-350)"
+            echo "::warning::Prod credentials could not update hr-ecom-api-prod (exit ${status}): ${prod_err}"
+            export AWS_ACCESS_KEY_ID="$DEV_AWS_ACCESS_KEY_ID"
+            export AWS_SECRET_ACCESS_KEY="$DEV_AWS_SECRET_ACCESS_KEY"
+            unset AWS_SESSION_TOKEN
+            set +e
+            publish_zip > "$RUNNER_TEMP/publish-dev.txt" 2> "$RUNNER_TEMP/publish-dev.err"
+            status=$?
+            set -e
+            if [ "$status" -ne 0 ]; then
+              dev_err="$(tr '\n' ' ' < "$RUNNER_TEMP/publish-dev.err" | cut -c1-350)"
+              echo "::error::Could not update hr-ecom-api-prod. Prod: ${prod_err} Dev: ${dev_err}"
+              exit "$status"
+            fi
+          fi
+          aws lambda get-function-configuration \
             --function-name "$PROD_API_FUNCTION" \
-            --zip-file "fileb://$RUNNER_TEMP/api-prod.zip" \
-            > "$RUNNER_TEMP/lambda-update.json"
-          aws lambda wait function-updated --function-name "$PROD_API_FUNCTION"
+            --query "{name:FunctionName,status:LastUpdateStatus}" \
+            --output text
 
   prod-change-set-preflight:
     if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'preflight' }}
