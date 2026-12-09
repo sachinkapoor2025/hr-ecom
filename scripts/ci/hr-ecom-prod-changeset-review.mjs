@@ -153,6 +153,13 @@ function isUnchangedHttpPermission(change) {
   );
 }
 
+/** The function role is listed when the zip changes. Accept it only when its template is identical. */
+function isUnchangedFunctionDependency(change) {
+  if (change.Action !== "Modify" || change.ResourceType !== "AWS::IAM::Role") return false;
+  if (String(change.Replacement).toLowerCase() !== "false") return false;
+  return FUNCTION_ALLOWLIST.some((name) => change.LogicalResourceId === `${name}Role`);
+}
+
 function diffPaths(left, right, path = "") {
   if (stable(left) === stable(right)) return [];
   if (!left || !right || typeof left !== "object" || typeof right !== "object") return [path || "(value)"];
@@ -190,7 +197,7 @@ function acceptChange(change, stackResources, proposedResources) {
   if (isApprovedFunction(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId, { ignoreCode: true });
   }
-  if (isUnchangedHttpPermission(change)) {
+  if (isUnchangedHttpPermission(change) || isUnchangedFunctionDependency(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
   }
   if (isApprovedRule(change) || isApprovedPermission(change) || isApprovedApi(change)) {

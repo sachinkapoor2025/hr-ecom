@@ -165,6 +165,18 @@ describe("production change-set review", () => {
       proposed.Resources.ApiFunctionApiHealthPermission.Properties = { Principal: "other" };
     });
     assert.equal(changedPermission.ok, false);
+    const role = change("ApiFunctionRole", "AWS::IAM::Role", "False", [
+      detail("Policies", "Never", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), role]).ok, true, "unchanged role");
+    const changedRole = review(role, (_stack, proposed) => {
+      proposed.Resources.ApiFunctionRole.Properties = { Policies: [{ PolicyName: "other" }] };
+    });
+    assert.equal(changedRole.ok, false);
+    const replacedRole = change("ApiFunctionRole", "AWS::IAM::Role", "True", [
+      detail("Policies", "Always", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review(replacedRole).ok, false);
     const reordered = review(changes, (_stack, proposed) => {
       for (const id of Object.keys(proposed.Resources)) {
         const resource = proposed.Resources[id];
