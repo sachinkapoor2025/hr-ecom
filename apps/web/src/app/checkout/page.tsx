@@ -21,6 +21,8 @@ import { SecureCheckoutBadge } from "@/components/SecureCheckoutBadge";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { TrustBadges } from "@/components/TrustBadges";
 import { CouponInput } from "@/components/CouponInput";
+import { ExpeditedShippingPicker } from "@/components/ExpeditedShippingPicker";
+import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import { StripePaymentForm } from "@/components/StripePaymentForm";
 import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
 import { RecipientAddressFields } from "@/components/RecipientAddressFields";
@@ -49,7 +51,12 @@ import {
   cartLineUnitTotal,
   STRIPE_PAYMENTS_ENABLED,
   orangeCountyOccasionFlatShippingUsd,
+  orangeCountyCakeQuantity,
   cartHasMultipleShippingVendors,
+  cartIsOrangeCountyOnly,
+  checkoutShippingOptionsForCart,
+  resolveCheckoutShippingCharge,
+  getCheckoutShippingOption,
   type Order,
   type RateQuote,
   type ShippingAddress,
@@ -144,6 +151,12 @@ function CheckoutPageInner() {
   const [address, setAddress] = useState<ShippingAddress>(emptyShippingAddress);
   const [saveForLater, setSaveForLater] = useState(true);
   const [deliveryUnits, setDeliveryUnits] = useState<DeliveryUnit[]>([]);
+  const shippingCartItems = withCatalogCategory(cart?.items ?? EMPTY_CART_ITEMS);
+  const shippingOptions = checkoutShippingOptionsForCart(shippingCartItems);
+  const [shippingOption, setShippingOption] = useCheckoutShippingOption(
+    shippingOptions.map((option) => option.id),
+    shippingCartItems
+  );
   const addressPrefilled = useRef(false);
   const checkoutInFlight = useRef(false);
   const addressRef = useRef(address);
@@ -709,7 +722,7 @@ function CheckoutPageInner() {
           shipments,
           attribution: getAttributionSnapshotForCheckout(),
           ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
-          shippingOption: "standard",
+          shippingOption,
         }),
       });
 
@@ -797,13 +810,24 @@ function CheckoutPageInner() {
     shippingQuote.settingsMode === "pass_through"
       ? shippingQuote.customerCharge + occasionFlat
       : multiShippingQuote.totalCharge;
-  const shippingCharge = isRetry ? retryOrder!.shipping : catalogShippingCharge;
+  const cakeQuantity = orangeCountyCakeQuantity(checkoutItems);
+  const shippingCharge = isRetry
+    ? retryOrder!.shipping
+    : resolveCheckoutShippingCharge({
+        optionId: shippingOption,
+        standardCharge: catalogShippingCharge,
+        currency: displayCurrency,
+        usdInrRate,
+        cakeQuantity,
+      });
   const orderTotal = isRetry
     ? retryOrder!.total
     : Math.max(0, displaySubtotal - discount + shippingCharge);
   const showSplitDelivery = !isRetry && deliveryUnits.length > 1;
 
-  const shippingDetailLine = isRetry ? null : "Standard USA delivery · 5 business days";
+  const shippingDetailLine = isRetry
+    ? null
+    : (getCheckoutShippingOption(shippingOption)?.detail ?? "Standard USA delivery · 5 business days");
 
   return (
     <>
@@ -844,6 +868,21 @@ function CheckoutPageInner() {
               saveForLater={saveForLater}
               onSaveForLaterChange={setSaveForLater}
             />
+
+            {!isRetry ? (
+              <ExpeditedShippingPicker
+                value={shippingOption}
+                onChange={setShippingOption}
+                standardCharge={catalogShippingCharge}
+                formatMoney={format}
+                currency={displayCurrency}
+                usdInrRate={usdInrRate}
+                options={checkoutShippingOptionsForCart(checkoutItems)}
+                multiVendor={cartHasMultipleShippingVendors(checkoutItems)}
+                orangeCountyOnly={cartIsOrangeCountyOnly(checkoutItems)}
+                cakeQuantity={cakeQuantity}
+              />
+            ) : null}
 
             {showSplitDelivery && (
               <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
