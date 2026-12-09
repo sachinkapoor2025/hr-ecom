@@ -1,0 +1,59 @@
+name: Publish checkout code
+
+# Replace only hr-ecom-api-prod code. Environment variables, Stripe, and Razorpay stay as they are.
+# This does not update the CloudFormation stack.
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - .github/workflows/publish-checkout-code.yml
+  workflow_dispatch:
+
+concurrency:
+  group: publish-checkout-code
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  publish:
+    if: ${{ github.ref == 'refs/heads/dev' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @hr-ecom/shared
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_PROD_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_PROD_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/setup-sam@v3
+      - name: Publish hr-ecom-api-prod code
+        working-directory: infrastructure
+        run: |
+          set -euo pipefail
+          FUNCTION_NAME="hr-ecom-api-prod"
+          if [ "$FUNCTION_NAME" != "hr-ecom-api-prod" ]; then
+            echo "::error::Refusing to update any function except hr-ecom-api-prod."
+            exit 1
+          fi
+          sam build ApiFunction
+          if grep -R -q "28 August 2026" .aws-sam/build/ApiFunction; then
+            echo "::error::Refusing to publish. The checkout package still contains the 28 August 2026 cutoff."
+            exit 1
+          fi
+          (cd .aws-sam/build/ApiFunction && zip -qr "$RUNNER_TEMP/api-prod.zip" .)
+          if ! aws lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file "fileb://$RUNNER_TEMP/api-prod.zip" >"$RUNNER_TEMP/lambda-update.txt" 2>&1; then
+            msg="$(tr '\n' ' ' < "$RUNNER_TEMP/lambda-update.txt" | cut -c1-500)"
+            echo "::error::Live checkout code was not published. ${msg}"
+            exit 1
+          fi
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+          echo "Published checkout code to ${FUNCTION_NAME} without changing its settings."
