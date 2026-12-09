@@ -216,4 +216,33 @@ export function formatE164(dial: string, localNumber: string): string {
   return `+${code}${digits}`;
 }
 
+const DIAL_DIGITS = [...new Set(ALL.map((c) => c.dial.replace(/\D/g, "")))].sort(
+  (a, b) => b.length - a.length || a.localeCompare(b)
+);
+
+/** Split a stored phone into a dial code (`+91`, `+1`) and the local number when the code was saved. */
+export function splitInternationalPhone(raw: string): { dial: string; local: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 8) return null;
+  const includesCountry = trimmed.startsWith("+") || digits.length > 10;
+  if (!includesCountry) return null;
+  for (const dial of DIAL_DIGITS) {
+    if (!digits.startsWith(dial)) continue;
+    const local = digits.slice(dial.length);
+    if (local.length < 6 || local.length > 12) continue;
+    return { dial: `+${dial}`, local };
+  }
+  return null;
+}
+
+/** Show a saved phone as `+91 9876543210`. Numbers stored without a country code stay unchanged. */
+export function formatInternationalPhone(raw: string): string {
+  const trimmed = raw.trim();
+  const parts = splitInternationalPhone(trimmed);
+  if (!parts) return trimmed;
+  return `${parts.dial} ${parts.local}`;
+}
+
 export const DEFAULT_COUNTRY_ISO = "IN";

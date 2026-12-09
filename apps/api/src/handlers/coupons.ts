@@ -63,12 +63,13 @@ function spinCustomerName(name?: string | null): string | undefined {
   return cleaned.slice(0, 80);
 }
 
-/** Index key is the last 10 digits. The coupon stores the number the customer typed. */
+/** Index key is the last 10 digits. The coupon keeps the country code when the customer sent one. */
 function spinPhone(raw: string): { key: string; display: string } {
   const key = normalizePhone(raw);
   if (!key) throw new Error("Enter a valid mobile number to spin");
-  const display = raw.trim();
-  return { key, display: normalizePhone(display) === key ? display : key };
+  const digits = raw.replace(/\D/g, "");
+  const display = digits.length > key.length || raw.trim().startsWith("+") ? `+${digits}` : raw.trim();
+  return { key, display };
 }
 
 type CouponContact = { email?: string; phone?: string };
@@ -777,6 +778,9 @@ export async function createAdminAbandonedCoupon(event: APIGatewayProxyEventV2) 
     parsed.data.whatsappPhone?.trim() ||
     parsed.data.phone?.trim() ||
     undefined;
+  const whatsappDigits = whatsappPhone?.replace(/\D/g, "") ?? "";
+  const phoneDisplay =
+    whatsappDigits.length > (phone?.length ?? 0) ? `+${whatsappDigits}` : phone;
   if (!email && !phone) {
     return badRequest("Enter a customer email or mobile number");
   }
@@ -794,7 +798,7 @@ export async function createAdminAbandonedCoupon(event: APIGatewayProxyEventV2) 
     SK: couponKeys.sk(),
     code,
     ...(email ? { email } : {}),
-    ...(phone ? { phone } : {}),
+    ...(phoneDisplay ? { phone: phoneDisplay } : {}),
     discountPercent,
     expiresAt,
     createdAt: timestamp,
@@ -859,7 +863,7 @@ export async function createAdminAbandonedCoupon(event: APIGatewayProxyEventV2) 
 
   const emails = await sendAdminAbandonedCouponEmails({
     customerEmail: email,
-    phone: phone ?? whatsappPhone,
+    phone: phoneDisplay ?? whatsappPhone,
     code,
     discountPercent,
     expiresAt,
@@ -873,7 +877,7 @@ export async function createAdminAbandonedCoupon(event: APIGatewayProxyEventV2) 
     coupon: {
       code,
       email,
-      phone,
+      phone: phoneDisplay,
       discountPercent,
       expiresAt,
       createdAt: timestamp,
