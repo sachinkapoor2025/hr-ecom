@@ -153,6 +153,18 @@ describe("production change-set review", () => {
     }
     const result = review(changes);
     assert.equal(result.ok, true, result.message);
+    const health = change("ApiFunctionApiHealthPermission", "AWS::Lambda::Permission", "False", [
+      detail("FunctionName", "Never", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), health]).ok, true, "health permission");
+    const replaced = change("ApiFunctionApiHealthPermission", "AWS::Lambda::Permission", "True", [
+      detail("FunctionName", "Always", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review(replaced).ok, false);
+    const changedPermission = review(health, (_stack, proposed) => {
+      proposed.Resources.ApiFunctionApiHealthPermission.Properties = { Principal: "other" };
+    });
+    assert.equal(changedPermission.ok, false);
     const reordered = review(changes, (_stack, proposed) => {
       for (const id of Object.keys(proposed.Resources)) {
         const resource = proposed.Resources[id];

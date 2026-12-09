@@ -143,6 +143,17 @@ function isApprovedRule(change) {
     && oneDetail(change, expected);
 }
 
+const HTTP_PERMISSION_SUFFIXES = ["ApiHealthPermission", "ApiRootPermission"];
+
+/** SAM HTTP permissions CloudFormation lists when only the function zip changes. */
+function isUnchangedHttpPermission(change) {
+  if (change.Action !== "Modify" || change.ResourceType !== "AWS::Lambda::Permission") return false;
+  if (String(change.Replacement).toLowerCase() === "true") return false;
+  return FUNCTION_ALLOWLIST.some((name) =>
+    HTTP_PERMISSION_SUFFIXES.some((suffix) => change.LogicalResourceId === `${name}${suffix}`)
+  );
+}
+
 function isApprovedPermission(change) {
   const paired = GENERATED_PERMISSIONS[change.LogicalResourceId];
   if (!paired) return false;
@@ -170,6 +181,9 @@ function isApprovedApi(change) {
 function acceptChange(change, stackResources, proposedResources) {
   if (isApprovedFunction(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId, { ignoreCode: true });
+  }
+  if (isUnchangedHttpPermission(change)) {
+    return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
   }
   if (isApprovedRule(change) || isApprovedPermission(change) || isApprovedApi(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
