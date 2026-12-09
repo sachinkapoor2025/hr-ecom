@@ -438,13 +438,28 @@ jobs:
           fi
           CODE_KEY="hr-ecom/api-code-${GITHUB_SHA}.zip"
           (cd .aws-sam/build/ApiFunction && zip -qr "$RUNNER_TEMP/api.zip" .)
-          aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json > "$RUNNER_TEMP/template-wrapper.json"
+          run_aws() {
+            local label="$1"
+            shift
+            set +e
+            "$@" >"$RUNNER_TEMP/aws-out.txt" 2>&1
+            local code=$?
+            set -e
+            if [[ "$code" -ne 0 ]]; then
+              local msg
+              msg="$(tr '\n' ' ' < "$RUNNER_TEMP/aws-out.txt" | cut -c1-500)"
+              echo "::error::${label} failed (${code}) ${msg}"
+              exit 1
+            fi
+          }
+          run_aws "get-template" aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json
+          mv "$RUNNER_TEMP/aws-out.txt" "$RUNNER_TEMP/template-wrapper.json"
           BUCKET="$(node "$GITHUB_WORKSPACE/scripts/ci/patch-prod-api-code.mjs" "$RUNNER_TEMP/template-wrapper.json" "$RUNNER_TEMP/template.json" "$CODE_KEY")"
-          aws s3 cp "$RUNNER_TEMP/api.zip" "s3://${BUCKET}/${CODE_KEY}"
-          aws s3 cp "$RUNNER_TEMP/template.json" "s3://${BUCKET}/hr-ecom/api-code-${GITHUB_SHA}.template.json"
+          run_aws "upload-code" aws s3 cp "$RUNNER_TEMP/api.zip" "s3://${BUCKET}/${CODE_KEY}"
+          run_aws "upload-template" aws s3 cp "$RUNNER_TEMP/template.json" "s3://${BUCKET}/hr-ecom/api-code-${GITHUB_SHA}.template.json"
           PARAMS="$(node --input-type=module -e 'import { readFileSync } from "node:fs"; const template = JSON.parse(readFileSync(process.argv[1], "utf8")); const keys = Object.keys(template.Parameters || {}); process.stdout.write(keys.map((key) => `ParameterKey=${key},UsePreviousValue=true`).join(" "));' "$RUNNER_TEMP/template.json")"
           CREATE_ARGS=(
-            cloudformation create-change-set
+            aws cloudformation create-change-set
             --stack-name hr-ecom-prod
             --change-set-name "$CHANGE_SET_NAME"
             --change-set-type UPDATE
@@ -457,7 +472,7 @@ jobs:
             # shellcheck disable=SC2206
             CREATE_ARGS+=(--parameters $PARAMS)
           fi
-          aws "${CREATE_ARGS[@]}"
+          run_aws "create-change-set" "${CREATE_ARGS[@]}"
           if ! aws cloudformation wait change-set-create-complete --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME"; then
             REASON="$(aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME" --query '[Status,StatusReason]' --output text || true)"
             echo "::error::Change set was not created. ${REASON}"
