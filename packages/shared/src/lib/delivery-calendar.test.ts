@@ -4,6 +4,7 @@ import {
   datedDeliveryShippingUsd,
   deliveryDateShippingTier,
   deliveryDateShippingUsd,
+  deliveryTierEarliestDates,
   earliestDeliveryYmd,
   isAcceptedPreferredDeliveryDate,
   isSelectableDeliveryDate,
@@ -59,6 +60,11 @@ describe("delivery calendar", () => {
     assert.equal(datedDeliveryShippingUsd([{ quantity: 1, preferredDeliveryDate: "2026-12-11" }], MONDAY), 0);
     assert.equal(isAcceptedPreferredDeliveryDate("2026-08-28", MONDAY), false);
     assert.match(preferredDeliveryDateError("2026-08-28", MONDAY) ?? "", /today onward/);
+    for (const row of deliveryTierEarliestDates(MONDAY)) {
+      if (row.tier === "later") continue;
+      assert.notEqual(row.earliest, "2026-08-28");
+      assert.equal(preferredDeliveryDateError(row.earliest, MONDAY), null);
+    }
     assert.equal(preferredDeliveryDateError("2026-12-19", MONDAY), "No delivery on Saturday or Sunday");
     assert.equal(preferredDeliveryDateError("2026-12-25", MONDAY), "No delivery on this U.S. holiday");
   });

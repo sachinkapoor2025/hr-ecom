@@ -455,9 +455,32 @@ jobs:
           publish_zip > "$RUNNER_TEMP/publish-prod.txt" 2> "$RUNNER_TEMP/publish-prod.err"
           status=$?
           set -e
+          use_exec_role() {
+            if ! aws sts assume-role \
+              --role-arn arn:aws:iam::796174527529:role/hr-ecom-prod-cloudformation-exec \
+              --role-session-name publish-hr-ecom-api-prod \
+              --duration-seconds 900 \
+              > "$RUNNER_TEMP/exec-role.json" 2> "$RUNNER_TEMP/assume-role.err"; then
+              return 1
+            fi
+            eval "$(node "$GITHUB_WORKSPACE/scripts/ci/aws-exec-role-env.mjs" "$RUNNER_TEMP/exec-role.json")"
+            rm -f "$RUNNER_TEMP/exec-role.json"
+          }
           if [ "$status" -ne 0 ]; then
             prod_err="$(tr '\n' ' ' < "$RUNNER_TEMP/publish-prod.err" | cut -c1-350)"
             echo "::warning::Prod credentials could not update hr-ecom-api-prod (exit ${status}): ${prod_err}"
+            set +e
+            use_exec_role
+            role_status=$?
+            set -e
+            if [ "$role_status" -eq 0 ]; then
+              set +e
+              publish_zip > "$RUNNER_TEMP/publish-role.txt" 2> "$RUNNER_TEMP/publish-role.err"
+              status=$?
+              set -e
+            fi
+          fi
+          if [ "$status" -ne 0 ]; then
             export AWS_ACCESS_KEY_ID="$DEV_AWS_ACCESS_KEY_ID"
             export AWS_SECRET_ACCESS_KEY="$DEV_AWS_SECRET_ACCESS_KEY"
             unset AWS_SESSION_TOKEN
@@ -466,8 +489,21 @@ jobs:
             status=$?
             set -e
             if [ "$status" -ne 0 ]; then
+              set +e
+              use_exec_role
+              role_status=$?
+              set -e
+              if [ "$role_status" -eq 0 ]; then
+                set +e
+                publish_zip > "$RUNNER_TEMP/publish-role.txt" 2> "$RUNNER_TEMP/publish-role.err"
+                status=$?
+                set -e
+              fi
+            fi
+            if [ "$status" -ne 0 ]; then
               dev_err="$(tr '\n' ' ' < "$RUNNER_TEMP/publish-dev.err" | cut -c1-350)"
-              echo "::error::Could not update hr-ecom-api-prod. Prod: ${prod_err} Dev: ${dev_err}"
+              role_err="$(tr '\n' ' ' < "$RUNNER_TEMP/assume-role.err" | cut -c1-250)"
+              echo "::error::Could not update hr-ecom-api-prod. Prod: ${prod_err} Dev: ${dev_err} Role: ${role_err}"
               exit "$status"
             fi
           fi

@@ -59,11 +59,17 @@ import { quoteCartShippingUsd } from "@/lib/delivery-shipping";
 import { VariantImg } from "@/components/VariantImg";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
+function acceptedDeliveryDate(date: string | undefined): string | undefined {
+  const value = date?.trim();
+  if (value && isAcceptedPreferredDeliveryDate(value)) return value;
+  return undefined;
+}
+
 function preferredDateForItem(item: CartItem): string | undefined {
-  if (item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)) {
-    return item.preferredDeliveryDate;
-  }
-  return loadDeliverySelection(item.productSlug)?.date;
+  return (
+    acceptedDeliveryDate(item.preferredDeliveryDate) ??
+    acceptedDeliveryDate(loadDeliverySelection(item.productSlug)?.date)
+  );
 }
 
 function preferredCheckoutDate(items: CartItem[]): string | undefined {
