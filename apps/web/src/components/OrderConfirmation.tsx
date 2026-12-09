@@ -421,7 +421,7 @@ export function OrderConfirmation({ order, paid, notice }: OrderConfirmationProp
             </a>
           )}
           <Link
-            href="/products"
+            href="/"
             className="inline-flex items-center justify-center rounded-lg bg-primary text-white font-bold text-sm uppercase tracking-wide px-8 py-3.5 hover:bg-primary/90 transition shadow-md shadow-primary/20"
           >
             Continue shopping
