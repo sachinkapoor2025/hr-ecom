@@ -431,6 +431,16 @@ jobs:
           CHANGE_SET_NAME: api-code-${{ github.run_id }}
         run: |
           set -euo pipefail
+          STACK_STATUS="$(aws cloudformation describe-stacks --stack-name hr-ecom-prod --query 'Stacks[0].StackStatus' --output text)"
+          if [[ "$STACK_STATUS" != "UPDATE_COMPLETE" && "$STACK_STATUS" != "CREATE_COMPLETE" && "$STACK_STATUS" != "UPDATE_ROLLBACK_COMPLETE" ]]; then
+            if ! aws cloudformation describe-stack-events --stack-name hr-ecom-prod --max-items 40 --output json > "$RUNNER_TEMP/stack-events.json"; then
+              echo "::error::Live stack is ${STACK_STATUS}. Could not read stack events."
+              exit 1
+            fi
+            node --input-type=module -e 'import { readFileSync } from "node:fs"; const events = JSON.parse(readFileSync(process.argv[1], "utf8")).StackEvents || []; const failed = events.filter((event) => String(event.ResourceStatus || "").includes("FAILED")).slice(0, 8); for (const event of failed) { const reason = String(event.ResourceStatusReason || "").replace(/[\r\n]+/g, " ").slice(0, 300); console.error("::error::" + event.LogicalResourceId + " " + event.ResourceStatus + " " + reason); }' "$RUNNER_TEMP/stack-events.json"
+            echo "::error::Live stack is ${STACK_STATUS}. Checkout code was not published."
+            exit 1
+          fi
           sam build ApiFunction
           if grep -R -q "28 August 2026" .aws-sam/build/ApiFunction; then
             echo "::error::Refusing to publish. The checkout package still contains the 28 August 2026 cutoff."
