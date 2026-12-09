@@ -24,6 +24,8 @@ export type LastMinuteDeliveryTemplateProps = {
   options?: readonly ExpeditedShippingDef[];
   /** Radio group name — keep unique if two templates ever share a page. */
   name?: string;
+  /** Visible heading. Checkout uses the numbered step. */
+  heading?: string;
   /** Cart mixes UsaRakhi + Orange County — shipping rules apply per vendor. */
   multiVendor?: boolean;
   /** Cart is Orange County only — Rakhi hampers ship free. Flowers, hampers, and cakes use their own rates. */
@@ -45,6 +47,7 @@ export function LastMinuteDeliveryTemplate({
   className = "",
   options = checkoutShippingOptionsForCart(),
   name = "shippingOption",
+  heading = "2. Shipping method",
   multiVendor = false,
   orangeCountyOnly = false,
   cakeQuantity = 0,
@@ -68,7 +71,7 @@ export function LastMinuteDeliveryTemplate({
           id="last-minute-delivery-heading"
           className="mt-1 text-lg sm:text-xl font-bold text-primary leading-snug"
         >
-          2. Shipping method
+          {heading}
         </h2>
         <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
           {cakeChoices.length

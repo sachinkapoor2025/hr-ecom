@@ -257,7 +257,6 @@ export function FlashSaleSection({ product }: { product: Product | null }) {
                   productSlug={product.slug}
                   disabled={product.inventory <= 0}
                   variant="detail"
-                  chooseDeliveryDate
                 />
               </div>
               <Link

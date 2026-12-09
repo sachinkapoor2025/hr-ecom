@@ -21,12 +21,13 @@ import { SecureCheckoutBadge } from "@/components/SecureCheckoutBadge";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { TrustBadges } from "@/components/TrustBadges";
 import { CouponInput } from "@/components/CouponInput";
+import { ExpeditedShippingPicker } from "@/components/ExpeditedShippingPicker";
+import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import { StripePaymentForm } from "@/components/StripePaymentForm";
 import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
 import { RecipientAddressFields } from "@/components/RecipientAddressFields";
-import { formatPreferredDelivery, loadDeliverySelection } from "@/lib/delivery-selection";
 import { getBlossompotProduct } from "@/lib/blossompot-catalog";
-import { isAcceptedPreferredDeliveryDate, preferredDeliveryDateError, type CartItem } from "@hr-ecom/shared";
+import { type CartItem } from "@hr-ecom/shared";
 import { loadWelcomeCoupon } from "@/lib/welcome-coupon";
 import {
   emptyShippingAddress,
@@ -50,28 +51,18 @@ import {
   cartLineUnitTotal,
   STRIPE_PAYMENTS_ENABLED,
   orangeCountyOccasionFlatShippingUsd,
+  orangeCountyCakeQuantity,
   cartHasMultipleShippingVendors,
+  cartIsOrangeCountyOnly,
+  checkoutShippingOptionsForCart,
+  resolveCheckoutShippingCharge,
+  getCheckoutShippingOption,
   type Order,
   type RateQuote,
   type ShippingAddress,
 } from "@hr-ecom/shared";
-import { quoteCartShippingUsd } from "@/lib/delivery-shipping";
 import { VariantImg } from "@/components/VariantImg";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-
-function preferredDateForItem(item: CartItem): string | undefined {
-  if (item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)) {
-    return item.preferredDeliveryDate;
-  }
-  return loadDeliverySelection(item.productSlug)?.date;
-}
-
-function preferredCheckoutDate(items: CartItem[]): string | undefined {
-  return items
-    .map(preferredDateForItem)
-    .filter((date): date is string => Boolean(date))
-    .sort()[0];
-}
 
 function withCatalogCategory(items: CartItem[]): CartItem[] {
   return items.map((item) => {
@@ -160,6 +151,12 @@ function CheckoutPageInner() {
   const [address, setAddress] = useState<ShippingAddress>(emptyShippingAddress);
   const [saveForLater, setSaveForLater] = useState(true);
   const [deliveryUnits, setDeliveryUnits] = useState<DeliveryUnit[]>([]);
+  const shippingCartItems = withCatalogCategory(cart?.items ?? EMPTY_CART_ITEMS);
+  const shippingOptions = checkoutShippingOptionsForCart(shippingCartItems);
+  const [shippingOption, setShippingOption] = useCheckoutShippingOption(
+    shippingOptions.map((option) => option.id),
+    shippingCartItems
+  );
   const addressPrefilled = useRef(false);
   const checkoutInFlight = useRef(false);
   const addressRef = useRef(address);
@@ -695,11 +692,6 @@ function CheckoutPageInner() {
 
       const unitsError = validateDeliveryUnits(deliveryUnits, payload);
       if (unitsError) throw new Error(unitsError);
-      const deliveryDate = preferredCheckoutDate(cart?.items ?? []);
-      if (deliveryDate) {
-        const dateError = preferredDeliveryDateError(deliveryDate);
-        if (dateError) throw new Error(dateError);
-      }
 
       const shipments = buildCheckoutShipmentsFromUnits(deliveryUnits, payload);
 
@@ -730,8 +722,7 @@ function CheckoutPageInner() {
           shipments,
           attribution: getAttributionSnapshotForCheckout(),
           ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
-          shippingOption: "standard",
-          ...(deliveryDate ? { preferredDeliveryDate: deliveryDate } : {}),
+          shippingOption,
         }),
       });
 
@@ -815,30 +806,20 @@ function CheckoutPageInner() {
     orangeCountyOccasionFlatShippingUsd(checkoutItems),
     "USD"
   );
-  const hasSelectedDate =
-    !isRetry && checkoutItems.some((item) => Boolean(preferredDateForItem(item)));
-  const datedShipping = !isRetry
-    ? quoteCartShippingUsd(
-        checkoutItems.map((item) => ({
-          price: item.price,
-          quantity: item.quantity,
-          productSlug: item.productSlug,
-          sku: item.sku,
-          categorySlug: item.categorySlug,
-          image: item.image,
-          vendorSlug: item.vendorSlug,
-          preferredDeliveryDate: preferredDateForItem(item),
-        })),
-        "standard",
-        usdInrRate
-      )
-    : null;
-  const catalogShippingCharge = hasSelectedDate
-    ? convert(datedShipping!.usd, "USD")
-    : shippingQuote.settingsMode === "pass_through"
+  const catalogShippingCharge =
+    shippingQuote.settingsMode === "pass_through"
       ? shippingQuote.customerCharge + occasionFlat
       : multiShippingQuote.totalCharge;
-  const shippingCharge = isRetry ? retryOrder!.shipping : catalogShippingCharge;
+  const cakeQuantity = orangeCountyCakeQuantity(checkoutItems);
+  const shippingCharge = isRetry
+    ? retryOrder!.shipping
+    : resolveCheckoutShippingCharge({
+        optionId: shippingOption,
+        standardCharge: catalogShippingCharge,
+        currency: displayCurrency,
+        usdInrRate,
+        cakeQuantity,
+      });
   const orderTotal = isRetry
     ? retryOrder!.total
     : Math.max(0, displaySubtotal - discount + shippingCharge);
@@ -846,9 +827,7 @@ function CheckoutPageInner() {
 
   const shippingDetailLine = isRetry
     ? null
-    : hasSelectedDate
-      ? datedShipping!.label
-      : "Standard USA delivery · 5 business days";
+    : (getCheckoutShippingOption(shippingOption)?.detail ?? "Standard USA delivery · 5 business days");
 
   return (
     <>
@@ -889,6 +868,21 @@ function CheckoutPageInner() {
               saveForLater={saveForLater}
               onSaveForLaterChange={setSaveForLater}
             />
+
+            {!isRetry ? (
+              <ExpeditedShippingPicker
+                value={shippingOption}
+                onChange={setShippingOption}
+                standardCharge={catalogShippingCharge}
+                formatMoney={format}
+                currency={displayCurrency}
+                usdInrRate={usdInrRate}
+                options={checkoutShippingOptionsForCart(checkoutItems)}
+                multiVendor={cartHasMultipleShippingVendors(checkoutItems)}
+                orangeCountyOnly={cartIsOrangeCountyOnly(checkoutItems)}
+                cakeQuantity={cakeQuantity}
+              />
+            ) : null}
 
             {showSplitDelivery && (
               <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
@@ -1006,11 +1000,6 @@ function CheckoutPageInner() {
                       ) : null}
                       <span className="text-slate-700 line-clamp-2">
                         {item.name} × {item.quantity}
-                        {preferredDateForItem(item) ? (
-                          <span className="mt-0.5 block text-xs text-slate-500">
-                            Preferred delivery: {formatPreferredDelivery(preferredDateForItem(item)!)}
-                          </span>
-                        ) : null}
                       </span>
                     </div>
                     <span className="font-medium text-slate-900 shrink-0">
@@ -1064,9 +1053,7 @@ function CheckoutPageInner() {
               </div>
               {!isRetry ? (
                 <p className="text-[11px] text-slate-500 leading-snug">
-                  {hasSelectedDate
-                    ? "Shipping follows the delivery date chosen with the gift. Delivery within 5 days and later dates are free."
-                    : cartHasMultipleShippingVendors(checkoutItems)
+                  {cartHasMultipleShippingVendors(checkoutItems)
                       ? "Shipping is calculated separately. UsaRakhi orders of $15 or more ship free. Flowers, paid hampers, and cakes add the charge shown on the product."
                       : shippingCharge > 0
                         ? "This shipping charge matches the flower or hamper rate. Free shipping applies only where the product says shipping is free."
