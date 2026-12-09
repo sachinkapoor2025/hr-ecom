@@ -457,11 +457,6 @@ jobs:
             # shellcheck disable=SC2206
             CREATE_ARGS+=(--parameters $PARAMS)
           fi
-          aws cloudformation list-change-sets --stack-name hr-ecom-prod --query "Summaries[?starts_with(ChangeSetName, 'api-code-')].ChangeSetName" --output text | tr '\t' '\n' | while read -r name; do
-            if [[ -n "$name" && "$name" != "None" ]]; then
-              aws cloudformation delete-change-set --stack-name hr-ecom-prod --change-set-name "$name" || true
-            fi
-          done
           aws "${CREATE_ARGS[@]}"
           if ! aws cloudformation wait change-set-create-complete --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME"; then
             REASON="$(aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME" --query '[Status,StatusReason]' --output text || true)"
@@ -480,8 +475,15 @@ jobs:
           aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json > "$RUNNER_TEMP/changeset-pages/stack-template.json"
           aws cloudformation get-template --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN" --template-stage Processed --output json > "$RUNNER_TEMP/changeset-pages/change-template.json"
           node "$GITHUB_WORKSPACE/scripts/ci/hr-ecom-prod-changeset-review.mjs" "$RUNNER_TEMP/changeset-pages"
-          aws cloudformation execute-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN"
-          aws cloudformation wait stack-update-complete --stack-name hr-ecom-prod
+          if ! aws cloudformation execute-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN"; then
+            echo "::error::The reviewed checkout code change could not be executed."
+            exit 1
+          fi
+          if ! aws cloudformation wait stack-update-complete --stack-name hr-ecom-prod; then
+            STATUS="$(aws cloudformation describe-stacks --stack-name hr-ecom-prod --query 'Stacks[0].StackStatus' --output text || true)"
+            echo "::error::Live checkout update did not finish. Stack status ${STATUS}."
+            exit 1
+          fi
 
   prod-change-set-preflight:
     if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'preflight' }}
