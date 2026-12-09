@@ -204,7 +204,7 @@ export function deliveryDateShippingUsd(tier: DeliveryDateTier): number {
 export function deliveryDateShippingLabel(tier: DeliveryDateTier): string {
   if (tier === "next_day") return "Next-day delivery";
   if (tier === "within_3_days") return "Delivery within 3 days";
-  if (tier === "within_5_days") return "Delivery within 5 days";
+  if (tier === "within_5_days") return "Delivery in 5–7 days";
   return "Scheduled delivery";
 }
 

@@ -112,28 +112,27 @@ function ensureVendorSlugs(items: CartItem[]): CartItem[] {
   });
 }
 
-async function getCart(userKey: string): Promise<Cart & { createdAt?: string }> {
+type StoredCart = Cart & { createdAt?: string; pendingOrderId?: string };
+
+async function getCart(userKey: string): Promise<StoredCart> {
   const result = await docClient.send(
     new GetCommand({
       TableName: CARTS_TABLE,
       Key: { PK: cartKeys.pk(userKey), SK: cartKeys.sk() },
     })
   );
-  const raw = (result.Item as Cart & { createdAt?: string }) ?? { items: [], updatedAt: now() };
+  const raw = (result.Item as StoredCart) ?? { items: [], updatedAt: now() };
   return { ...raw, items: ensureVendorSlugs(ensureLineIds(raw.items ?? [])) };
 }
 
 /** Single Put — avoids a second Get on every cart write. */
-async function saveCart(
-  userKey: string,
-  cart: Cart & { createdAt?: string },
-  sessionId?: string
-) {
+async function saveCart(userKey: string, cart: StoredCart, sessionId?: string) {
   const timestamp = now();
   const createdAt = cart.createdAt ?? timestamp;
   const items = ensureVendorSlugs(ensureLineIds(cart.items ?? []));
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const value = items.reduce((sum, i) => sum + cartLineUnitTotal(i) * i.quantity, 0);
+  const pendingOrderId = cart.pendingOrderId?.trim();
 
   await docClient.send(
     new PutCommand({
@@ -149,6 +148,7 @@ async function saveCart(
         value,
         currency: items[0]?.currency,
         updatedAt: timestamp,
+        ...(pendingOrderId ? { pendingOrderId } : {}),
         GSI1PK: cartKeys.gsi1pk(),
         GSI1SK: cartKeys.gsi1sk(timestamp),
         expiresAt: ttlInDays(CART_TTL_DAYS),
@@ -257,15 +257,14 @@ export async function addToCart(event: APIGatewayProxyEventV2) {
     return badRequest("This rakhi cannot be added as an add-on to itself");
   }
   const signature = cartAddonSignature(addons);
-  const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim();
-  const deliveryMethod = parsed.data.deliveryMethod;
-  if (preferredDeliveryDate) {
-    const dateError = preferredDeliveryDateError(preferredDeliveryDate);
-    if (dateError) return badRequest(dateError);
-  }
-  if (deliveryMethod && !isDeliveryDateMethodId(deliveryMethod)) {
-    return badRequest("That delivery method is not available");
-  }
+  // A delivery date is never required. An old client may still send one; an invalid
+  // date must not stop the product from being added.
+  const requestedDate = parsed.data.preferredDeliveryDate?.trim();
+  const preferredDeliveryDate =
+    requestedDate && !preferredDeliveryDateError(requestedDate) ? requestedDate : undefined;
+  const requestedMethod = parsed.data.deliveryMethod;
+  const deliveryMethod =
+    requestedMethod && isDeliveryDateMethodId(requestedMethod) ? requestedMethod : undefined;
 
   // Vendor / hamper / flash fixed-price deals — do not stack competitive cuts.
   const unitPrice = sellingUnitPrice(product);
@@ -322,6 +321,8 @@ export async function addToCart(event: APIGatewayProxyEventV2) {
     cart.items.push(item);
   }
 
+  // Cart contents changed, so a previous unpaid checkout must not be reused.
+  delete cart.pendingOrderId;
   await saveCart(userKey, cart, getSessionId(event));
 
   const sessionId = getSessionId(event);
@@ -349,6 +350,7 @@ export async function removeFromCart(event: APIGatewayProxyEventV2) {
     (i) => i.lineId !== lineId && i.productSlug !== lineId
   );
   if (cart.items.length === before) return badRequest("Item not in cart");
+  delete cart.pendingOrderId;
   await saveCart(userKey, cart, getSessionId(event));
   return ok({ cart });
 }
@@ -405,6 +407,7 @@ export async function updateCartItem(event: APIGatewayProxyEventV2) {
 
   item.quantity = quantity;
   if (!item.lineId) item.lineId = uuidv4();
+  delete cart.pendingOrderId;
   await saveCart(userKey, cart, getSessionId(event));
   return ok({ cart });
 }

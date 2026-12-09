@@ -38,20 +38,27 @@ export async function createRazorpayOrder(order: Order) {
 
   const razorpay = getRazorpay();
   if (!razorpay) {
-    return {
-      razorpayOrderId: `order_dev_${order.orderId}`,
-      keyId: publishableKeyId,
-      qrImageUrl: undefined as string | undefined,
-      qrId: undefined as string | undefined,
-    };
+    throw new Error(
+      "Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on the API."
+    );
   }
 
-  const rpOrder = await razorpay.orders.create({
-    amount: Math.round(order.total * 100),
-    currency: order.currency,
-    receipt: order.orderId,
-    notes: { orderId: order.orderId },
-  });
+  let rpOrder: { id: string };
+  try {
+    rpOrder = await razorpay.orders.create({
+      amount: Math.round(order.total * 100),
+      currency: order.currency,
+      receipt: order.orderId,
+      notes: { orderId: order.orderId },
+    });
+  } catch (err) {
+    const description =
+      err && typeof err === "object" && "error" in err
+        ? String((err as { error?: { description?: string } }).error?.description ?? "")
+        : "";
+    console.error("Razorpay order create failed", description || (err instanceof Error ? err.message : "unknown"));
+    throw new Error("Razorpay could not start this payment. Please try again or pay with Stripe.");
+  }
 
   let qrImageUrl: string | undefined;
   let qrId: string | undefined;
@@ -146,8 +153,58 @@ export async function verifyRazorpayPayment(event: APIGatewayProxyEventV2) {
     return badRequest("Invalid payment signature");
   }
 
+  const settled = await razorpayCapturedPayment({
+    razorpayOrderId,
+    razorpayPaymentId,
+    amount: Math.round(order.total * 100),
+    currency: order.currency,
+  });
+  if (settled === "pending") {
+    return ok({ verified: false, status: "pending" });
+  }
+  if (settled !== "captured") {
+    return badRequest(
+      settled === "mismatch"
+        ? "Payment does not match this order"
+        : "Razorpay has not captured this payment"
+    );
+  }
+
   await markOrderPaid(orderId, { razorpayPaymentId });
-  return ok({ verified: true });
+  return ok({ verified: true, status: "paid" });
+}
+
+type RazorpaySettleState = "captured" | "pending" | "failed" | "mismatch";
+
+/** Signature already matched. Confirm Razorpay captured this exact amount before the order is paid. */
+async function razorpayCapturedPayment(input: {
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  amount: number;
+  currency: string;
+}): Promise<RazorpaySettleState> {
+  const razorpay = getRazorpay();
+  if (!razorpay) return "failed";
+  try {
+    const payment = (await razorpay.payments.fetch(input.razorpayPaymentId)) as {
+      id?: string;
+      order_id?: string;
+      amount?: number;
+      currency?: string;
+      status?: string;
+    };
+    if (payment.order_id && payment.order_id !== input.razorpayOrderId) return "mismatch";
+    if (typeof payment.amount === "number" && payment.amount !== input.amount) return "mismatch";
+    if (payment.currency && payment.currency.toUpperCase() !== input.currency.toUpperCase()) {
+      return "mismatch";
+    }
+    if (payment.status === "captured") return "captured";
+    if (payment.status === "authorized" || payment.status === "created") return "pending";
+    return "failed";
+  } catch (err) {
+    console.error("Razorpay payment fetch failed", err instanceof Error ? err.message : "unknown");
+    return "failed";
+  }
 }
 
 type Notes = Record<string, unknown> | unknown[] | null | undefined;
@@ -280,9 +337,7 @@ export async function syncRazorpayCaptureForOrder(orderId: string): Promise<{
     const payments = (await razorpay.orders.fetchPayments(razorpayOrderId)) as {
       items?: Array<{ id?: string; status?: string }>;
     };
-    const captured = (payments.items ?? []).find(
-      (p) => p.status === "captured" || p.status === "authorized"
-    );
+    const captured = (payments.items ?? []).find((p) => p.status === "captured");
     if (!captured?.id) {
       const rpOrder = (await razorpay.orders.fetch(razorpayOrderId)) as { status?: string };
       if (rpOrder.status !== "paid") {
@@ -383,6 +438,12 @@ export async function syncAdminOrderPayment(event: APIGatewayProxyEventV2) {
   });
 }
 
+function razorpayRawBody(event: APIGatewayProxyEventV2): string {
+  if (!event.body) return "";
+  if (event.isBase64Encoded) return Buffer.from(event.body, "base64").toString("utf8");
+  return event.body;
+}
+
 export async function razorpayWebhook(event: APIGatewayProxyEventV2) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
   const env = process.env.ENVIRONMENT ?? "dev";
@@ -399,11 +460,12 @@ export async function razorpayWebhook(event: APIGatewayProxyEventV2) {
     event.headers?.["x-razorpay-signature"] ?? event.headers?.["X-Razorpay-Signature"];
   if (!signature) return badRequest("Missing signature");
 
-  const expected = crypto.createHmac("sha256", secret).update(event.body ?? "").digest("hex");
+  const rawBody = razorpayRawBody(event);
+  const expected = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
   if (!razorpaySignaturesMatch(expected, signature)) return badRequest("Invalid signature");
 
   try {
-    const payload = JSON.parse(event.body ?? "{}") as {
+    const payload = JSON.parse(rawBody || "{}") as {
       event?: string;
       payload?: {
         payment?: { entity?: Record<string, unknown> };

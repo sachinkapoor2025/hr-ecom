@@ -1,4 +1,4 @@
-import { PutCommand, GetCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, GetCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { v4 as uuidv4 } from "uuid";
 import {
@@ -12,6 +12,7 @@ import {
   correctOrderAddressSchema,
   MAX_ORDER_ADDRESS_CORRECTIONS,
   orderKeys,
+  cartKeys,
   customerKeys,
   ORDER_STATUS,
   ORDER_STATUS_TRANSITIONS,
@@ -50,7 +51,7 @@ import {
   type VendorFulfillment,
 } from "@hr-ecom/shared";
 import { resolveCheckoutUsdInrRate } from "../lib/exchange-rate";
-import { docClient, ORDERS_TABLE, CUSTOMERS_TABLE, now } from "../lib/db";
+import { docClient, ORDERS_TABLE, CUSTOMERS_TABLE, CARTS_TABLE, now } from "../lib/db";
 import { ok, created, badRequest, unauthorized, forbidden, notFound } from "../lib/response";
 import { getAuth, getSessionId, getUserOrSessionKey, requireAdmin } from "../lib/auth";
 import { getCartHandler, clearCartForUser } from "./cart";
@@ -240,6 +241,48 @@ export async function captureLead(event: APIGatewayProxyEventV2) {
   });
 }
 
+async function rememberPendingCheckout(userKey: string, orderId: string): Promise<void> {
+  await docClient.send(
+    new UpdateCommand({
+      TableName: CARTS_TABLE,
+      Key: { PK: cartKeys.pk(userKey), SK: cartKeys.sk() },
+      UpdateExpression: "SET pendingOrderId = :id",
+      ExpressionAttributeValues: { ":id": orderId },
+    })
+  );
+}
+
+/** A second Pay click reuses the unpaid order instead of charging a second one. */
+async function reusePendingCheckout(
+  event: APIGatewayProxyEventV2,
+  userKey: string
+): Promise<Awaited<ReturnType<typeof retryOrderPayment>> | null> {
+  const result = await docClient.send(
+    new GetCommand({
+      TableName: CARTS_TABLE,
+      Key: { PK: cartKeys.pk(userKey), SK: cartKeys.sk() },
+    })
+  );
+  const pendingOrderId = result.Item?.pendingOrderId;
+  if (typeof pendingOrderId !== "string" || !pendingOrderId) return null;
+
+  const existing = await fetchOrder(pendingOrderId);
+  if (!existing || existing.status !== ORDER_STATUS.PENDING_PAYMENT) return null;
+
+  const auth = getAuth(event);
+  const sessionId = getSessionId(event);
+  const owns = Boolean(
+    (auth?.userId && existing.userId === auth.userId) ||
+      (sessionId && existing.sessionId === sessionId)
+  );
+  if (!owns) return null;
+
+  return retryOrderPayment({
+    ...event,
+    pathParameters: { ...(event.pathParameters ?? {}), orderId: pendingOrderId },
+  });
+}
+
 export async function checkout(event: APIGatewayProxyEventV2) {
   const userKey = getUserOrSessionKey(event);
   if (!userKey) return unauthorized("Session or auth required");
@@ -255,6 +298,9 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   const cart = cartBody.cart;
 
   if (!cart?.items?.length) return badRequest("Cart is empty");
+
+  const reused = await reusePendingCheckout(event, userKey);
+  if (reused) return reused;
 
   const cartCurrency = cart.items[0]?.currency ?? "USD";
   const checkoutCurrency = parsed.data.checkoutCurrency ?? cartCurrency;
@@ -278,19 +324,17 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   const stockError = await validateOrderInventory(orderItems);
   if (stockError) return badRequest(stockError);
 
-  const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim() || undefined;
-  if (preferredDeliveryDate) {
-    const dateError = preferredDeliveryDateError(preferredDeliveryDate);
-    if (dateError) return badRequest(dateError);
+  let preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim() || undefined;
+  if (preferredDeliveryDate && preferredDeliveryDateError(preferredDeliveryDate)) {
+    preferredDeliveryDate = undefined;
   }
   for (const item of orderItems) {
     const itemDate = item.preferredDeliveryDate?.trim();
-    if (itemDate) {
-      const dateError = preferredDeliveryDateError(itemDate);
-      if (dateError) return badRequest(dateError);
+    if (itemDate && !preferredDeliveryDateError(itemDate)) {
       if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(itemDate);
       continue;
     }
+    if (itemDate) delete item.preferredDeliveryDate;
     if (preferredDeliveryDate) {
       item.preferredDeliveryDate = preferredDeliveryDate;
       if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(preferredDeliveryDate);
@@ -546,6 +590,9 @@ export async function checkout(event: APIGatewayProxyEventV2) {
     order.paymentIntentId = payment.paymentIntentId;
     await docClient.send(new PutCommand({ TableName: ORDERS_TABLE, Item: buildOrderItem(order, userKey) }));
     await putOrderNumberPointer(orderNumber, orderId);
+    await rememberPendingCheckout(userKey, orderId).catch((err) => {
+      console.error("Could not remember pending checkout", err);
+    });
     // Keep cart until payment succeeds so cancel/retry still has items.
     const emailResult = await notifyAdminOrderPlaced(order);
     if (!emailResult.ok) console.error("Order placed email failed:", emailResult.error);
@@ -561,6 +608,9 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   order.razorpayOrderId = payment.razorpayOrderId;
   await docClient.send(new PutCommand({ TableName: ORDERS_TABLE, Item: buildOrderItem(order, userKey) }));
   await putOrderNumberPointer(orderNumber, orderId);
+  await rememberPendingCheckout(userKey, orderId).catch((err) => {
+    console.error("Could not remember pending checkout", err);
+  });
   // Keep cart until payment succeeds so cancel/retry still has items.
   const emailResult = await notifyAdminOrderPlaced(order);
   if (!emailResult.ok) console.error("Order placed email failed:", emailResult.error);
@@ -1274,6 +1324,7 @@ export async function retryOrderPayment(event: APIGatewayProxyEventV2) {
       paymentIntentId: payment.paymentIntentId,
       updatedAt: timestamp,
     };
+    delete updated.razorpayOrderId;
     await docClient.send(new PutCommand({ TableName: ORDERS_TABLE, Item: updated }));
     return ok({
       order: updated,
