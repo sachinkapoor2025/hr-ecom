@@ -63,12 +63,12 @@ export function PaymentMethodPicker({
   }
 
   return (
-    <div className="mb-6">
-      <p className="text-xs text-slate-600 mb-3">
+    <fieldset className="mb-6">
+      <legend className="text-xs text-slate-600 mb-3">
         {checkoutCurrency === "USD"
-          ? "Choose Razorpay or Stripe. Stripe processes USD card payments."
+          ? "Choose one method. Stripe processes USD card payments. Razorpay is a separate checkout."
           : "Razorpay supports INR. Switch the shop currency to USD to pay with Stripe."}
-      </p>
+      </legend>
       {!STRIPE_PAYMENTS_ENABLED ? (
         <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3">
           Stripe card payments are temporarily on hold. Please continue with Razorpay.
@@ -78,23 +78,28 @@ export function PaymentMethodPicker({
         {options.map((option) => {
           const selected = value === option.id;
           return (
-            <button
+            <label
               key={option.id}
-              type="button"
-              onClick={() => onChange(option.id)}
-              className={`flex items-center gap-3 rounded-xl border-2 px-4 py-4 text-left transition-all ${
+              className={`flex items-center gap-3 rounded-xl border-2 px-4 py-4 text-left transition-all cursor-pointer ${
                 selected
                   ? "border-nav bg-blue-50 shadow-sm ring-1 ring-nav/20"
                   : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
               }`}
-              aria-pressed={selected}
             >
+              <input
+                type="radio"
+                name="paymentMethod"
+                value={option.id}
+                checked={selected}
+                onChange={() => onChange(option.id)}
+                className="h-4 w-4 border-slate-300 text-nav focus:ring-nav"
+              />
               {option.icon}
               <span className="font-semibold text-slate-900 text-sm">{option.label}</span>
-            </button>
+            </label>
           );
         })}
       </div>
-    </div>
+    </fieldset>
   );
 }

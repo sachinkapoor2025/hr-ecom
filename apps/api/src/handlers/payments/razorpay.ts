@@ -1,13 +1,14 @@
-import Razorpay from "razorpay";
 import crypto from "crypto";
+import Razorpay from "razorpay";
 import type { Order } from "@hr-ecom/shared";
 import { ORDER_STATUS, orderKeys } from "@hr-ecom/shared";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { ok, badRequest, serverError, unauthorized, notFound, forbidden } from "../../lib/response";
-import { getUserOrSessionKey, requireAdmin } from "../../lib/auth";
+import { getAuth, getSessionId, getUserOrSessionKey, requireAdmin } from "../../lib/auth";
 import { markOrderPaid, getOrderById } from "../orders";
 import { isLoadTestMode } from "../../lib/load-test";
+import { razorpayPaymentSignature, razorpaySignaturesMatch } from "./razorpay-signature";
 import { docClient, ORDERS_TABLE } from "../../lib/db";
 
 function getRazorpayCredentials() {
@@ -81,6 +82,19 @@ export async function createRazorpayOrder(order: Order) {
   };
 }
 
+function canAccessOrder(
+  event: APIGatewayProxyEventV2,
+  order: { userId?: string; sessionId?: string }
+): boolean {
+  const auth = getAuth(event);
+  const sessionId = getSessionId(event);
+  return Boolean(
+    auth?.isAdmin ||
+      (auth?.userId && order.userId === auth.userId) ||
+      (sessionId && order.sessionId === sessionId)
+  );
+}
+
 export async function verifyRazorpayPayment(event: APIGatewayProxyEventV2) {
   const userKey = getUserOrSessionKey(event);
   if (!userKey) return unauthorized("Session or auth required");
@@ -97,24 +111,38 @@ export async function verifyRazorpayPayment(event: APIGatewayProxyEventV2) {
     return badRequest("Missing payment verification fields");
   }
 
+  if (razorpayOrderId.includes("_dev_") || razorpayOrderId.includes("_loadtest_")) {
+    return badRequest("Razorpay payment could not be verified");
+  }
+
   const order = await getOrderById(orderId);
   if (!order) return badRequest("Order not found");
+  if (!canAccessOrder(event, order)) return forbidden();
+  if (order.paymentProvider && order.paymentProvider !== "razorpay") {
+    return badRequest("This order is not a Razorpay payment");
+  }
   if (order.razorpayOrderId && order.razorpayOrderId !== razorpayOrderId) {
     return badRequest("Payment order mismatch");
   }
 
-  const { keySecret } = getRazorpayCredentials();
-  if (!keySecret) {
-    await markOrderPaid(orderId, { razorpayPaymentId });
-    return ok({ verified: true, mode: "dev" });
+  if (
+    order.status === ORDER_STATUS.PAID ||
+    order.status === ORDER_STATUS.PROCESSING ||
+    order.status === ORDER_STATUS.ACCEPTED
+  ) {
+    return ok({ verified: true, alreadyPaid: true });
+  }
+  if (order.status !== ORDER_STATUS.PENDING_PAYMENT) {
+    return badRequest("This order is not awaiting payment");
   }
 
-  const expected = crypto
-    .createHmac("sha256", keySecret)
-    .update(`${razorpayOrderId}|${razorpayPaymentId}`)
-    .digest("hex");
+  const { keySecret } = getRazorpayCredentials();
+  if (!keySecret) {
+    return badRequest("Razorpay is not configured");
+  }
 
-  if (expected !== razorpaySignature) {
+  const expected = razorpayPaymentSignature(keySecret, razorpayOrderId, razorpayPaymentId);
+  if (!razorpaySignaturesMatch(expected, razorpaySignature)) {
     return badRequest("Invalid payment signature");
   }
 
@@ -371,12 +399,8 @@ export async function razorpayWebhook(event: APIGatewayProxyEventV2) {
     event.headers?.["x-razorpay-signature"] ?? event.headers?.["X-Razorpay-Signature"];
   if (!signature) return badRequest("Missing signature");
 
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(event.body ?? "")
-    .digest("hex");
-
-  if (expected !== signature) return badRequest("Invalid signature");
+  const expected = crypto.createHmac("sha256", secret).update(event.body ?? "").digest("hex");
+  if (!razorpaySignaturesMatch(expected, signature)) return badRequest("Invalid signature");
 
   try {
     const payload = JSON.parse(event.body ?? "{}") as {

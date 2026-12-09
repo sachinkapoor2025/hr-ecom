@@ -457,15 +457,8 @@ function CheckoutPageInner() {
 
   const openRazorpayCheckout = async (order: Order, razorpayOrderId: string, razorpayKeyId?: string) => {
     const key = razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    if (!key || razorpayOrderId.includes("_dev_")) {
-      trackPurchase(order.total, {
-        orderId: order.orderId,
-        provider: "razorpay_dev",
-        currency: order.currency,
-      });
-      await refresh();
-      router.push(`/orders/${order.orderId}?dev=1`);
-      return;
+    if (!key || razorpayOrderId.includes("_dev_") || razorpayOrderId.includes("_loadtest_")) {
+      throw new Error("Razorpay could not be started. Check payment configuration and try again.");
     }
 
     if (typeof window.Razorpay === "undefined") {
@@ -619,7 +612,7 @@ function CheckoutPageInner() {
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (checkoutInFlight.current) return;
+    if (checkoutInFlight.current || stripeCheckout || razorpayPayment) return;
     const stripeCurrency = retryOrder?.currency ?? displayCurrency;
     if (paymentMethod === "stripe" && stripeCurrency !== "USD") {
       setError("Stripe is available for USD payments. Switch the currency to USD, or continue with Razorpay.");
@@ -1152,9 +1145,11 @@ function CheckoutPageInner() {
                       paymentIntentId,
                     }),
                   });
-                  if (confirmed.status === "failed" || confirmed.status === "cancelled") {
+                  if (confirmed.status !== "paid") {
                     throw new Error(
-                      "Stripe did not complete this payment. Please try another card or pay with Razorpay."
+                      confirmed.status === "pending"
+                        ? "Stripe is still processing this payment. The order is marked paid only after Stripe confirms it."
+                        : "Stripe did not complete this payment. Please try another card or pay with Razorpay."
                     );
                   }
                   trackPurchase(orderTotal, {
