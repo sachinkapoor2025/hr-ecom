@@ -55,8 +55,14 @@ applications:
               if [ -n "${API_URL:-}" ] && [ "$API_URL" != "None" ]; then
                 export NEXT_PUBLIC_API_URL="$API_URL"
               elif [ "${AWS_BRANCH:-}" = "dev" ]; then
-                echo "Refusing to build the dev site against the live payment API."
-                exit 1
+                case "${NEXT_PUBLIC_API_URL:-}" in
+                  ""|*0iwn6h2ds8*|*/prod|*/prod/)
+                    echo "Refusing to build the dev site against the live payment API."
+                    echo "Set the dev branch NEXT_PUBLIC_API_URL to the hr-ecom-dev API, or allow this build to read the hr-ecom-dev stack ApiUrl."
+                    exit 1
+                    ;;
+                esac
+                echo "CloudFormation ApiUrl was not readable. Using the dev branch API URL."
               elif printf '%s' "${NEXT_PUBLIC_API_URL:-}" | grep -q '0iwn6h2ds8'; then
                 export NEXT_PUBLIC_API_URL="https://foqu2ap4qi.execute-api.us-east-1.amazonaws.com/prod"
               fi

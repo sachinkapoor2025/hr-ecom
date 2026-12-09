@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
+import { confirmStripeWithServer } from "@/lib/confirm-stripe-payment";
 import { useSessionId } from "@/lib/session";
 import { useAuth } from "@/lib/auth-context";
 import { trackPurchase } from "@/lib/track";
@@ -37,17 +38,17 @@ function OrderDetailInner({ orderId }: { orderId: string }) {
           (redirectStatus === "succeeded" || redirectStatus === "processing" || redirectStatus === "pending")
         ) {
           try {
-            const confirmed = await api<{ status: string }>(`/payments/stripe/confirm`, {
-              method: "POST",
+            const confirmed = await confirmStripeWithServer({
+              orderId,
+              paymentIntentId,
               sessionId,
               token,
-              body: JSON.stringify({ orderId, paymentIntentId }),
             });
-            if (confirmed.status === "pending") {
+            if (confirmed === "pending") {
               setNotice(
                 "Your Stripe payment is still processing. This page will show the order as paid once it completes."
               );
-            } else if (confirmed.status === "failed" || confirmed.status === "cancelled") {
+            } else if (confirmed === "failed" || confirmed === "cancelled") {
               setNotice("Stripe did not complete this payment. You can retry from checkout.");
             }
           } catch (err) {

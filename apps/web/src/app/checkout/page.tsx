@@ -44,6 +44,7 @@ import {
 import { fetchAccount, createAccountAddress } from "@/lib/account";
 import {
   ORDER_STATUS,
+  isOrderPaymentSettled,
   EMAIL_ADDRESS_MESSAGE,
   isValidEmailAddress,
   isValidShippingPhone,
@@ -61,6 +62,7 @@ import {
   type RateQuote,
   type ShippingAddress,
 } from "@hr-ecom/shared";
+import { confirmStripeWithServer } from "@/lib/confirm-stripe-payment";
 import { VariantImg } from "@/components/VariantImg";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
@@ -468,92 +470,114 @@ function CheckoutPageInner() {
     setOpeningRazorpay(true);
     try {
       await new Promise<void>((resolve, reject) => {
-        const rzp = new window.Razorpay({
-          key,
-          amount: Math.round(order.total * 100),
-          currency: order.currency,
-          name: "UsaRakhi",
-          description: `Order ${order.orderId.slice(0, 8)}`,
-          order_id: razorpayOrderId,
-          prefill: {
-            name: address.name,
-            email: address.email,
-            contact: address.phone || undefined,
-          },
-          theme: { color: "#183a68" },
-          config: {
-            display: {
-              preferences: { show_default_blocks: true },
+        let settled = false;
+        const finish = (fn: () => void) => {
+          if (settled) return;
+          settled = true;
+          fn();
+        };
+        try {
+          const rzp = new window.Razorpay({
+            key,
+            amount: Math.round(order.total * 100),
+            currency: order.currency,
+            name: "UsaRakhi",
+            description: `Order ${order.orderId.slice(0, 8)}`,
+            order_id: razorpayOrderId,
+            prefill: {
+              name: address.name,
+              email: address.email,
+              contact: address.phone || undefined,
             },
-          },
-          method: {
-            upi: true,
-            card: true,
-            netbanking: true,
-            wallet: true,
-          },
-          handler: async (response: {
-            razorpay_order_id: string;
-            razorpay_payment_id: string;
-            razorpay_signature: string;
-          }) => {
-            try {
-              await api("/payments/razorpay/verify", {
-                method: "POST",
-                sessionId,
-                token,
-                body: JSON.stringify({
-                  orderId: order.orderId,
-                  razorpayOrderId: response.razorpay_order_id,
-                  razorpayPaymentId: response.razorpay_payment_id,
-                  razorpaySignature: response.razorpay_signature,
-                }),
-              });
-              trackPurchase(order.total, {
-                orderId: order.orderId,
-                provider: "razorpay",
-                currency: order.currency,
-              });
-              await refresh();
-              resolve();
-              router.push(`/orders/${order.orderId}`);
-            } catch (verifyErr) {
-              // Payment may already be captured; webhook/reconcile can still mark paid.
+            theme: { color: "#183a68" },
+            // USD checkout is card-only. UPI, netbanking, and wallets are INR methods
+            // and Razorpay refuses to open when they are forced onto a USD order.
+            ...(order.currency === "INR"
+              ? {
+                  method: {
+                    upi: true,
+                    card: true,
+                    netbanking: true,
+                    wallet: true,
+                  },
+                }
+              : {}),
+            handler: async (response: {
+              razorpay_order_id: string;
+              razorpay_payment_id: string;
+              razorpay_signature: string;
+            }) => {
               try {
-                for (let i = 0; i < 8; i++) {
-                  await new Promise((r) => setTimeout(r, 1500));
-                  const res = await api<{ order: Order }>(`/orders/${order.orderId}`, {
+                const verified = await api<{ verified?: boolean; status?: string }>(
+                  "/payments/razorpay/verify",
+                  {
+                    method: "POST",
                     sessionId,
                     token,
-                  });
-                  if (res.order.status !== "pending_payment") {
-                    trackPurchase(order.total, {
+                    body: JSON.stringify({
                       orderId: order.orderId,
-                      provider: "razorpay",
-                      currency: order.currency,
-                    });
-                    await refresh();
-                    resolve();
-                    router.push(`/orders/${order.orderId}`);
-                    return;
+                      razorpayOrderId: response.razorpay_order_id,
+                      razorpayPaymentId: response.razorpay_payment_id,
+                      razorpaySignature: response.razorpay_signature,
+                    }),
                   }
+                );
+                if (verified.verified !== true) {
+                  throw new Error(
+                    verified.status === "pending"
+                      ? "Razorpay is still processing this payment. The order is marked paid only after Razorpay confirms it."
+                      : "Razorpay did not confirm this payment."
+                  );
                 }
-              } catch {
-                /* fall through */
+                trackPurchase(order.total, {
+                  orderId: order.orderId,
+                  provider: "razorpay",
+                  currency: order.currency,
+                });
+                await refresh();
+                finish(resolve);
+                router.push(`/orders/${order.orderId}`);
+              } catch (verifyErr) {
+                try {
+                  for (let i = 0; i < 8; i++) {
+                    await new Promise((r) => setTimeout(r, 1500));
+                    const res = await api<{ order: Order }>(`/orders/${order.orderId}`, {
+                      sessionId,
+                      token,
+                    });
+                    if (isOrderPaymentSettled(res.order.status)) {
+                      trackPurchase(order.total, {
+                        orderId: order.orderId,
+                        provider: "razorpay",
+                        currency: order.currency,
+                      });
+                      await refresh();
+                      finish(resolve);
+                      router.push(`/orders/${order.orderId}`);
+                      return;
+                    }
+                  }
+                } catch {
+                  /* fall through */
+                }
+                finish(() => reject(verifyErr));
               }
-              reject(verifyErr);
-            }
-          },
-          modal: {
-            ondismiss: () => reject(new Error("Payment cancelled")),
-          },
-        });
+            },
+            modal: {
+              ondismiss: () => finish(() => reject(new Error("Payment cancelled"))),
+            },
+          });
 
-        rzp.on("payment.failed", (response) => {
-          reject(new Error(response.error?.description ?? "Payment failed"));
-        });
+          rzp.on("payment.failed", (response) => {
+            finish(() => reject(new Error(response.error?.description ?? "Payment failed")));
+          });
 
-        rzp.open();
+          rzp.open();
+        } catch (err) {
+          finish(() =>
+            reject(err instanceof Error ? err : new Error("Razorpay could not be opened"))
+          );
+        }
       });
     } finally {
       setOpeningRazorpay(false);
@@ -1136,18 +1160,15 @@ function CheckoutPageInner() {
                 amountLabel={format(orderTotal, displayCurrency)}
                 onError={setError}
                 onComplete={async (paymentIntentId) => {
-                  const confirmed = await api<{ status: string }>("/payments/stripe/confirm", {
-                    method: "POST",
+                  const confirmed = await confirmStripeWithServer({
+                    orderId: stripeCheckout.orderId,
+                    paymentIntentId,
                     sessionId,
                     token,
-                    body: JSON.stringify({
-                      orderId: stripeCheckout.orderId,
-                      paymentIntentId,
-                    }),
                   });
-                  if (confirmed.status !== "paid") {
+                  if (confirmed !== "paid") {
                     throw new Error(
-                      confirmed.status === "pending"
+                      confirmed === "pending"
                         ? "Stripe is still processing this payment. The order is marked paid only after Stripe confirms it."
                         : "Stripe did not complete this payment. Please try another card or pay with Razorpay."
                     );
@@ -1158,9 +1179,8 @@ function CheckoutPageInner() {
                     currency: retryOrder?.currency ?? displayCurrency,
                   });
                   await refresh();
-                  const redirectStatus = confirmed.status === "paid" ? "succeeded" : "processing";
                   router.push(
-                    `/orders/${stripeCheckout.orderId}?payment_intent=${encodeURIComponent(paymentIntentId)}&redirect_status=${redirectStatus}`
+                    `/orders/${stripeCheckout.orderId}?payment_intent=${encodeURIComponent(paymentIntentId)}&redirect_status=succeeded`
                   );
                 }}
               />
