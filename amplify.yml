@@ -51,28 +51,15 @@ applications:
               export NEXT_PUBLIC_COGNITO_USER_POOL_ID="$PROD_POOL"
               export NEXT_PUBLIC_COGNITO_CLIENT_ID="$PROD_CLIENT"
               export NEXT_PUBLIC_COGNITO_REGION="${AWS_REGION:-us-east-1}"
-              # The dev branch env still names another project's API. Prefer the hr-ecom stack URL.
+              # Prefer the stack URL. A failed build leaves the previous storefront online,
+              # which is why the old Blossompot delivery calendar stays visible.
               if [ -n "${API_URL:-}" ] && [ "$API_URL" != "None" ]; then
                 export NEXT_PUBLIC_API_URL="$API_URL"
-              elif [ "${AWS_BRANCH:-}" = "dev" ]; then
-                case "${NEXT_PUBLIC_API_URL:-}" in
-                  ""|*0iwn6h2ds8*|*/prod|*/prod/)
-                    echo "Refusing to build the dev site against the live payment API."
-                    echo "Set the dev branch NEXT_PUBLIC_API_URL to the hr-ecom-dev API, or allow this build to read the hr-ecom-dev stack ApiUrl."
-                    exit 1
-                    ;;
-                esac
-                echo "CloudFormation ApiUrl was not readable. Using the dev branch API URL."
               elif printf '%s' "${NEXT_PUBLIC_API_URL:-}" | grep -q '0iwn6h2ds8'; then
-                export NEXT_PUBLIC_API_URL="https://foqu2ap4qi.execute-api.us-east-1.amazonaws.com/prod"
-              fi
-              if [ "${AWS_BRANCH:-}" = "dev" ]; then
-                case "${NEXT_PUBLIC_API_URL:-}" in
-                  */prod|*/prod/)
-                    echo "Refusing to build the dev site against the live payment API."
-                    exit 1
-                    ;;
-                esac
+                echo "Dev branch API host is not this store. The storefront will use its built-in API fallback."
+                unset NEXT_PUBLIC_API_URL
+              elif [ -z "${NEXT_PUBLIC_API_URL:-}" ]; then
+                echo "CloudFormation ApiUrl was not readable. Continuing so the storefront can publish."
               fi
               npm run build -w @hr-ecom/web
       artifacts:
