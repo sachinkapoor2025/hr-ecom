@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { api } from "@/lib/api";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { ProductSort } from "@/components/ProductSortBar";
 import { SearchTracker } from "@/components/SearchTracker";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { pageMetadata } from "@/lib/seo";
-import { loadProducts, loadProductsByCategory } from "@/lib/product-loader";
-import type { Product, Category } from "@hr-ecom/shared";
-import { categoryHref, shopCategoryHref } from "@/lib/category-urls";
-import { festiveCategoryOrder, homeCategoryOrder, RAKHI_CATEGORY_LABELS } from "@/lib/site";
+import { loadProducts } from "@/lib/product-loader";
+import type { Product } from "@hr-ecom/shared";
+import {
+  loadPicturedOrangeCountyOccasionProducts,
+  type OccasionCatalogScope,
+} from "@/lib/orange-county-occasion";
 
 /** Match PDP: no ISR HTML with stale product prices. */
 export const dynamic = "force-dynamic";
@@ -26,122 +27,96 @@ function resolveSort(raw?: string): ProductSort {
   return SORT_VALUES.includes(raw as ProductSort) ? (raw as ProductSort) : "featured";
 }
 
-const CATEGORY_SEO: Record<string, { title: string; description: string }> = {
-  "single-rakhi": {
-    title: "Single Rakhi USA — Send to Brother Online",
-    description: "Shop single rakhis with roli chawal. Send Rakhi to USA — traditional, Om, pearl & designer styles. 5–7 day delivery.",
+const SHOP_SECTIONS: {
+  slug: string;
+  name: string;
+  scope: OccasionCatalogScope;
+  href: string;
+  description: string;
+}[] = [
+  {
+    slug: "christmas",
+    name: "Christmas",
+    scope: "christmas",
+    href: "/christmas-gifts-to-usa",
+    description: "Christmas flowers, cakes, and hampers for a United States address.",
   },
-  "2-set-rakhi": {
-    title: "2 Set Rakhi USA — Two-Piece Rakhi Sets",
-    description: "Shop 2-piece rakhi sets for brothers in the USA. Designer multi-rakhi packs with fast domestic delivery.",
+  {
+    slug: "new-year",
+    name: "New Year",
+    scope: "new-year",
+    href: "/new-year-gifts-to-usa",
+    description: "New Year flowers, cakes, and hampers shipped inside the United States.",
   },
-  "3-set-rakhi": {
-    title: "3 Set Rakhi USA — Three-Piece Rakhi Sets",
-    description: "Shop 3-piece rakhi sets for multiple brothers in the USA. Designer packs with fast domestic delivery.",
+  {
+    slug: "valentine",
+    name: "Valentine's",
+    scope: "valentine",
+    href: "/valentines-day-gifts-to-usa",
+    description: "Valentine's flowers, cakes, and hampers for a United States address.",
   },
-  "4-set-rakhi": {
-    title: "4 Set Rakhi USA — Four-Piece Rakhi Sets",
-    description: "Shop 4-piece rakhi sets for larger families in the USA. Designer packs with fast domestic delivery.",
-  },
-  "5-set-rakhi": {
-    title: "5 Set Rakhi USA — Five-Piece Rakhi Sets",
-    description: "Shop 5-piece rakhi sets mixed from popular designer singles. Fast domestic USA delivery.",
-  },
-  "rakhi-combo": {
-    title: "Rakhi Combo USA — Rakhi with Chocolates",
-    description: "Rakhi combo sets with Ferrero Rocher, Lindt & Hershey's. Send Rakhi combo to USA with free shipping on selected orders.",
-  },
-  "kids-rakhi": {
-    title: "Kids Rakhi USA — Cartoon & Fun Designs",
-    description: "Cute kids rakhis for little brothers in USA. Soft, colorful, child-friendly designs with fast US delivery.",
-  },
-  "bhaiya-bhabhi-rakhi": {
-    title: "Bhaiya Bhabhi Rakhi USA — Matching Sets",
-    description: "Elegant Bhaiya Bhabhi Rakhi sets with Lumba for sister-in-law. Send to USA for Raksha Bandhan.",
-  },
-  "lumba-rakhi": {
-    title: "Lumba Rakhi USA — Bracelet Rakhi for Bhabhi",
-    description: "Beautiful Lumba rakhis for Bhabhi. Send Lumba Rakhi to USA with premium packaging and fast delivery.",
-  },
-};
+];
+
+function shopSection(slug?: string) {
+  return SHOP_SECTIONS.find((section) => section.slug === slug);
+}
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
   if (params.search) {
     return pageMetadata({
-      title: `Search: ${params.search} — Rakhi USA`,
-      description: `Search results for "${params.search}" — Rakhi with USA delivery from UsaRakhi.`,
+      title: `Search: ${params.search}`,
+      description: `Search results for "${params.search}" — gifts with USA delivery from UsaRakhi.`,
       path: `/products?search=${encodeURIComponent(params.search)}`,
     });
   }
-  if (params.category && CATEGORY_SEO[params.category]) {
-    const seo = CATEGORY_SEO[params.category];
+  const section = shopSection(params.category);
+  if (section) {
     return pageMetadata({
-      title: seo.title,
-      description: seo.description,
-      path: `/products?category=${params.category}`,
+      title: `${section.name} gifts to USA`,
+      description: section.description,
+      path: `/products?category=${section.slug}`,
     });
   }
   return pageMetadata({
-    title: "Shop Rakhi Online USA | Single, Combos & Hampers",
+    title: "Shop Christmas, New Year & Valentine's Gifts USA",
     description:
-      "Shop Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, Rakhi Hampers, Kids Rakhi, and Lumba Rakhi. Domestic USA delivery from UsaRakhi.",
+      "Shop Christmas, New Year, and Valentine's flowers, cakes, and hampers. Domestic USA delivery from UsaRakhi.",
     path: "/products",
     absoluteTitle: true,
   });
 }
 
-const FESTIVAL_CATEGORY_NAMES = RAKHI_CATEGORY_LABELS;
-
 export default async function ProductsPage({ searchParams }: Props) {
   const params = await searchParams;
   const search = params.search;
-  const category = params.category;
+  const section = shopSection(params.category);
   const sort = resolveSort(params.sort);
-  const showGrouped = !search && !category;
+  const showGrouped = !search && !section;
 
   let products: Product[] = [];
-  let categories: Category[] = [];
-
-  try {
-    const [liveProducts, categoriesData] = await Promise.all([
-      search || category ? loadProducts({ search, category }) : Promise.resolve([]),
-      api<{ categories: Category[] }>("/categories", { revalidate: false }),
-    ]);
-    products = liveProducts;
-    categories = categoriesData.categories ?? [];
-  } catch {
-    products = [];
-    categories = [];
+  if (search) {
+    try {
+      products = await loadProducts({ search });
+    } catch {
+      products = [];
+    }
+  } else if (section) {
+    products = loadPicturedOrangeCountyOccasionProducts(section.scope);
   }
 
-  const categoryMap = new Map(categories.map((c) => [c.slug, c]));
-  const productsByCategory = showGrouped
-    ? await Promise.all(
-        homeCategoryOrder.map(async (slug) => ({
-          slug,
-          name: categoryMap.get(slug)?.name ?? FESTIVAL_CATEGORY_NAMES[slug],
-          products: (await loadProductsByCategory(slug)).filter(
-            (product) => !(festiveCategoryOrder as readonly string[]).includes(product.categorySlug)
-          ),
-        }))
-      )
+  const sections = showGrouped
+    ? SHOP_SECTIONS.map((item) => ({
+        ...item,
+        products: loadPicturedOrangeCountyOccasionProducts(item.scope),
+      }))
     : [];
-  const shopCategories = homeCategoryOrder.map((slug) => ({
-    slug,
-    name: categoryMap.get(slug)?.name ?? FESTIVAL_CATEGORY_NAMES[slug],
-  }));
+
   const visibleCount = showGrouped
-    ? productsByCategory.reduce((count, section) => count + section.products.length, 0)
+    ? sections.reduce((count, group) => count + group.products.length, 0)
     : products.length;
 
-  const h1 = search
-    ? `Search: ${search}`
-    : category
-      ? categories.find((c) => c.slug === category)?.name ??
-        FESTIVAL_CATEGORY_NAMES[category as (typeof homeCategoryOrder)[number]] ??
-        category.replace(/-/g, " ")
-      : "Shop Rakhi";
+  const h1 = search ? `Search: ${search}` : section ? section.name : "Shop gifts";
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-10">
@@ -149,41 +124,35 @@ export default async function ProductsPage({ searchParams }: Props) {
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
-          search || category ? { label: "Shop", href: "/products" } : { label: "Shop" },
-          ...(search ? [{ label: `Search: ${search}` }] : category ? [{ label: h1 }] : []),
+          search || section ? { label: "Shop", href: "/products" } : { label: "Shop" },
+          ...(search ? [{ label: `Search: ${search}` }] : section ? [{ label: h1 }] : []),
         ]}
       />
       <div className="mb-4">
         <h1 className="text-3xl font-bold text-primary">{h1}</h1>
       </div>
-      {!search && !category && (
-        <>
-          <p className="text-slate-600 mb-4">
-            Single Rakhi, Bhaiya-Bhabhi Rakhi, Rakhi Combos, Rakhi Hampers, Kids Rakhi, and Lumba Rakhi — shipped
-            within the United States.
-          </p>
-          <p className="text-slate-600 mb-8 max-w-3xl">
-            Each card is a finished rakhi or gift set. Open the product page to see the design and anything packed
-            with it, including chocolates, sweets, dry fruits, or roli chawal, before you add it to the cart.
-          </p>
-        </>
+      {showGrouped && (
+        <p className="text-slate-600 mb-8 max-w-3xl">
+          Christmas, New Year, and Valentine&apos;s flowers, cakes, and hampers. Packed in the United States and
+          shipped to a US address.
+        </p>
       )}
 
       {!search && (
         <div className="flex flex-wrap gap-2 mb-8">
           <Link
             href="/products"
-            className={`px-3 py-1 rounded-full text-sm border ${!category ? "bg-nav text-white border-nav" : "border-slate-300 hover:border-nav"}`}
+            className={`px-3 py-1 rounded-full text-sm border ${!section ? "bg-nav text-white border-nav" : "border-slate-300 hover:border-nav"}`}
           >
             All
           </Link>
-          {shopCategories.map((c) => (
+          {SHOP_SECTIONS.map((item) => (
             <Link
-              key={c.slug}
-              href={shopCategoryHref(c.slug)}
-              className={`px-3 py-1 rounded-full text-sm border ${category === c.slug ? "bg-nav text-white border-nav" : "border-slate-300 hover:border-nav"}`}
+              key={item.slug}
+              href={`/products?category=${item.slug}`}
+              className={`px-3 py-1 rounded-full text-sm border ${section?.slug === item.slug ? "bg-nav text-white border-nav" : "border-slate-300 hover:border-nav"}`}
             >
-              {c.name}
+              {item.name}
             </Link>
           ))}
         </div>
@@ -193,18 +162,18 @@ export default async function ProductsPage({ searchParams }: Props) {
         <p className="text-slate-600">No products found. Try another category or search term.</p>
       ) : showGrouped ? (
         <div className="space-y-10">
-          {productsByCategory.map((section) =>
-            section.products.length > 0 ? (
-              <section key={section.slug}>
+          {sections.map((group) =>
+            group.products.length > 0 ? (
+              <section key={group.slug}>
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-primary capitalize">{section.name}</h2>
-                  <Link href={shopCategoryHref(section.slug)} className="text-nav font-semibold text-sm hover:underline">
+                  <h2 className="text-xl font-bold text-primary">{group.name}</h2>
+                  <Link href={group.href} className="text-nav font-semibold text-sm hover:underline">
                     View All →
                   </Link>
                 </div>
                 <div className="grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
-                  {section.products.map((p) => (
-                    <HomeProductCard key={p.slug} product={p} />
+                  {group.products.map((product) => (
+                    <HomeProductCard key={product.slug} product={product} />
                   ))}
                 </div>
               </section>
@@ -214,51 +183,6 @@ export default async function ProductsPage({ searchParams }: Props) {
       ) : (
         <ProductGrid products={products} sort={sort} />
       )}
-
-      {showGrouped ? (
-        <section className="mt-12 pt-10 border-t border-slate-200 text-slate-700 leading-relaxed">
-          <h2 className="text-xl font-bold text-primary mb-3">How to choose a Diwali or Bhai Dooj hamper</h2>
-          <p className="mb-4">
-            This shop lists ready-to-gift hampers for two festivals. Bhai Dooj combos are boxes for a brother:
-            individual listings pair kaju katli, nuts, chocolates, kumkum, or a pooja set. Diwali combos pair pooja
-            items — a thali, toran, rangoli, or Shubh Labh — with sweets or dry fruits. The name on each card is the
-            contents of that box, not a menu you assemble yourself.
-          </p>
-          <p className="mb-4">
-            Sweet, dry fruit, chocolate, and pooja groups collect the same hampers by what is inside, so one box can
-            appear in more than one group. Open the product page for the included list. Weights and piece counts are
-            only what that listing states. These hampers ship inside the United States. Orange County products on
-            this shop include free shipping, and standard delivery is 5 business days.
-          </p>
-          <h3 className="text-lg font-semibold text-primary mb-2">A practical way to compare boxes</h3>
-          <ul className="list-disc pl-5 space-y-2 mb-4">
-            <li>Start with Bhai Dooj or Diwali if you already know the occasion.</li>
-            <li>Use a food or pooja filter when the occasion is set and the contents are not.</li>
-            <li>Mixed carts with other vendors follow the rules on the shipping page.</li>
-          </ul>
-          <p className="text-sm">
-            <Link href={categoryHref("bhai-dooj")} className="text-nav font-semibold hover:underline">
-              Bhai Dooj combos
-            </Link>
-            {" · "}
-            <Link href={categoryHref("diwali")} className="text-nav font-semibold hover:underline">
-              Diwali combos
-            </Link>
-            {" · "}
-            <Link href={categoryHref("sweet-combos")} className="text-nav font-semibold hover:underline">
-              Sweet combos
-            </Link>
-            {" · "}
-            <Link href="/shipping" className="text-nav font-semibold hover:underline">
-              Shipping
-            </Link>
-            {" · "}
-            <Link href="/faq" className="text-nav font-semibold hover:underline">
-              FAQ
-            </Link>
-          </p>
-        </section>
-      ) : null}
     </div>
   );
 }
