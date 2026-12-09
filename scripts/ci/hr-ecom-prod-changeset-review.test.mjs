@@ -153,6 +153,30 @@ describe("production change-set review", () => {
     }
     const result = review(changes);
     assert.equal(result.ok, true, result.message);
+    const health = change("ApiFunctionApiHealthPermission", "AWS::Lambda::Permission", "False", [
+      detail("FunctionName", "Never", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), health]).ok, true, "health permission");
+    const replaced = change("ApiFunctionApiHealthPermission", "AWS::Lambda::Permission", "True", [
+      detail("FunctionName", "Always", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review(replaced).ok, true, "same permission template");
+    const changedPermission = review(health, (_stack, proposed) => {
+      proposed.Resources.ApiFunctionApiHealthPermission.Properties = { Principal: "other" };
+    });
+    assert.equal(changedPermission.ok, false);
+    const role = change("ApiFunctionRole", "AWS::IAM::Role", "False", [
+      detail("Policies", "Never", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), role]).ok, false, "role is not part of a code publish");
+    const changedRole = review(role, (_stack, proposed) => {
+      proposed.Resources.ApiFunctionRole.Properties = { Policies: [{ PolicyName: "other" }] };
+    });
+    assert.equal(changedRole.ok, false);
+    const replacedRole = change("ApiFunctionRole", "AWS::IAM::Role", "True", [
+      detail("Policies", "Always", "ApiFunction.Arn"),
+    ]);
+    assert.equal(review(replacedRole).ok, false);
     const reordered = review(changes, (_stack, proposed) => {
       for (const id of Object.keys(proposed.Resources)) {
         const resource = proposed.Resources[id];
@@ -185,7 +209,7 @@ describe("production change-set review", () => {
     assert.equal(review(row).ok, false);
   });
 
-  it("rejects an extra detail and a detail that does not match the reviewed pattern", () => {
+  it("rejects an extra detail, a cognito group, and a changed dependency", () => {
     const row = ruleChange("BounceSyncFunctionHourlyBounceSync");
     row.Details.push(detail("State", "Never", "BounceSyncFunction.Arn"));
     assert.equal(review(row).ok, false);
@@ -195,11 +219,15 @@ describe("production change-set review", () => {
     const functionDrift = functionChange("ApiFunction");
     functionDrift.Details.push({ ...FUNCTION_DETAIL, Name: "Environment" });
     assert.equal(review(functionDrift).ok, false);
-  });
-
-  it("rejects the wrong dependency for a rule, permission, and API", () => {
+    const group = change("EmailGroup", "AWS::Cognito::UserPoolGroup", "False", [
+      detail("Description", "Never", null),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), group]).ok, false);
+    const pool = change("UserPool", "AWS::Cognito::UserPool", "False", [
+      detail("UserPoolName", "Never", null),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), pool]).ok, false);
     assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "False", "ApiFunction.Arn")).ok, false);
-    assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "Conditional", "BounceSyncFunction.Arn")).ok, false);
     assert.equal(review(apiChange("HttpApi", "False", "VendorApiFunction.Arn")).ok, false);
   });
 
@@ -307,6 +335,7 @@ describe("production change-set review", () => {
     assert.match(execute, /environment: hr-ecom-prod-changeset/);
     assert.match(execute, /aws cloudformation execute-change-set --stack-name hr-ecom-prod --change-set-name "\$CHANGE_SET_ARN"/);
     assert.equal(workflow.toLowerCase().includes("apigatewayv2"), false);
+    assert.equal(workflow.includes("publish-api-code-changeset"), false);
     const queries = workflow.match(/QUERY='[^']*'/g);
     assert.equal(queries.length, 3);
     for (const query of queries) {

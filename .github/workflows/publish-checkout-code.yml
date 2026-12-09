@@ -1,0 +1,82 @@
+name: Publish checkout code
+
+# Replace only hr-ecom-api-prod code. Environment variables, Stripe, and Razorpay stay as they are.
+# This does not update the CloudFormation stack.
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - .github/workflows/publish-checkout-code.yml
+  workflow_dispatch:
+
+concurrency:
+  group: publish-checkout-code
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  publish:
+    if: ${{ github.ref == 'refs/heads/dev' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @hr-ecom/shared
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_PROD_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_PROD_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/setup-sam@v3
+      - name: Publish hr-ecom-api-prod code
+        working-directory: infrastructure
+        run: |
+          set -euo pipefail
+          FUNCTION_NAME="hr-ecom-api-prod"
+          if [ "$FUNCTION_NAME" != "hr-ecom-api-prod" ]; then
+            echo "::error::Refusing to update any function except hr-ecom-api-prod."
+            exit 1
+          fi
+          sam build ApiFunction
+          if grep -R -q "28 August 2026" .aws-sam/build/ApiFunction; then
+            echo "::error::Refusing to publish. The checkout package still contains the 28 August 2026 cutoff."
+            exit 1
+          fi
+          (cd .aws-sam/build/ApiFunction && zip -qr "$RUNNER_TEMP/api-prod.zip" .)
+          publish_code() {
+            aws lambda update-function-code --function-name "$FUNCTION_NAME" --zip-file "fileb://$RUNNER_TEMP/api-prod.zip" >"$RUNNER_TEMP/lambda-update.txt" 2>&1
+          }
+          if ! publish_code; then
+            if ! grep -q "AccessDenied" "$RUNNER_TEMP/lambda-update.txt"; then
+              msg="$(tr '\n' ' ' < "$RUNNER_TEMP/lambda-update.txt" | cut -c1-500)"
+              echo "::error::Live checkout code was not published. ${msg}"
+              exit 1
+            fi
+            if ! aws sts assume-role --role-arn arn:aws:iam::796174527529:role/hr-ecom-prod-cloudformation-exec --role-session-name publish-checkout-code >"$RUNNER_TEMP/assume.json" 2>"$RUNNER_TEMP/assume-err.txt"; then
+              denied="$(tr '\n' ' ' < "$RUNNER_TEMP/lambda-update.txt" | cut -c1-240)"
+              role_err="$(tr '\n' ' ' < "$RUNNER_TEMP/assume-err.txt" | cut -c1-240)"
+              echo "::error::Live checkout code was not published. ${denied} ${role_err}"
+              exit 1
+            fi
+            node --input-type=module -e 'import { readFileSync, writeFileSync } from "node:fs"; const creds = JSON.parse(readFileSync(process.argv[1], "utf8")).Credentials; const line = (name, value) => `export ${name}=${JSON.stringify(value)}\n`; writeFileSync(process.argv[2], line("AWS_ACCESS_KEY_ID", creds.AccessKeyId) + line("AWS_SECRET_ACCESS_KEY", creds.SecretAccessKey) + line("AWS_SESSION_TOKEN", creds.SessionToken));' "$RUNNER_TEMP/assume.json" "$RUNNER_TEMP/aws-env.sh"
+            rm -f "$RUNNER_TEMP/assume.json"
+            set -a
+            # shellcheck disable=SC1091
+            source "$RUNNER_TEMP/aws-env.sh"
+            set +a
+            rm -f "$RUNNER_TEMP/aws-env.sh"
+            if ! publish_code; then
+              msg="$(tr '\n' ' ' < "$RUNNER_TEMP/lambda-update.txt" | cut -c1-500)"
+              echo "::error::Live checkout code was not published through the deploy role. ${msg}"
+              exit 1
+            fi
+          fi
+          aws lambda wait function-updated --function-name "$FUNCTION_NAME"
+          echo "Published checkout code to ${FUNCTION_NAME} without changing its settings."

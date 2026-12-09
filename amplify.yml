@@ -14,7 +14,12 @@ applications:
         build:
           commands:
             - |
-              STACK_NAME=${STACK_NAME:-hr-ecom-prod}
+              # The dev website must call hr-ecom-dev. The live site keeps hr-ecom-prod.
+              if [ "${AWS_BRANCH:-}" = "dev" ]; then
+                STACK_NAME=${STACK_NAME:-hr-ecom-dev}
+              else
+                STACK_NAME=${STACK_NAME:-hr-ecom-prod}
+              fi
               ENV_FILE="apps/web/.env.production"
               if [ ! -d "apps/web" ]; then ENV_FILE=".env.production"; fi
               # Live and dev share the production user pool, so one email and password signs in on both.
@@ -49,8 +54,19 @@ applications:
               # The dev branch env still names another project's API. Prefer the hr-ecom stack URL.
               if [ -n "${API_URL:-}" ] && [ "$API_URL" != "None" ]; then
                 export NEXT_PUBLIC_API_URL="$API_URL"
+              elif [ "${AWS_BRANCH:-}" = "dev" ]; then
+                echo "Refusing to build the dev site against the live payment API."
+                exit 1
               elif printf '%s' "${NEXT_PUBLIC_API_URL:-}" | grep -q '0iwn6h2ds8'; then
                 export NEXT_PUBLIC_API_URL="https://foqu2ap4qi.execute-api.us-east-1.amazonaws.com/prod"
+              fi
+              if [ "${AWS_BRANCH:-}" = "dev" ]; then
+                case "${NEXT_PUBLIC_API_URL:-}" in
+                  */prod|*/prod/)
+                    echo "Refusing to build the dev site against the live payment API."
+                    exit 1
+                    ;;
+                esac
               fi
               npm run build -w @hr-ecom/web
       artifacts:

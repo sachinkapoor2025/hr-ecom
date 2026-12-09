@@ -17,6 +17,8 @@ export type WhatsAppSendResult = {
   messageId?: string;
   /** Provider delivery status when returned (e.g. queued, sent). */
   providerStatus?: string;
+  /** Twilio sandbox/trial hit the 50-message daily cap (error 63038). */
+  dailyLimit?: boolean;
 };
 
 const SITE = "UsaRakhi";
@@ -321,6 +323,10 @@ const TWILIO_DAILY_LIMIT_MESSAGE =
   "This is retryable — the cap typically resets at midnight UTC, or upgrade the Twilio WhatsApp sender off sandbox. " +
   "Meta Cloud API is used as fallback when WHATSAPP_TOKEN is configured.";
 
+/** Shown to admins. The long Twilio explanation stays in logs. */
+const TWILIO_DAILY_LIMIT_CLIENT_ERROR =
+  "Twilio WhatsApp sandbox daily limit reached (63038, 50 messages). Use the WhatsApp link to send this code.";
+
 function friendlyTwilioError(status: number, body: string): string {
   try {
     const parsed = JSON.parse(body) as { code?: number; message?: string };
@@ -484,11 +490,14 @@ export async function sendWhatsAppMessage(input: {
     }
 
     if (errors.length > 0) {
+      const dailyLimit = errors.some((entry) => isTwilioDailyLimitError(undefined, entry));
+      const onlyDailyLimit = errors.every((entry) => isTwilioDailyLimitError(undefined, entry));
       return {
         ok: false,
         deepLink,
-        provider: order[0],
-        error: errors.join(" | "),
+        provider: onlyDailyLimit ? "deeplink" : order[0],
+        dailyLimit,
+        error: onlyDailyLimit ? TWILIO_DAILY_LIMIT_CLIENT_ERROR : errors.join(" | "),
       };
     }
 

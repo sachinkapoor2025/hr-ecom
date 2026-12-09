@@ -29,8 +29,13 @@ type CreateResult = {
     provider?: string;
     deepLink: string;
     error?: string;
+    dailyLimit?: boolean;
   };
 };
+
+function whatsAppDailyLimit(whatsapp: CreateResult["whatsapp"]): boolean {
+  return Boolean(whatsapp.dailyLimit) || /63038|50 daily/i.test(whatsapp.error ?? "");
+}
 
 type DiscountMode = "outreach" | "special";
 
@@ -47,6 +52,7 @@ export function CouponsPanel() {
   );
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [whatsappHint, setWhatsappHint] = useState("");
   const [error, setError] = useState("");
   const [lastWhatsAppLink, setLastWhatsAppLink] = useState("");
   const [lastCode, setLastCode] = useState("");
@@ -101,6 +107,7 @@ export function CouponsPanel() {
 
     setSaving(true);
     setMessage("");
+    setWhatsappHint("");
     setError("");
     setLastWhatsAppLink("");
     setLastCode("");
@@ -123,40 +130,36 @@ export function CouponsPanel() {
       });
       setLastCode(res.coupon.code);
       setLastWhatsAppLink(res.whatsapp.deepLink);
-      const emailNotes = hasEmail
-        ? [
-            res.emails.customerOk
-              ? "customer emailed"
-              : `customer email failed${res.emails.customerError ? `: ${res.emails.customerError}` : ""}`,
-            res.emails.notifyOk
-              ? isAdminExtremeDiscount(discountPercent)
-                ? "extreme-discount alert emailed"
-                : "team notified"
-              : `notify failed${res.emails.notifyError ? `: ${res.emails.notifyError}` : ""}`,
-          ].join(" · ")
-        : [
-            "no customer email (phone-only)",
-            res.emails.notifyOk
-              ? isAdminExtremeDiscount(discountPercent)
-                ? "extreme-discount alert emailed"
-                : "team notified"
-              : `notify failed${res.emails.notifyError ? `: ${res.emails.notifyError}` : ""}`,
-          ].join(" · ");
-      const waNote = !hasPhone
-        ? "WhatsApp skipped (no phone)"
-        : res.whatsapp.sent
-          ? `WhatsApp sent via ${res.whatsapp.provider}`
-          : res.whatsapp.skipped
-            ? "WhatsApp API not configured — use Open WhatsApp below"
-            : `WhatsApp failed${res.whatsapp.error ? `: ${res.whatsapp.error}` : ""}`;
+      const emailNotes = [
+        hasEmail
+          ? res.emails.customerOk
+            ? "Customer emailed"
+            : "Customer email could not be sent"
+          : "Saved on the phone number",
+        res.emails.notifyOk
+          ? isAdminExtremeDiscount(discountPercent)
+            ? "extreme-discount alert emailed"
+            : "team notified"
+          : "team email could not be sent",
+      ].join(". ");
       const saleLabel = isAdminExtremeDiscount(discountPercent)
         ? " · Extreme discount"
         : res.coupon.confirmedSale || confirmedSale
           ? " · Confirmed sale"
           : "";
+      const waSent = hasPhone && res.whatsapp.sent;
       setMessage(
-        `Coupon ${res.coupon.code} created (${res.coupon.discountPercent}%${saleLabel} · expires in ${hours} hour${hours === 1 ? "" : "s"}). ${emailNotes}. ${waNote}.`
+        `Coupon ${res.coupon.code} created (${res.coupon.discountPercent}%${saleLabel} · expires in ${hours} hour${hours === 1 ? "" : "s"}). ${emailNotes}.${waSent ? ` WhatsApp sent via ${res.whatsapp.provider}.` : ""}`
       );
+      if (hasPhone && !res.whatsapp.sent) {
+        setWhatsappHint(
+          whatsAppDailyLimit(res.whatsapp)
+            ? "Automatic WhatsApp is paused because Twilio’s sandbox already sent 50 messages today. The coupon is saved. Use Open WhatsApp below and tap send — that does not use the sandbox limit. Automatic sending resumes at midnight UTC."
+            : res.whatsapp.skipped
+              ? "WhatsApp is not connected for automatic sends. Use Open WhatsApp below to send this code."
+              : "WhatsApp did not send automatically. Use Open WhatsApp below to send this code."
+        );
+      }
       setEmail("");
       setPhoneLocal("");
       await load();
@@ -320,6 +323,7 @@ export function CouponsPanel() {
       </form>
 
       {message && <p className="text-sm text-green-700">{message}</p>}
+      {whatsappHint && <p className="text-sm text-amber-800">{whatsappHint}</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {lastCode && (
@@ -332,9 +336,9 @@ export function CouponsPanel() {
               href={lastWhatsAppLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex text-nav font-medium hover:underline"
+              className="inline-flex rounded-lg bg-nav px-3 py-2 text-white font-medium hover:opacity-90"
             >
-              Open WhatsApp with coupon message →
+              Open WhatsApp with coupon message
             </a>
           )}
         </div>

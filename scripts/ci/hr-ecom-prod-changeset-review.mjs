@@ -143,6 +143,25 @@ function isApprovedRule(change) {
     && oneDetail(change, expected);
 }
 
+const HTTP_PERMISSION_SUFFIXES = ["ApiHealthPermission", "ApiRootPermission"];
+
+/** SAM HTTP permissions CloudFormation lists when only the function zip changes. */
+function isUnchangedHttpPermission(change) {
+  if (change.Action !== "Modify" || change.ResourceType !== "AWS::Lambda::Permission") return false;
+  return FUNCTION_ALLOWLIST.some((name) =>
+    HTTP_PERMISSION_SUFFIXES.some((suffix) => change.LogicalResourceId === `${name}${suffix}`)
+  );
+}
+
+function diffPaths(left, right, path = "") {
+  if (stable(left) === stable(right)) return [];
+  if (!left || !right || typeof left !== "object" || typeof right !== "object") return [path || "(value)"];
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
+  const paths = [];
+  for (const key of keys) paths.push(...diffPaths(left[key], right[key], path ? `${path}.${key}` : key));
+  return paths;
+}
+
 function isApprovedPermission(change) {
   const paired = GENERATED_PERMISSIONS[change.LogicalResourceId];
   if (!paired) return false;
@@ -170,6 +189,9 @@ function isApprovedApi(change) {
 function acceptChange(change, stackResources, proposedResources) {
   if (isApprovedFunction(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId, { ignoreCode: true });
+  }
+  if (isUnchangedHttpPermission(change)) {
+    return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
   }
   if (isApprovedRule(change) || isApprovedPermission(change) || isApprovedApi(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
@@ -219,8 +241,16 @@ export function reviewProdChangeSet({ pages, expectedArn, stackTemplate, changeS
   }
   const rejected = changes.filter((change) => !acceptChange(change, stackResources, proposedResources));
   if (rejected.length !== 0) {
-    const rejectedId = rejected[0] && rejected[0].LogicalResourceId ? rejected[0].LogicalResourceId : "none";
-    return { ok: false, rejectedId, message: `Rejected resource change ${rejectedId}.`, changes };
+    const first = rejected[0] || {};
+    const rejectedId = first.LogicalResourceId || "none";
+    const paths = diffPaths(stackResources[rejectedId], proposedResources[rejectedId]).slice(0, 8);
+    const detailNames = Array.isArray(first.Details) ? first.Details.map((item) => item && item.Name).filter(Boolean) : [];
+    return {
+      ok: false,
+      rejectedId,
+      message: `Rejected resource change ${rejectedId} action=${first.Action || ""} type=${first.ResourceType || ""} replacement=${first.Replacement ?? ""} details=${detailNames.join(",") || "none"} paths=${paths.join(",") || "none"}.`,
+      changes,
+    };
   }
   return { ok: true, rejectedId: null, message: "", changes };
 }
