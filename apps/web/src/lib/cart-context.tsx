@@ -5,7 +5,18 @@ import { api } from "./api";
 import { getOrCreateSessionId, useSessionId } from "./session";
 import { useAuth } from "./auth-context";
 import { trackCartAdd, trackCartRemove } from "./track";
-import { cartAddonSignature, type Cart, type ProductAddonSelection } from "@hr-ecom/shared";
+import {
+  cartAddonSignature,
+  type Cart,
+  type DeliveryDateTier,
+  type ProductAddonSelection,
+} from "@hr-ecom/shared";
+
+export type CartDeliveryChoice = {
+  preferredDeliveryDate: string;
+  deliveryMethod: DeliveryDateTier;
+};
+
 interface CartContextValue {
   cart: Cart | null;
   loading: boolean;
@@ -15,7 +26,8 @@ interface CartContextValue {
     productSlug: string,
     quantity?: number,
     contact?: { name?: string; email?: string; phone?: string },
-    addons?: ProductAddonSelection[]
+    addons?: ProductAddonSelection[],
+    delivery?: CartDeliveryChoice
   ) => Promise<void>;
   updateItem: (lineId: string, quantity: number) => Promise<void>;
   removeItem: (lineId: string) => Promise<void>;
@@ -66,7 +78,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     productSlug: string,
     quantity = 1,
     contact?: { name?: string; email?: string; phone?: string },
-    addons?: ProductAddonSelection[]
+    addons?: ProductAddonSelection[],
+    delivery?: CartDeliveryChoice
   ) => {
     const sid = resolveSessionId();
     if (!sid) throw new Error("Session not ready — please try again");
@@ -82,6 +95,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ...(contact?.email ? { email: contact.email } : {}),
         ...(contact?.phone ? { phone: contact.phone } : {}),
         ...(addons?.length ? { addons } : {}),
+        ...(delivery
+          ? {
+              preferredDeliveryDate: delivery.preferredDeliveryDate,
+              deliveryMethod: delivery.deliveryMethod,
+            }
+          : {}),
       }),
     });
     setCart(normalizeCart(data.cart));
