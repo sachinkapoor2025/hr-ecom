@@ -457,13 +457,25 @@ jobs:
             # shellcheck disable=SC2206
             CREATE_ARGS+=(--parameters $PARAMS)
           fi
+          aws cloudformation list-change-sets --stack-name hr-ecom-prod --query "Summaries[?starts_with(ChangeSetName, 'api-code-')].ChangeSetName" --output text | tr '\t' '\n' | while read -r name; do
+            if [[ -n "$name" && "$name" != "None" ]]; then
+              aws cloudformation delete-change-set --stack-name hr-ecom-prod --change-set-name "$name" || true
+            fi
+          done
           aws "${CREATE_ARGS[@]}"
-          aws cloudformation wait change-set-create-complete --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME"
+          if ! aws cloudformation wait change-set-create-complete --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME"; then
+            REASON="$(aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME" --query '[Status,StatusReason]' --output text || true)"
+            echo "::error::Change set was not created. ${REASON}"
+            exit 1
+          fi
           CHANGE_SET_ARN="$(aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME" --query ChangeSetId --output text)"
           export CHANGE_SET_ARN
           QUERY='{ChangeSetId:ChangeSetId,StackId:StackId,Status:Status,ExecutionStatus:ExecutionStatus,NextToken:NextToken,Changes:Changes[].ResourceChange.{Action:Action,LogicalResourceId:LogicalResourceId,ResourceType:ResourceType,Replacement:Replacement,Details:Details[].{Attribute:Target.Attribute,Name:Target.Name,RequiresRecreation:Target.RequiresRecreation,ChangeSource:ChangeSource,CausingEntity:CausingEntity,Evaluation:Evaluation}}}'
           mkdir -p "$RUNNER_TEMP/changeset-pages"
-          aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN" --query "$QUERY" --output json > "$RUNNER_TEMP/changeset-pages/page-1.json"
+          if ! aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN" --query "$QUERY" --output json > "$RUNNER_TEMP/changeset-pages/page-1.json"; then
+            echo "::error::Could not read the change set."
+            exit 1
+          fi
           printf '1' > "$RUNNER_TEMP/changeset-pages/page-count"
           aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json > "$RUNNER_TEMP/changeset-pages/stack-template.json"
           aws cloudformation get-template --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN" --template-stage Processed --output json > "$RUNNER_TEMP/changeset-pages/change-template.json"
