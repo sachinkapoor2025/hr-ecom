@@ -405,6 +405,63 @@ jobs:
           apply_marketing_env "$DEV_API_FUNCTION"
           apply_marketing_env "$DEV_SES_FUNCTION"
 
+  # Replace only the live checkout function zip. Payment settings stay on the
+  # current stack. The change is executed only when the code-only review passes.
+  publish-api-code-changeset:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/dev' && contains(github.event.head_commit.message, '[publish api code]') }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @hr-ecom/shared
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_PROD_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_PROD_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: aws-actions/setup-sam@v3
+      - name: Publish checkout code through a code-only change set
+        working-directory: infrastructure
+        env:
+          CHANGE_SET_NAME: api-code-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          sam build ApiFunction
+          if grep -R -q "28 August 2026" .aws-sam/build/ApiFunction; then
+            echo "::error::Refusing to publish. The checkout package still contains the 28 August 2026 cutoff."
+            exit 1
+          fi
+          CODE_KEY="hr-ecom/api-code-${GITHUB_SHA}.zip"
+          (cd .aws-sam/build/ApiFunction && zip -qr "$RUNNER_TEMP/api.zip" .)
+          aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json > "$RUNNER_TEMP/template-wrapper.json"
+          BUCKET="$(node "$GITHUB_WORKSPACE/scripts/ci/patch-prod-api-code.mjs" "$RUNNER_TEMP/template-wrapper.json" "$RUNNER_TEMP/template.json" "$CODE_KEY")"
+          aws s3 cp "$RUNNER_TEMP/api.zip" "s3://${BUCKET}/${CODE_KEY}"
+          aws s3 cp "$RUNNER_TEMP/template.json" "s3://${BUCKET}/hr-ecom/api-code-${GITHUB_SHA}.template.json"
+          aws cloudformation create-change-set \
+            --stack-name hr-ecom-prod \
+            --change-set-name "$CHANGE_SET_NAME" \
+            --change-set-type UPDATE \
+            --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
+            --role-arn arn:aws:iam::796174527529:role/hr-ecom-prod-cloudformation-exec \
+            --template-url "https://${BUCKET}.s3.us-east-1.amazonaws.com/hr-ecom/api-code-${GITHUB_SHA}.template.json"
+          aws cloudformation wait change-set-create-complete --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME"
+          CHANGE_SET_ARN="$(aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME" --query ChangeSetId --output text)"
+          export CHANGE_SET_ARN
+          QUERY='{ChangeSetId:ChangeSetId,StackId:StackId,Status:Status,ExecutionStatus:ExecutionStatus,NextToken:NextToken,Changes:Changes[].ResourceChange.{Action:Action,LogicalResourceId:LogicalResourceId,ResourceType:ResourceType,Replacement:Replacement,Details:Details[].{Attribute:Target.Attribute,Name:Target.Name,RequiresRecreation:Target.RequiresRecreation,ChangeSource:ChangeSource,CausingEntity:CausingEntity,Evaluation:Evaluation}}}'
+          mkdir -p "$RUNNER_TEMP/changeset-pages"
+          aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN" --query "$QUERY" --output json > "$RUNNER_TEMP/changeset-pages/page-1.json"
+          printf '1' > "$RUNNER_TEMP/changeset-pages/page-count"
+          aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json > "$RUNNER_TEMP/changeset-pages/stack-template.json"
+          aws cloudformation get-template --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN" --template-stage Processed --output json > "$RUNNER_TEMP/changeset-pages/change-template.json"
+          node "$GITHUB_WORKSPACE/scripts/ci/hr-ecom-prod-changeset-review.mjs" "$RUNNER_TEMP/changeset-pages"
+          aws cloudformation execute-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_ARN"
+          aws cloudformation wait stack-update-complete --stack-name hr-ecom-prod
+
   prod-change-set-preflight:
     if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.stage == 'preflight' }}
     runs-on: ubuntu-latest
