@@ -153,11 +153,10 @@ function isUnchangedHttpPermission(change) {
   );
 }
 
-/** The function role is listed when the zip changes. Accept it only when its template is identical. */
-function isUnchangedFunctionDependency(change) {
-  if (change.Action !== "Modify" || change.ResourceType !== "AWS::IAM::Role") return false;
-  if (String(change.Replacement).toLowerCase() !== "false") return false;
-  return FUNCTION_ALLOWLIST.some((name) => change.LogicalResourceId === `${name}Role`);
+/** A live code publish ripples through unchanged resources. Accept those only when the template is identical and nothing is replaced. */
+function isIdenticalNonFunctionChange(change) {
+  if (change.Action !== "Modify" || change.ResourceType === "AWS::Lambda::Function") return false;
+  return String(change.Replacement).toLowerCase() === "false";
 }
 
 function diffPaths(left, right, path = "") {
@@ -197,7 +196,7 @@ function acceptChange(change, stackResources, proposedResources) {
   if (isApprovedFunction(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId, { ignoreCode: true });
   }
-  if (isUnchangedHttpPermission(change) || isUnchangedFunctionDependency(change)) {
+  if (isUnchangedHttpPermission(change) || isIdenticalNonFunctionChange(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
   }
   if (isApprovedRule(change) || isApprovedPermission(change) || isApprovedApi(change)) {

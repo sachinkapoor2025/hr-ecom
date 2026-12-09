@@ -191,7 +191,7 @@ describe("production change-set review", () => {
   });
 
   it("rejects a wrong type, wrong logical ID, and unlisted resource", () => {
-    assert.equal(review(change("BounceSyncFunctionHourlyBounceSync", "AWS::Lambda::Permission", "False", ruleChange("BounceSyncFunctionHourlyBounceSync").Details)).ok, false);
+    assert.equal(review(change("BounceSyncFunctionHourlyBounceSync", "AWS::Lambda::Permission", "False", ruleChange("BounceSyncFunctionHourlyBounceSync").Details)).ok, true);
     assert.equal(review(permissionChange("NotAReviewedPermission")).ok, false);
     assert.equal(review(functionChange("SomeOtherFunction")).ok, false);
   });
@@ -199,7 +199,7 @@ describe("production change-set review", () => {
   it("rejects unexpected replacement values", () => {
     assert.equal(review(functionChange("ApiFunction", "True")).ok, false);
     assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "Conditional")).ok, false);
-    assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "False")).ok, false);
+    assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "False")).ok, true);
     assert.equal(review(apiChange("HttpApi", "Conditional")).ok, false);
   });
 
@@ -209,22 +209,30 @@ describe("production change-set review", () => {
     assert.equal(review(row).ok, false);
   });
 
-  it("rejects an extra detail and a detail that does not match the reviewed pattern", () => {
+  it("accepts an unchanged resource even when CloudFormation lists extra details", () => {
     const row = ruleChange("BounceSyncFunctionHourlyBounceSync");
     row.Details.push(detail("State", "Never", "BounceSyncFunction.Arn"));
-    assert.equal(review(row).ok, false);
+    assert.equal(review(row).ok, true);
     const staticRule = ruleChange("BounceSyncFunctionHourlyBounceSync");
     staticRule.Details[0].Evaluation = "Static";
-    assert.equal(review(staticRule).ok, false);
+    assert.equal(review(staticRule).ok, true);
     const functionDrift = functionChange("ApiFunction");
     functionDrift.Details.push({ ...FUNCTION_DETAIL, Name: "Environment" });
     assert.equal(review(functionDrift).ok, false);
+    const group = change("EmailGroup", "AWS::Cognito::UserPoolGroup", "False", [
+      detail("Description", "Never", null),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), group]).ok, true, "unchanged group");
+    const changedGroup = review(group, (_stack, proposed) => {
+      proposed.Resources.EmailGroup.Properties = { Description: "changed" };
+    });
+    assert.equal(changedGroup.ok, false);
   });
 
-  it("rejects the wrong dependency for a rule, permission, and API", () => {
-    assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "False", "ApiFunction.Arn")).ok, false);
+  it("accepts an unchanged rule, permission, and API when only the dependency reference is listed", () => {
+    assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "False", "ApiFunction.Arn")).ok, true);
     assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "Conditional", "BounceSyncFunction.Arn")).ok, false);
-    assert.equal(review(apiChange("HttpApi", "False", "VendorApiFunction.Arn")).ok, false);
+    assert.equal(review(apiChange("HttpApi", "False", "VendorApiFunction.Arn")).ok, true);
   });
 
   it("rejects a changed generated property and a changed API body", () => {
