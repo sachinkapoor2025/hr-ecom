@@ -328,23 +328,16 @@ describe("production change-set review", () => {
     const stageA = workflow.slice(workflow.indexOf("  deploy-api:"), workflow.indexOf("  deploy-dev-api:"));
     const verify = workflow.slice(workflow.indexOf("  verify-prod-changeset:"), workflow.indexOf("  execute-prod-changeset:"));
     const execute = workflow.slice(workflow.indexOf("  execute-prod-changeset:"));
-    assert.equal(workflow.split("hr-ecom-prod-changeset-review.mjs").length - 1, 4);
+    assert.equal(workflow.split("hr-ecom-prod-changeset-review.mjs").length - 1, 3);
     assert.match(stageA, /sam deploy --no-execute-changeset --config-env prod/);
     assert.equal(stageA.includes("aws cloudformation execute-change-set"), false);
     assert.match(verify, /hr-ecom-prod-changeset-review\.mjs/);
     assert.match(execute, /environment: hr-ecom-prod-changeset/);
     assert.match(execute, /aws cloudformation execute-change-set --stack-name hr-ecom-prod --change-set-name "\$CHANGE_SET_ARN"/);
     assert.equal(workflow.toLowerCase().includes("apigatewayv2"), false);
-    const codeOnly = workflow.slice(
-      workflow.indexOf("  publish-api-code-changeset:"),
-      workflow.indexOf("  prod-change-set-preflight:")
-    );
-    const reviewAt = codeOnly.indexOf("hr-ecom-prod-changeset-review.mjs");
-    const executeAt = codeOnly.indexOf("aws cloudformation execute-change-set");
-    assert.ok(reviewAt >= 0 && executeAt > reviewAt);
-    assert.match(codeOnly, /UsePreviousValue=true/);
+    assert.equal(workflow.includes("publish-api-code-changeset"), false);
     const queries = workflow.match(/QUERY='[^']*'/g);
-    assert.equal(queries.length, 4);
+    assert.equal(queries.length, 3);
     for (const query of queries) {
       assert.equal(query.includes("Parameter"), false);
       assert.match(query, /Details:Details\[\]\.\{Attribute:Target\.Attribute/);
@@ -469,8 +462,8 @@ describe("production change-set review", () => {
     const malformedFile = run("{", "{");
     assert.equal(malformedFile.status, 1);
     assert.match(malformedFile.stderr, /Processed template comparison is unavailable/);
-    assert.equal((workflow.match(/aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json/g) || []).length, 5);
-    assert.equal((workflow.match(/aws cloudformation get-template --stack-name hr-ecom-prod --change-set-name "\$CHANGE_SET_ARN" --template-stage Processed --output json/g) || []).length, 4);
+    assert.equal((workflow.match(/aws cloudformation get-template --stack-name hr-ecom-prod --template-stage Processed --output json/g) || []).length, 3);
+    assert.equal((workflow.match(/aws cloudformation get-template --stack-name hr-ecom-prod --change-set-name "\$CHANGE_SET_ARN" --template-stage Processed --output json/g) || []).length, 3);
   });
 
   it("removes processed templates after success and failure", () => {
