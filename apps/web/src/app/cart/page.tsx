@@ -169,9 +169,14 @@ export default function CartPage() {
       ) : (
         <div className="grid lg:grid-cols-[1fr_minmax(280px,360px)] gap-8 lg:gap-10 items-start">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-6">
-              Your Cart ({itemCount} {itemCount === 1 ? "item" : "items"})
-            </h1>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
+                Your Cart ({itemCount} {itemCount === 1 ? "item" : "items"})
+              </h1>
+              <Link href="/" className="text-nav font-semibold hover:underline">
+                Continue shopping →
+              </Link>
+            </div>
 
             <ul className="space-y-6">
               {items.map((item) => {
@@ -272,6 +277,9 @@ export default function CartPage() {
               className="block w-full text-center rounded-md bg-primary text-white font-bold text-sm uppercase tracking-wide py-3.5 hover:bg-primary/90 transition"
             >
               Proceed to checkout
+            </Link>
+            <Link href="/" className="mt-3 block text-center text-nav font-semibold hover:underline">
+              Continue shopping →
             </Link>
 
             <CheckoutLegalNotice className="mt-4 text-center" />
