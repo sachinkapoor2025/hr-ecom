@@ -6,6 +6,7 @@ import { useApiClient } from "@/lib/auth-context";
 import { downloadCsv, paginate, sortItems, type SortDir } from "@/lib/admin-utils";
 import { TableControls } from "@/components/admin/TableControls";
 import { formatCouponExpiry } from "@/lib/welcome-coupon";
+import { formatInternationalPhone } from "@/lib/country-codes";
 
 type WelcomeCouponRow = {
   code: string;
@@ -94,7 +95,7 @@ export function WelcomeLeadsPanel() {
       ["Name", "Mobile", "Email", "Coupon", "Discount %", "Created", "Expires", "Status", "Order ID"],
       ...sorted.map((r) => [
         r.name ?? "",
-        r.phone ?? "",
+        r.phone ? formatInternationalPhone(r.phone) : "",
         r.email ?? "",
         r.code,
         String(r.discountPercent),
@@ -245,8 +246,8 @@ export function WelcomeLeadsPanel() {
                     </td>
                     <td className="px-4 py-3 font-medium whitespace-nowrap">
                       {r.phone ? (
-                        <a href={`tel:${r.phone}`} className="text-nav hover:underline">
-                          {r.phone}
+                        <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="text-nav hover:underline">
+                          {formatInternationalPhone(r.phone)}
                         </a>
                       ) : (
                         <span className="text-slate-400">—</span>

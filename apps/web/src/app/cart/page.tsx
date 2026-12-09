@@ -10,16 +10,12 @@ import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
 import {
-  cartHasMultipleShippingVendors,
-  cartIsOrangeCountyOnly,
   cartLineUnitTotal,
   checkoutShippingOptionsForCart,
-  orangeCountyCakeQuantity,
   shippingOptionServiceName,
   type CartItem,
 } from "@hr-ecom/shared";
 import { quoteDeliveryMethodCharge } from "@/lib/delivery-shipping";
-import { ExpeditedShippingPicker } from "@/components/ExpeditedShippingPicker";
 import { getBlossompotProduct } from "@/lib/blossompot-catalog";
 import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import type { DisplayCurrency } from "@/lib/currency-context";
@@ -124,7 +120,7 @@ export default function CartPage() {
       : { ...item, categorySlug: getBlossompotProduct(item.productSlug)?.categorySlug }
   );
   const shippingOptions = checkoutShippingOptionsForCart(shippingItems);
-  const [shippingOption, setShippingOption] = useCheckoutShippingOption(
+  const [shippingOption] = useCheckoutShippingOption(
     shippingOptions.map((option) => option.id),
     shippingItems
   );
@@ -137,13 +133,9 @@ export default function CartPage() {
     image: item.image,
     vendorSlug: item.vendorSlug,
   }));
-  const standardUsd = items.length
-    ? quoteDeliveryMethodCharge(quoteItems, "standard", usdInrRate)
-    : 0;
   const selectedUsd = items.length
     ? quoteDeliveryMethodCharge(quoteItems, shippingOption, usdInrRate)
     : 0;
-  const standardCharge = convert(standardUsd, "USD");
   const shippingCharge = convert(selectedUsd, "USD");
   const shippingLabel = shippingOptionServiceName(shippingOption);
 
@@ -246,20 +238,6 @@ export default function CartPage() {
           </div>
 
           <aside className="border border-slate-200 rounded-lg bg-white p-5 sm:p-6 lg:sticky lg:top-24">
-            <ExpeditedShippingPicker
-              value={shippingOption}
-              onChange={setShippingOption}
-              standardCharge={standardCharge}
-              formatMoney={format}
-              currency={currency}
-              usdInrRate={usdInrRate}
-              options={shippingOptions}
-              heading="Shipping method"
-              multiVendor={cartHasMultipleShippingVendors(shippingItems)}
-              orangeCountyOnly={cartIsOrangeCountyOnly(shippingItems)}
-              cakeQuantity={orangeCountyCakeQuantity(shippingItems)}
-              className="mb-5 shadow-none"
-            />
             <h2 className="text-sm font-bold text-slate-900 tracking-wide mb-5">CART TOTALS</h2>
 
             <div className="space-y-3 text-sm border-b border-slate-200 pb-4 mb-5">
