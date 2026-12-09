@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { estimatedDeliveryShort } from "@hr-ecom/shared";
-import type { DeliveryDateMethodId, ProductAddonSelection } from "@hr-ecom/shared";
+import type { ProductAddonSelection } from "@hr-ecom/shared";
 import { useCart } from "@/lib/cart-context";
-import { DeliveryDateCalendar } from "@/components/DeliveryDateCalendar";
-import type { DeliverySelection } from "@/lib/delivery-selection";
 
 function TrashIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -49,10 +47,6 @@ interface AddToCartControlProps {
   getContact?: () => { name?: string; email?: string; phone?: string };
   /** Selected product add-ons with quantities (UsaRakhi only). */
   addons?: ProductAddonSelection[];
-  preferredDeliveryDate?: string;
-  deliveryMethod?: DeliveryDateMethodId;
-  /** Home cards: pick a delivery date and shipping window before the item is added. */
-  chooseDeliveryDate?: boolean;
 }
 
 export function AddToCartControl({
@@ -63,24 +57,16 @@ export function AddToCartControl({
   variant = "default",
   getContact,
   addons = [],
-  preferredDeliveryDate,
-  deliveryMethod,
-  chooseDeliveryDate = false,
 }: AddToCartControlProps) {
   const { sessionReady, addItem, updateItem, removeItem, quantityFor, lineIdFor } = useCart();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [addedNote, setAddedNote] = useState("");
-  const [pickingDate, setPickingDate] = useState(false);
 
   const quantity = quantityFor(productSlug, addons);
   const lineId = lineIdFor(productSlug, addons);
   const inCart = quantity > 0 && Boolean(lineId);
   const addonsPayload = addons.length ? addons : undefined;
-  const delivery =
-    preferredDeliveryDate && deliveryMethod
-      ? { date: preferredDeliveryDate, method: deliveryMethod }
-      : undefined;
 
   const run = async (fn: () => Promise<void>) => {
     setError("");
@@ -99,40 +85,13 @@ export function AddToCartControl({
     e.stopPropagation();
   };
 
-  const addWithDelivery = (selection?: DeliverySelection) =>
+  const addToCart = () =>
     run(async () => {
       const contact = getContact?.();
-      const chosen = selection
-        ? { date: selection.date, method: selection.method }
-        : delivery;
-      await addItem(productSlug, 1, contact, addonsPayload, chosen);
-      setAddedNote(
-        chosen
-          ? `Added for ${chosen.date}`
-          : `Added! Est. delivery ${estimatedDeliveryShort()}`
-      );
+      await addItem(productSlug, 1, contact, addonsPayload);
+      setAddedNote(`Added! Est. delivery ${estimatedDeliveryShort()}`);
       window.setTimeout(() => setAddedNote(""), 5000);
-      setPickingDate(false);
     });
-
-  const dateDialog = pickingDate ? (
-    <DeliveryDateCalendar
-      dialogOnly
-      productSlug={productSlug}
-      categorySlug=""
-      price={0}
-      onChange={() => undefined}
-      confirmLabel="Add to cart"
-      confirmPending={busy}
-      notice={error}
-      onClose={() => {
-        if (!busy) setPickingDate(false);
-      }}
-      onConfirm={(selection) => {
-        void addWithDelivery(selection);
-      }}
-    />
-  ) : null;
 
   const isDetail = variant === "detail";
   const addLabel = disabled ? "Sold out" : busy ? "Adding..." : isDetail ? "Add to cart" : "Add to cart";
@@ -146,11 +105,7 @@ export function AddToCartControl({
           type="button"
           onClick={(e) => {
             stop(e);
-            if (chooseDeliveryDate && !delivery) {
-              setPickingDate(true);
-              return;
-            }
-            void addWithDelivery();
+            void addToCart();
           }}
           disabled={disabled || busy || !sessionReady}
           className={
@@ -161,7 +116,6 @@ export function AddToCartControl({
         >
           {isDetail ? addLabel.toUpperCase() : addLabel}
         </button>
-        {dateDialog}
       </div>
     );
   }
@@ -189,7 +143,7 @@ export function AddToCartControl({
         disabled={busy || disabled}
         onClick={(e) => {
           stop(e);
-          void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload, delivery));
+          void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload));
         }}
         className={stepBtnClass}
       >
@@ -237,7 +191,7 @@ export function AddToCartControl({
             disabled={busy || disabled}
             onClick={(e) => {
               stop(e);
-              void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload, delivery));
+              void run(() => addItem(productSlug, 1, getContact?.(), addonsPayload));
             }}
             className={detailPillBtnClass}
           >
