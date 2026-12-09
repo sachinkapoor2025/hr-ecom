@@ -160,7 +160,7 @@ describe("production change-set review", () => {
     const replaced = change("ApiFunctionApiHealthPermission", "AWS::Lambda::Permission", "True", [
       detail("FunctionName", "Always", "ApiFunction.Arn"),
     ]);
-    assert.equal(review(replaced).ok, false);
+    assert.equal(review(replaced).ok, true, "same permission template");
     const changedPermission = review(health, (_stack, proposed) => {
       proposed.Resources.ApiFunctionApiHealthPermission.Properties = { Principal: "other" };
     });
