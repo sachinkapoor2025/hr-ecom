@@ -791,7 +791,7 @@ function CheckoutPageInner() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center">
         <p className="text-slate-600 mb-4">Your cart is empty.</p>
-        <Link href="/products" className="text-nav font-semibold hover:underline">
+        <Link href="/" className="text-nav font-semibold hover:underline">
           Continue shopping →
         </Link>
       </div>

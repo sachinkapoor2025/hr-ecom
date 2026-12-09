@@ -66,7 +66,7 @@ export function ReviewForm() {
           Your review is now live on {site.domain}. Thank you for helping other families choose a Diwali or
           Bhai Dooj gift with confidence.
         </p>
-        <Link href="/products" className="inline-block mt-4 text-sm font-semibold text-nav hover:underline">
+        <Link href="/" className="inline-block mt-4 text-sm font-semibold text-nav hover:underline">
           Continue shopping →
         </Link>
       </div>
