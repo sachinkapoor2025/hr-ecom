@@ -14,6 +14,7 @@ describe("publish checkout code", () => {
     assert.match(workflow, /--function-name "\$FUNCTION_NAME"/);
     assert.equal(workflow.includes("update-function-configuration"), false);
     assert.equal(workflow.includes("execute-change-set"), false);
+    assert.match(workflow, /role\/hr-ecom-prod-cloudformation-exec/);
     assert.equal(workflow.toLowerCase().includes("cognito"), false);
     assert.match(workflow, /28 August 2026/);
   });
