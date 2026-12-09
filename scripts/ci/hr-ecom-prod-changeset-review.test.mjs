@@ -338,6 +338,7 @@ describe("production change-set review", () => {
     const reviewAt = codeOnly.indexOf("hr-ecom-prod-changeset-review.mjs");
     const executeAt = codeOnly.indexOf("aws cloudformation execute-change-set");
     assert.ok(reviewAt >= 0 && executeAt > reviewAt);
+    assert.match(codeOnly, /UsePreviousValue=true/);
     const queries = workflow.match(/QUERY='[^']*'/g);
     assert.equal(queries.length, 4);
     for (const query of queries) {

@@ -442,13 +442,22 @@ jobs:
           BUCKET="$(node "$GITHUB_WORKSPACE/scripts/ci/patch-prod-api-code.mjs" "$RUNNER_TEMP/template-wrapper.json" "$RUNNER_TEMP/template.json" "$CODE_KEY")"
           aws s3 cp "$RUNNER_TEMP/api.zip" "s3://${BUCKET}/${CODE_KEY}"
           aws s3 cp "$RUNNER_TEMP/template.json" "s3://${BUCKET}/hr-ecom/api-code-${GITHUB_SHA}.template.json"
-          aws cloudformation create-change-set \
-            --stack-name hr-ecom-prod \
-            --change-set-name "$CHANGE_SET_NAME" \
-            --change-set-type UPDATE \
-            --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
-            --role-arn arn:aws:iam::796174527529:role/hr-ecom-prod-cloudformation-exec \
+          PARAMS="$(node --input-type=module -e 'import { readFileSync } from "node:fs"; const template = JSON.parse(readFileSync(process.argv[1], "utf8")); const keys = Object.keys(template.Parameters || {}); process.stdout.write(keys.map((key) => `ParameterKey=${key},UsePreviousValue=true`).join(" "));' "$RUNNER_TEMP/template.json")"
+          CREATE_ARGS=(
+            cloudformation create-change-set
+            --stack-name hr-ecom-prod
+            --change-set-name "$CHANGE_SET_NAME"
+            --change-set-type UPDATE
+            --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND
+            --role-arn arn:aws:iam::796174527529:role/hr-ecom-prod-cloudformation-exec
             --template-url "https://${BUCKET}.s3.us-east-1.amazonaws.com/hr-ecom/api-code-${GITHUB_SHA}.template.json"
+          )
+          if [[ -n "$PARAMS" ]]; then
+            # Keep the live parameter values. The template default is dev, and a missing value would replace the production function.
+            # shellcheck disable=SC2206
+            CREATE_ARGS+=(--parameters $PARAMS)
+          fi
+          aws "${CREATE_ARGS[@]}"
           aws cloudformation wait change-set-create-complete --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME"
           CHANGE_SET_ARN="$(aws cloudformation describe-change-set --stack-name hr-ecom-prod --change-set-name "$CHANGE_SET_NAME" --query ChangeSetId --output text)"
           export CHANGE_SET_ARN
