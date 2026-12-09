@@ -21,7 +21,6 @@ function OrderDetailInner({ orderId }: { orderId: string }) {
   const [loading, setLoading] = useState(true);
   const purchaseTracked = useRef(false);
 
-  const isDev = searchParams.get("dev") === "1";
   const redirectStatus = searchParams.get("redirect_status");
   const paymentIntentId = searchParams.get("payment_intent");
 
@@ -79,7 +78,7 @@ function OrderDetailInner({ orderId }: { orderId: string }) {
   useEffect(() => {
     if (!order || purchaseTracked.current) return;
     // Any post-payment status (paid → shipped → delivered…) counts as a purchase.
-    const settled = isOrderPaymentSettled(order.status) || isDev;
+    const settled = isOrderPaymentSettled(order.status);
     if (!settled) return;
     purchaseTracked.current = true;
     trackPurchase(order.total, {
@@ -92,7 +91,7 @@ function OrderDetailInner({ orderId }: { orderId: string }) {
       price: item.price,
       quantity: item.quantity,
     })));
-  }, [order, isDev]);
+  }, [order]);
 
   if (loading) {
     return (
@@ -120,7 +119,7 @@ function OrderDetailInner({ orderId }: { orderId: string }) {
   }
 
   // Must include shipped/processing/delivered — not only the literal "paid" status.
-  const paid = isOrderPaymentSettled(order.status) || isDev;
+  const paid = isOrderPaymentSettled(order.status);
 
   return <OrderConfirmation order={order} paid={paid} notice={paid ? undefined : notice || undefined} />;
 }
