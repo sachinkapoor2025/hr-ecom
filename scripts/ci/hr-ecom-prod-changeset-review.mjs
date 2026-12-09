@@ -153,12 +153,6 @@ function isUnchangedHttpPermission(change) {
   );
 }
 
-/** A live code publish ripples through unchanged resources. Accept those only when the template is identical and nothing is replaced. */
-function isIdenticalNonFunctionChange(change) {
-  if (change.Action !== "Modify" || change.ResourceType === "AWS::Lambda::Function") return false;
-  return String(change.Replacement).toLowerCase() === "false";
-}
-
 function diffPaths(left, right, path = "") {
   if (stable(left) === stable(right)) return [];
   if (!left || !right || typeof left !== "object" || typeof right !== "object") return [path || "(value)"];
@@ -196,7 +190,7 @@ function acceptChange(change, stackResources, proposedResources) {
   if (isApprovedFunction(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId, { ignoreCode: true });
   }
-  if (isUnchangedHttpPermission(change) || isIdenticalNonFunctionChange(change)) {
+  if (isUnchangedHttpPermission(change)) {
     return resourcesMatch(stackResources, proposedResources, change.LogicalResourceId);
   }
   if (isApprovedRule(change) || isApprovedPermission(change) || isApprovedApi(change)) {

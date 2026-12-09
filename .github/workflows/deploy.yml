@@ -433,6 +433,21 @@ jobs:
           set -euo pipefail
           STACK_STATUS="$(aws cloudformation describe-stacks --stack-name hr-ecom-prod --query 'Stacks[0].StackStatus' --output text)"
           if [[ "$STACK_STATUS" != "UPDATE_COMPLETE" && "$STACK_STATUS" != "CREATE_COMPLETE" && "$STACK_STATUS" != "UPDATE_ROLLBACK_COMPLETE" ]]; then
+            if [[ "$STACK_STATUS" == "UPDATE_ROLLBACK_FAILED" ]]; then
+              if ! aws cloudformation continue-update-rollback --stack-name hr-ecom-prod --resources-to-skip UserPool >"$RUNNER_TEMP/rollback.txt" 2>&1; then
+                msg="$(tr '\n' ' ' < "$RUNNER_TEMP/rollback.txt" | cut -c1-500)"
+                echo "::error::Could not continue the failed stack rollback. ${msg}"
+                exit 1
+              fi
+              if ! aws cloudformation wait stack-rollback-complete --stack-name hr-ecom-prod; then
+                aws cloudformation describe-stack-events --stack-name hr-ecom-prod --max-items 20 --output json > "$RUNNER_TEMP/stack-events.json" || true
+                node --input-type=module -e 'import { readFileSync } from "node:fs"; const events = JSON.parse(readFileSync(process.argv[1], "utf8")).StackEvents || []; for (const event of events.filter((item) => String(item.ResourceStatus || "").includes("FAILED")).slice(0, 6)) { console.error("::error::" + event.LogicalResourceId + " " + event.ResourceStatus + " " + String(event.ResourceStatusReason || "").replace(/[\r\n]+/g, " ").slice(0, 300)); }' "$RUNNER_TEMP/stack-events.json" || true
+                echo "::error::The live stack rollback did not finish."
+                exit 1
+              fi
+              echo "::error::The failed stack update was rolled back. The August checkout code is still live and was not replaced."
+              exit 1
+            fi
             if ! aws cloudformation describe-stack-events --stack-name hr-ecom-prod --max-items 40 --output json > "$RUNNER_TEMP/stack-events.json"; then
               echo "::error::Live stack is ${STACK_STATUS}. Could not read stack events."
               exit 1

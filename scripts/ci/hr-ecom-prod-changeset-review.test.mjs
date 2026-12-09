@@ -168,7 +168,7 @@ describe("production change-set review", () => {
     const role = change("ApiFunctionRole", "AWS::IAM::Role", "False", [
       detail("Policies", "Never", "ApiFunction.Arn"),
     ]);
-    assert.equal(review([functionChange("ApiFunction"), role]).ok, true, "unchanged role");
+    assert.equal(review([functionChange("ApiFunction"), role]).ok, false, "role is not part of a code publish");
     const changedRole = review(role, (_stack, proposed) => {
       proposed.Resources.ApiFunctionRole.Properties = { Policies: [{ PolicyName: "other" }] };
     });
@@ -191,7 +191,7 @@ describe("production change-set review", () => {
   });
 
   it("rejects a wrong type, wrong logical ID, and unlisted resource", () => {
-    assert.equal(review(change("BounceSyncFunctionHourlyBounceSync", "AWS::Lambda::Permission", "False", ruleChange("BounceSyncFunctionHourlyBounceSync").Details)).ok, true);
+    assert.equal(review(change("BounceSyncFunctionHourlyBounceSync", "AWS::Lambda::Permission", "False", ruleChange("BounceSyncFunctionHourlyBounceSync").Details)).ok, false);
     assert.equal(review(permissionChange("NotAReviewedPermission")).ok, false);
     assert.equal(review(functionChange("SomeOtherFunction")).ok, false);
   });
@@ -199,7 +199,7 @@ describe("production change-set review", () => {
   it("rejects unexpected replacement values", () => {
     assert.equal(review(functionChange("ApiFunction", "True")).ok, false);
     assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "Conditional")).ok, false);
-    assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "False")).ok, true);
+    assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "False")).ok, false);
     assert.equal(review(apiChange("HttpApi", "Conditional")).ok, false);
   });
 
@@ -209,30 +209,26 @@ describe("production change-set review", () => {
     assert.equal(review(row).ok, false);
   });
 
-  it("accepts an unchanged resource even when CloudFormation lists extra details", () => {
+  it("rejects an extra detail, a cognito group, and a changed dependency", () => {
     const row = ruleChange("BounceSyncFunctionHourlyBounceSync");
     row.Details.push(detail("State", "Never", "BounceSyncFunction.Arn"));
-    assert.equal(review(row).ok, true);
+    assert.equal(review(row).ok, false);
     const staticRule = ruleChange("BounceSyncFunctionHourlyBounceSync");
     staticRule.Details[0].Evaluation = "Static";
-    assert.equal(review(staticRule).ok, true);
+    assert.equal(review(staticRule).ok, false);
     const functionDrift = functionChange("ApiFunction");
     functionDrift.Details.push({ ...FUNCTION_DETAIL, Name: "Environment" });
     assert.equal(review(functionDrift).ok, false);
     const group = change("EmailGroup", "AWS::Cognito::UserPoolGroup", "False", [
       detail("Description", "Never", null),
     ]);
-    assert.equal(review([functionChange("ApiFunction"), group]).ok, true, "unchanged group");
-    const changedGroup = review(group, (_stack, proposed) => {
-      proposed.Resources.EmailGroup.Properties = { Description: "changed" };
-    });
-    assert.equal(changedGroup.ok, false);
-  });
-
-  it("accepts an unchanged rule, permission, and API when only the dependency reference is listed", () => {
-    assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "False", "ApiFunction.Arn")).ok, true);
-    assert.equal(review(permissionChange("BounceSyncFunctionHourlyBounceSyncPermission", "Conditional", "BounceSyncFunction.Arn")).ok, false);
-    assert.equal(review(apiChange("HttpApi", "False", "VendorApiFunction.Arn")).ok, true);
+    assert.equal(review([functionChange("ApiFunction"), group]).ok, false);
+    const pool = change("UserPool", "AWS::Cognito::UserPool", "False", [
+      detail("UserPoolName", "Never", null),
+    ]);
+    assert.equal(review([functionChange("ApiFunction"), pool]).ok, false);
+    assert.equal(review(ruleChange("BounceSyncFunctionHourlyBounceSync", "False", "ApiFunction.Arn")).ok, false);
+    assert.equal(review(apiChange("HttpApi", "False", "VendorApiFunction.Arn")).ok, false);
   });
 
   it("rejects a changed generated property and a changed API body", () => {
