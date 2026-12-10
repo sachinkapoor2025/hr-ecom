@@ -21,7 +21,6 @@ import { SecureCheckoutBadge } from "@/components/SecureCheckoutBadge";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { TrustBadges } from "@/components/TrustBadges";
 import { CouponInput } from "@/components/CouponInput";
-import { ExpeditedShippingPicker } from "@/components/ExpeditedShippingPicker";
 import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import { StripePaymentForm } from "@/components/StripePaymentForm";
 import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
@@ -54,7 +53,6 @@ import {
   orangeCountyOccasionFlatShippingUsd,
   orangeCountyCakeQuantity,
   cartHasMultipleShippingVendors,
-  cartIsOrangeCountyOnly,
   checkoutShippingOptionsForCart,
   resolveCheckoutShippingCharge,
   getCheckoutShippingOption,
@@ -155,7 +153,7 @@ function CheckoutPageInner() {
   const [deliveryUnits, setDeliveryUnits] = useState<DeliveryUnit[]>([]);
   const shippingCartItems = withCatalogCategory(cart?.items ?? EMPTY_CART_ITEMS);
   const shippingOptions = checkoutShippingOptionsForCart(shippingCartItems);
-  const [shippingOption, setShippingOption] = useCheckoutShippingOption(
+  const [shippingOption] = useCheckoutShippingOption(
     shippingOptions.map((option) => option.id),
     shippingCartItems
   );
@@ -885,21 +883,6 @@ function CheckoutPageInner() {
               saveForLater={saveForLater}
               onSaveForLaterChange={setSaveForLater}
             />
-
-            {!isRetry ? (
-              <ExpeditedShippingPicker
-                value={shippingOption}
-                onChange={setShippingOption}
-                standardCharge={catalogShippingCharge}
-                formatMoney={format}
-                currency={displayCurrency}
-                usdInrRate={usdInrRate}
-                options={checkoutShippingOptionsForCart(checkoutItems)}
-                multiVendor={cartHasMultipleShippingVendors(checkoutItems)}
-                orangeCountyOnly={cartIsOrangeCountyOnly(checkoutItems)}
-                cakeQuantity={cakeQuantity}
-              />
-            ) : null}
 
             {showSplitDelivery && (
               <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-4">

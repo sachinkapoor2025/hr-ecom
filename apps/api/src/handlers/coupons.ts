@@ -5,6 +5,7 @@ import {
   couponValidateSchema,
   createAdminCouponSchema,
   couponKeys,
+  customerKeys,
   WELCOME_COUPON_HOURS,
   ABANDONED_CART_COUPON_HOURS,
   ABANDONED_CART_DISCOUNT_PERCENT,
@@ -21,7 +22,7 @@ import {
 } from "@hr-ecom/shared";
 import { collectQueryPages } from "../lib/collect-scan-pages";
 import { mergeListedCoupons } from "../lib/coupon-list";
-import { docClient, CONFIG_TABLE, now } from "../lib/db";
+import { docClient, CONFIG_TABLE, CUSTOMERS_TABLE, now } from "../lib/db";
 import { ok, badRequest, forbidden, unauthorized, serverError } from "../lib/response";
 import { requireAdmin } from "../lib/auth";
 import { sendAdminAbandonedCouponEmails } from "../lib/email";
@@ -747,9 +748,47 @@ async function listCouponsForAdmin(
   );
 }
 
+function phoneIncludesCallingCode(phone: string): boolean {
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  return trimmed.startsWith("+") || digits.length > 10;
+}
+
+/** Prefer the session profile phone when it is the same number and includes the calling code. */
+async function withLeadCallingCodes(coupons: StoreCoupon[]): Promise<StoreCoupon[]> {
+  const sessionIds = [
+    ...new Set(coupons.map((coupon) => coupon.sessionId).filter((id): id is string => Boolean(id))),
+  ];
+  const leadPhones = new Map<string, string>();
+  await Promise.all(
+    sessionIds.map(async (sessionId) => {
+      try {
+        const profile = await docClient.send(
+          new GetCommand({
+            TableName: CUSTOMERS_TABLE,
+            Key: { PK: customerKeys.pk(sessionId), SK: customerKeys.profileSk() },
+          })
+        );
+        const phone = typeof profile.Item?.phone === "string" ? profile.Item.phone.trim() : "";
+        if (phone && phoneIncludesCallingCode(phone)) leadPhones.set(sessionId, phone);
+      } catch (err) {
+        console.error("welcome lead phone lookup failed", sessionId, err);
+      }
+    })
+  );
+
+  return coupons.map((coupon) => {
+    const stored = coupon.phone?.trim();
+    const leadPhone = coupon.sessionId ? leadPhones.get(coupon.sessionId) : undefined;
+    if (!stored || !leadPhone || phoneIncludesCallingCode(stored)) return coupon;
+    if (normalizePhone(stored) !== normalizePhone(leadPhone)) return coupon;
+    return { ...coupon, phone: leadPhone };
+  });
+}
+
 export async function listWelcomeCoupons(event: APIGatewayProxyEventV2) {
   if (!requireAdmin(event)) return forbidden();
-  const coupons = await listCouponsForAdmin(["welcome", "admin"]);
+  const coupons = await withLeadCallingCodes(await listCouponsForAdmin(["welcome", "admin"]));
   return ok({ coupons });
 }
 
