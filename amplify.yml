@@ -6,13 +6,18 @@ applications:
       phases:
         preBuild:
           commands:
+            # Amplify's image does not always have Node 22 preinstalled.
+            # `nvm use 22` then exits immediately and the previous site stays online.
+            - nvm install 22
             - nvm use 22
+            - node -v
             # Workspace symlink cache can restore stale packages/shared over this commit.
-            - git checkout -- packages apps/web
+            - git checkout -- packages apps/web || true
             - npm ci
             - npm run build -w @hr-ecom/shared
         build:
           commands:
+            - nvm use 22
             - |
               # The dev website must call hr-ecom-dev. The live site keeps hr-ecom-prod.
               if [ "${AWS_BRANCH:-}" = "dev" ]; then
