@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CityContentSection } from "@/components/CityContentSection";
@@ -42,7 +42,7 @@ export default async function CityPage({ params }: Props) {
   const { slug } = await params;
   const city = usCityLinks.find((c) => c.slug === slug);
   const content = getCityContent(slug);
-  if (!city || !content) notFound();
+  if (!city || !content) redirect("/");
 
   let cityProducts: Product[] = [];
   try {

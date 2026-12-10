@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { ProductGrid } from "@/components/ProductGrid";
 import type { ProductSort } from "@/components/ProductSortBar";
@@ -88,7 +88,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const sort = resolveSort((await searchParams).sort);
 
-  if (!isKnownCategorySlug(slug)) notFound();
+  if (!isKnownCategorySlug(slug)) redirect("/");
 
   let category: Category | null = null;
   let products: Product[] = [];

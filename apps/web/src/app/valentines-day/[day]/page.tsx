@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
@@ -50,7 +50,7 @@ export async function generateMetadata({
 
 export default async function ValentineWeekDayPage({ params }: { params: Promise<{ day: string }> }) {
   const day = getValentineDayPage((await params).day);
-  if (!day) notFound();
+  if (!day) redirect("/");
   const products = loadDayProducts(day);
   const crumbs = [
     { label: "Home", href: "/" },

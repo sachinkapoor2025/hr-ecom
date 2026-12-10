@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CityContentSection } from "@/components/CityContentSection";
@@ -255,7 +255,7 @@ export default async function SeoLocationPage({ params }: Props) {
 
   // --- All other SEO locations (states + remaining cities) ---
   const location = getSeoLocation(slug);
-  if (!location) notFound();
+  if (!location) redirect("/");
 
   const place =
     location.region === "state"
