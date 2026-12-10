@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BlogCoverImage } from "@/components/BlogCoverImage";
 import { BlogFaqSection } from "@/components/BlogFaqSection";
@@ -45,12 +45,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = await loadBlogPostWithImage(slug);
-  if (!post) notFound();
+  if (!post) redirect("/");
   if (
     isRakhiContentHidden() &&
     textMentionsRakhi(`${slug} ${post.title} ${post.description} ${post.excerpt}`)
   ) {
-    notFound();
+    redirect("/");
   }
   const blogText = [
     post.excerpt,
