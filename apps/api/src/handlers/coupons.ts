@@ -754,36 +754,98 @@ function phoneIncludesCallingCode(phone: string): boolean {
   return trimmed.startsWith("+") || digits.length > 10;
 }
 
-/** Prefer the session profile phone when it is the same number and includes the calling code. */
+/** Keep the first saved number that already includes a calling code, keyed by its local digits. */
+function rememberCallingCodePhone(found: Map<string, string>, phone: unknown) {
+  if (typeof phone !== "string") return;
+  const trimmed = phone.trim();
+  if (!phoneIncludesCallingCode(trimmed)) return;
+  const key = normalizePhone(trimmed);
+  if (!key || found.has(key)) return;
+  found.set(key, trimmed);
+}
+
+/**
+ * Phones captured on the session profile and lead events.
+ * Only numbers that already include a calling code are kept — a bare local number is not given one.
+ */
+async function internationalPhonesForSession(sessionId: string): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  try {
+    const [profile, leads] = await Promise.all([
+      docClient.send(
+        new GetCommand({
+          TableName: CUSTOMERS_TABLE,
+          Key: { PK: customerKeys.pk(sessionId), SK: customerKeys.profileSk() },
+          ProjectionExpression: "phone",
+        })
+      ),
+      docClient.send(
+        new QueryCommand({
+          TableName: CUSTOMERS_TABLE,
+          KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
+          ExpressionAttributeValues: {
+            ":pk": customerKeys.pk(sessionId),
+            ":prefix": "LEAD#",
+          },
+          ProjectionExpression: "phone",
+          ScanIndexForward: false,
+          Limit: 20,
+        })
+      ),
+    ]);
+    rememberCallingCodePhone(found, profile.Item?.phone);
+    for (const item of leads.Items ?? []) rememberCallingCodePhone(found, item.phone);
+  } catch (err) {
+    console.error("welcome lead phone lookup failed", sessionId, err);
+  }
+  return found;
+}
+
+async function callingCodeFromWelcomeIndex(
+  localKey: string,
+  cache: Map<string, string | undefined>
+): Promise<string | undefined> {
+  if (cache.has(localKey)) return cache.get(localKey);
+  let display: string | undefined;
+  try {
+    const record = await getWelcomePhoneRecord(localKey);
+    const phone = typeof record?.phone === "string" ? record.phone.trim() : "";
+    if (phone && phoneIncludesCallingCode(phone) && normalizePhone(phone) === localKey) {
+      display = phone;
+    }
+  } catch (err) {
+    console.error("welcome phone index lookup failed", localKey, err);
+  }
+  cache.set(localKey, display);
+  return display;
+}
+
+/** Show the stored calling code when the coupon row only kept the local digits. Does not write the coupon. */
 async function withLeadCallingCodes(coupons: StoreCoupon[]): Promise<StoreCoupon[]> {
   const sessionIds = [
     ...new Set(coupons.map((coupon) => coupon.sessionId).filter((id): id is string => Boolean(id))),
   ];
-  const leadPhones = new Map<string, string>();
+  const bySession = new Map<string, Map<string, string>>();
   await Promise.all(
     sessionIds.map(async (sessionId) => {
-      try {
-        const profile = await docClient.send(
-          new GetCommand({
-            TableName: CUSTOMERS_TABLE,
-            Key: { PK: customerKeys.pk(sessionId), SK: customerKeys.profileSk() },
-          })
-        );
-        const phone = typeof profile.Item?.phone === "string" ? profile.Item.phone.trim() : "";
-        if (phone && phoneIncludesCallingCode(phone)) leadPhones.set(sessionId, phone);
-      } catch (err) {
-        console.error("welcome lead phone lookup failed", sessionId, err);
-      }
+      bySession.set(sessionId, await internationalPhonesForSession(sessionId));
     })
   );
+  const indexCache = new Map<string, string | undefined>();
 
-  return coupons.map((coupon) => {
-    const stored = coupon.phone?.trim();
-    const leadPhone = coupon.sessionId ? leadPhones.get(coupon.sessionId) : undefined;
-    if (!stored || !leadPhone || phoneIncludesCallingCode(stored)) return coupon;
-    if (normalizePhone(stored) !== normalizePhone(leadPhone)) return coupon;
-    return { ...coupon, phone: leadPhone };
-  });
+  return Promise.all(
+    coupons.map(async (coupon) => {
+      const stored = coupon.phone?.trim();
+      if (!stored || phoneIncludesCallingCode(stored)) return coupon;
+      const localKey = normalizePhone(stored);
+      if (!localKey) return coupon;
+      const fromSession = coupon.sessionId ? bySession.get(coupon.sessionId)?.get(localKey) : undefined;
+      if (fromSession) return { ...coupon, phone: fromSession };
+      const fromIndex = await callingCodeFromWelcomeIndex(localKey, indexCache);
+      if (fromIndex) return { ...coupon, phone: fromIndex };
+      return coupon;
+    })
+  );
 }
 
 export async function listWelcomeCoupons(event: APIGatewayProxyEventV2) {

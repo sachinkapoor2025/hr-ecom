@@ -8,6 +8,16 @@ import { TableControls } from "@/components/admin/TableControls";
 import { formatCouponExpiry } from "@/lib/welcome-coupon";
 import { formatInternationalPhone } from "@/lib/country-codes";
 
+function MobileNumber({ phone }: { phone?: string }) {
+  if (!phone?.trim()) return <span className="text-slate-400">—</span>;
+  const display = formatInternationalPhone(phone);
+  return (
+    <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="text-nav hover:underline whitespace-nowrap">
+      {display}
+    </a>
+  );
+}
+
 type WelcomeCouponRow = {
   code: string;
   name?: string;
@@ -206,7 +216,60 @@ export function WelcomeLeadsPanel() {
         onExport={exportCsv}
       />
 
-      <div className="bg-white border rounded-lg overflow-x-auto">
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <p className="bg-white border rounded-lg px-4 py-8 text-center text-sm text-slate-500">Loading…</p>
+        ) : paged.items.length === 0 ? (
+          <p className="bg-white border rounded-lg px-4 py-8 text-center text-sm text-slate-500">
+            {loadError ? `Could not load welcome leads. ${loadError}` : "No welcome signups yet."}
+          </p>
+        ) : (
+          paged.items.map((r) => {
+            const status = statusLabel(r);
+            return (
+              <article key={`${r.code}-${r.createdAt}`} className="bg-white border rounded-lg p-4 space-y-2 text-sm">
+                <p className="font-semibold text-slate-900">{r.name?.trim() || "—"}</p>
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-xs uppercase text-slate-500">Mobile</span>
+                  <MobileNumber phone={r.phone} />
+                </p>
+                <p className="break-all">
+                  <span className="text-xs uppercase text-slate-500 mr-2">Email</span>
+                  {r.email ? (
+                    <Link href={`/admin/customers/${encodeURIComponent(r.email)}`} className="text-nav hover:underline">
+                      {r.email}
+                    </Link>
+                  ) : (
+                    <span className="text-slate-400">—</span>
+                  )}
+                </p>
+                <p>
+                  <span className="text-xs uppercase text-slate-500 mr-2">Coupon</span>
+                  <span className="font-mono font-semibold">{r.code}</span>
+                </p>
+                <p className="text-slate-600">
+                  {r.source === "admin" ? "Generated" : "Spin"} · Created {formatCouponExpiry(r.createdAt)} · Expires{" "}
+                  {formatCouponExpiry(r.expiresAt)}
+                </p>
+                <p className="text-slate-600">
+                  <span className={status.className}>{status.text}</span>
+                  {r.orderId ? (
+                    <>
+                      {" "}
+                      · Order{" "}
+                      <Link href={`/admin/orders/${r.orderId}`} className="font-mono text-nav hover:underline">
+                        {r.orderId.slice(0, 8)}…
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden md:block bg-white border rounded-lg overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr>
@@ -245,13 +308,7 @@ export function WelcomeLeadsPanel() {
                       {r.name?.trim() || <span className="text-slate-400">—</span>}
                     </td>
                     <td className="px-4 py-3 font-medium whitespace-nowrap">
-                      {r.phone ? (
-                        <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="text-nav hover:underline">
-                          {formatInternationalPhone(r.phone)}
-                        </a>
-                      ) : (
-                        <span className="text-slate-400">—</span>
-                      )}
+                      <MobileNumber phone={r.phone} />
                     </td>
                     <td className="px-4 py-3">
                       {r.email ? (
