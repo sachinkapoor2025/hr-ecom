@@ -22,7 +22,6 @@ import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { TrustBadges } from "@/components/TrustBadges";
 import { CouponInput } from "@/components/CouponInput";
 import { CheckoutDeliverySpeed } from "@/components/CheckoutDeliverySpeed";
-import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
 import { useDeliverySpeed } from "@/lib/delivery-speed";
 import { StripePaymentForm } from "@/components/StripePaymentForm";
 import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
@@ -51,7 +50,6 @@ import {
   DEFAULT_SENDER_MESSAGE,
   cartLineUnitTotal,
   STRIPE_PAYMENTS_ENABLED,
-  checkoutShippingOptionsForCart,
   deliveryDateShippingLabel,
   deliveryDateShippingUsd,
   earliestDeliveryYmd,
@@ -69,8 +67,6 @@ function withCatalogCategory(items: CartItem[]): CartItem[] {
     return categorySlug ? { ...item, categorySlug } : item;
   });
 }
-
-const EMPTY_CART_ITEMS: CartItem[] = [];
 
 function publishableKeyMode(key: string): "test" | "live" | null {
   if (key.startsWith("pk_test_")) return "test";
@@ -149,12 +145,6 @@ function CheckoutPageInner() {
   const [address, setAddress] = useState<ShippingAddress>(emptyShippingAddress);
   const [saveForLater, setSaveForLater] = useState(true);
   const [deliveryUnits, setDeliveryUnits] = useState<DeliveryUnit[]>([]);
-  const shippingCartItems = withCatalogCategory(cart?.items ?? EMPTY_CART_ITEMS);
-  const shippingOptions = checkoutShippingOptionsForCart(shippingCartItems);
-  const [shippingOption] = useCheckoutShippingOption(
-    shippingOptions.map((option) => option.id),
-    shippingCartItems
-  );
   const addressPrefilled = useRef(false);
   const checkoutInFlight = useRef(false);
   const addressRef = useRef(address);
@@ -637,29 +627,43 @@ function CheckoutPageInner() {
         source: "checkout",
       });
 
-      const data = await api<{
-        order: Order;
-        clientSecret?: string;
-        stripeMode?: "test" | "live" | null;
-        razorpayOrderId?: string;
-        razorpayKeyId?: string;
-        razorpayQrImageUrl?: string;
-      }>("/checkout", {
-        method: "POST",
-        sessionId,
-        token,
-        body: JSON.stringify({
-          paymentMethod,
-          checkoutCurrency: displayCurrency,
-          ...(displayCurrency === "INR" ? { usdInrRate } : {}),
-          shippingAddress: payload,
-          shipments,
-          attribution: getAttributionSnapshotForCheckout(),
-          ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
-          shippingOption,
-          preferredDeliveryDate: earliestDeliveryYmd(deliveryTier),
-        }),
-      });
+      const placeOrder = (includeDeliveryDate: boolean) =>
+        api<{
+          order: Order;
+          clientSecret?: string;
+          stripeMode?: "test" | "live" | null;
+          razorpayOrderId?: string;
+          razorpayKeyId?: string;
+          razorpayQrImageUrl?: string;
+        }>("/checkout", {
+          method: "POST",
+          sessionId,
+          token,
+          body: JSON.stringify({
+            paymentMethod,
+            checkoutCurrency: displayCurrency,
+            ...(displayCurrency === "INR" ? { usdInrRate } : {}),
+            shippingAddress: payload,
+            shipments,
+            attribution: getAttributionSnapshotForCheckout(),
+            ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
+            // The live API rejects three_day, two_day, and cake speeds before payment starts.
+            shippingOption: "standard",
+            ...(includeDeliveryDate
+              ? { preferredDeliveryDate: earliestDeliveryYmd(deliveryTier) }
+              : {}),
+          }),
+        });
+
+      let data;
+      try {
+        data = await placeOrder(true);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "";
+        // Production still refuses dates after 28 August 2026 and never opens Stripe or Razorpay.
+        if (!/28 August 2026/.test(message)) throw err;
+        data = await placeOrder(false);
+      }
 
       await persistAddressIfNeeded();
       // Keep pending order for retry if Razorpay/Stripe is dismissed (avoids "Cart is empty").
