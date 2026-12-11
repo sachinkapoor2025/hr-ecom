@@ -9,13 +9,7 @@ import { PaymentMethodIcons } from "@/components/PaymentMethodIcons";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
-import {
-  cartLineUnitTotal,
-  deliveryDateShippingLabel,
-  deliveryDateShippingUsd,
-  type CartItem,
-} from "@hr-ecom/shared";
-import { useDeliverySpeed } from "@/lib/delivery-speed";
+import { cartLineUnitTotal, type CartItem } from "@hr-ecom/shared";
 import type { DisplayCurrency } from "@/lib/currency-context";
 
 function TrashIcon() {
@@ -111,11 +105,7 @@ function AddonList({ item, format }: { item: CartItem; format: (n: number, c: Di
 export default function CartPage() {
   const { cart, loading } = useCart();
   const { format, convert, displayCurrency } = useCurrency();
-  const [deliveryTier] = useDeliverySpeed();
   const items = cart?.items ?? [];
-  const itemQty = items.reduce((sum, item) => sum + item.quantity, 0);
-  const shippingCharge = items.length ? convert(deliveryDateShippingUsd(deliveryTier) * itemQty, "USD") : 0;
-  const shippingLabel = deliveryDateShippingLabel(deliveryTier);
 
   if (loading) return <div className="p-10 text-center text-slate-600">Loading cart...</div>;
 
@@ -228,18 +218,9 @@ export default function CartPage() {
                 <span className="text-slate-700">Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})</span>
                 <span className="font-medium text-slate-900">{format(total, currency)}</span>
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="min-w-0 text-slate-700">Shipping · {shippingLabel}</span>
-                <span className="font-medium text-slate-900">
-                  {shippingCharge > 0 ? format(shippingCharge, currency) : "Free"}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">Change the delivery speed on the checkout page. This total uses the speed saved for this visit.</p>
               <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
                 <span className="font-bold text-slate-900">Total</span>
-                <span className="font-bold text-accent text-base">
-                  {format(total + shippingCharge, currency)}
-                </span>
+                <span className="font-bold text-accent text-base">{format(total, currency)}</span>
               </div>
             </div>
 
