@@ -13,13 +13,8 @@ import {
   valentineDayPages,
   type ValentineDayPage,
 } from "@/lib/valentines-week";
-import {
-  ORANGE_COUNTY_CAKE_NEXT_DAY_USD,
-  ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD,
-  ORANGE_COUNTY_CAKE_SECOND_DAY_USD,
-  ORANGE_COUNTY_FLOWER_SHIPPING_USD,
-} from "@hr-ecom/shared";
 import type { Product } from "@hr-ecom/shared";
+import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -52,6 +47,8 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
   const day = getValentineDayPage((await params).day);
   if (!day) redirect("/");
   const products = loadDayProducts(day);
+  const linkBudget = createInlineLinkBudget(Math.max(day.links.length, 1));
+  const linked = (text: string) => applyInlineLinks(text, day.links, linkBudget);
   const crumbs = [
     { label: "Home", href: "/" },
     { label: "Shop", href: "/products" },
@@ -109,32 +106,25 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
       )}
       <div className="mt-12 mb-8 max-w-3xl space-y-3 text-slate-600">
         {day.intro.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}>{linked(paragraph)}</p>
         ))}
-        <p>
-          Flower shipping is ${ORANGE_COUNTY_FLOWER_SHIPPING_USD} per arrangement. Hamper shipping is on each
-          product, and some hampers ship free. Cakes are charged separately at checkout: Next Day $
-          {ORANGE_COUNTY_CAKE_NEXT_DAY_USD}, 2nd Day ${ORANGE_COUNTY_CAKE_SECOND_DAY_USD}, or Saturday Next Day $
-          {ORANGE_COUNTY_CAKE_SATURDAY_NEXT_DAY_USD}.{" "}
-          <Link href="/shipping" className="font-semibold text-nav hover:underline">
-            Shipping policy
-          </Link>
-          {" · "}
-          <Link href="/valentines-day-gifts-to-usa" className="font-semibold text-nav hover:underline">
-            All Valentine&apos;s gifts
-          </Link>
-          {" · "}
-          <Link href="/contact" className="font-semibold text-nav hover:underline">
-            Contact
-          </Link>
-        </p>
       </div>
       {day.stories.map((story) => (
         <section key={story.heading} className="mb-8 max-w-3xl">
           <h2 className="text-xl font-semibold text-primary">{story.heading}</h2>
           <div className="mt-3 space-y-3 text-slate-600">
             {story.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{linked(paragraph)}</p>
+            ))}
+            {story.bullets && story.bullets.length > 0 ? (
+              <ul className="list-disc space-y-2 pl-5">
+                {story.bullets.map((item) => (
+                  <li key={item}>{linked(item)}</li>
+                ))}
+              </ul>
+            ) : null}
+            {story.after?.map((paragraph) => (
+              <p key={paragraph}>{linked(paragraph)}</p>
             ))}
           </div>
         </section>
@@ -147,7 +137,7 @@ export default async function ValentineWeekDayPage({ params }: { params: Promise
           {day.faqs.map((faq) => (
             <div key={faq.q}>
               <dt className="font-semibold text-primary">{faq.q}</dt>
-              <dd className="mt-1 text-slate-600">{faq.a}</dd>
+              <dd className="mt-1 text-slate-600">{linked(faq.a)}</dd>
             </div>
           ))}
         </dl>
