@@ -17,8 +17,8 @@ applications:
             - npm run build -w @hr-ecom/shared
         build:
           commands:
-            - nvm use 22
             - |
+              nvm use 22
               # The dev website must call hr-ecom-dev. The live site keeps hr-ecom-prod.
               if [ "${AWS_BRANCH:-}" = "dev" ]; then
                 STACK_NAME=${STACK_NAME:-hr-ecom-dev}
@@ -67,6 +67,7 @@ applications:
                 echo "CloudFormation ApiUrl was not readable. Continuing so the storefront can publish."
               fi
               npm run build -w @hr-ecom/web
+              test -d apps/web/.next
       artifacts:
         baseDirectory: apps/web/.next
         files:
