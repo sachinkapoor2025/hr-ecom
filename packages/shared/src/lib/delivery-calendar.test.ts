@@ -13,6 +13,7 @@ import {
 
 const SUNDAY = new Date("2026-12-06T16:00:00.000Z");
 const MONDAY = new Date("2026-12-07T16:00:00.000Z");
+const FRIDAY = new Date("2026-12-11T16:00:00.000Z");
 
 describe("delivery calendar", () => {
   it("starts standard delivery five business days out and skips the weekend", () => {
@@ -65,6 +66,11 @@ describe("delivery calendar", () => {
       assert.notEqual(row.earliest, "2026-08-28");
       assert.equal(preferredDeliveryDateError(row.earliest, MONDAY), null);
     }
+    assert.equal(earliestDeliveryYmd("next_day", FRIDAY), "2026-12-14");
+    assert.equal(deliveryDateShippingTier("2026-12-14", FRIDAY), "next_day");
+    assert.equal(deliveryDateShippingUsd(deliveryDateShippingTier("2026-12-14", FRIDAY)) * 2, 36);
+    assert.equal(preferredDeliveryDateError("2026-12-14", FRIDAY), null);
+    assert.equal(preferredDeliveryDateError("2026-12-13", FRIDAY), "No delivery on Saturday or Sunday");
     assert.equal(preferredDeliveryDateError("2026-12-19", MONDAY), "No delivery on Saturday or Sunday");
     assert.equal(preferredDeliveryDateError("2026-12-25", MONDAY), "No delivery on this U.S. holiday");
   });

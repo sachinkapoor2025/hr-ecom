@@ -17,18 +17,15 @@ import {
   ORDER_STATUS,
   ORDER_STATUS_TRANSITIONS,
   convertCartItemsToCurrency,
+  convertCurrency,
   cartSubtotal,
   couponEligibleSubtotal,
   buildOrderShipments,
   singleCheckoutShipment,
-  isAcceptedPreferredDeliveryDate,
   preferredDeliveryDateError,
-  datedDeliveryShippingUsd,
   deliveryDateShippingLabel,
   deliveryDateShippingTier,
-  defaultCheckoutShippingOption,
-  quoteAddressShipmentShipping,
-  orangeCountyCakeQuantity,
+  deliveryDateShippingUsd,
   preferredDeliveryDateToIso,
   buildInitialVendorFulfillments,
   ensureVendorFulfillments,
@@ -38,9 +35,6 @@ import {
   anyVendorHasTracking,
   isMultiVendorOrder,
   STRIPE_PAYMENTS_ENABLED,
-  orangeCountyOccasionFlatShippingUsd,
-  convertCurrencyAmount,
-  resolveCheckoutShippingCharge,
   shippingOptionServiceCode,
   shippingOptionServiceName,
   type CheckoutShippingOptionId,
@@ -252,10 +246,14 @@ async function rememberPendingCheckout(userKey: string, orderId: string): Promis
   );
 }
 
-/** A second Pay click reuses the unpaid order instead of charging a second one. */
+/**
+ * A second Pay click reuses the unpaid order only when the delivery speed and
+ * shipping charge are unchanged. A different speed must not reuse the old total.
+ */
 async function reusePendingCheckout(
   event: APIGatewayProxyEventV2,
-  userKey: string
+  userKey: string,
+  expected: { shipping: number; currency: string; deliveryDate: string }
 ): Promise<Awaited<ReturnType<typeof retryOrderPayment>> | null> {
   const result = await docClient.send(
     new GetCommand({
@@ -276,6 +274,11 @@ async function reusePendingCheckout(
       (sessionId && existing.sessionId === sessionId)
   );
   if (!owns) return null;
+
+  const sameMoney = Math.round(existing.shipping * 100) === Math.round(expected.shipping * 100);
+  const sameCurrency = existing.currency === expected.currency;
+  const sameDate = (existing.estimatedDeliveryAt ?? "").startsWith(expected.deliveryDate);
+  if (!sameMoney || !sameCurrency || !sameDate) return null;
 
   return retryOrderPayment({
     ...event,
@@ -299,9 +302,6 @@ export async function checkout(event: APIGatewayProxyEventV2) {
 
   if (!cart?.items?.length) return badRequest("Cart is empty");
 
-  const reused = await reusePendingCheckout(event, userKey);
-  if (reused) return reused;
-
   const cartCurrency = cart.items[0]?.currency ?? "USD";
   const checkoutCurrency = parsed.data.checkoutCurrency ?? cartCurrency;
 
@@ -324,29 +324,21 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   const stockError = await validateOrderInventory(orderItems);
   if (stockError) return badRequest(stockError);
 
-  let preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim() || undefined;
-  if (preferredDeliveryDate && preferredDeliveryDateError(preferredDeliveryDate)) {
-    preferredDeliveryDate = undefined;
+  const preferredDeliveryDate = parsed.data.preferredDeliveryDate?.trim() ?? "";
+  if (!preferredDeliveryDate) return badRequest("Choose a delivery speed");
+  const dateError = preferredDeliveryDateError(preferredDeliveryDate);
+  if (dateError) return badRequest(dateError);
+  const deliverySpeed = deliveryDateShippingTier(preferredDeliveryDate);
+  if (deliverySpeed === "later") {
+    return badRequest("Choose next-day, 3-day, or 5–7 day delivery");
   }
   for (const item of orderItems) {
-    if (preferredDeliveryDate) {
-      item.preferredDeliveryDate = preferredDeliveryDate;
-      item.deliveryMethod = deliveryDateShippingTier(preferredDeliveryDate);
-      continue;
-    }
-    const itemDate = item.preferredDeliveryDate?.trim();
-    if (itemDate && !preferredDeliveryDateError(itemDate)) {
-      if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(itemDate);
-      continue;
-    }
-    if (itemDate) delete item.preferredDeliveryDate;
+    item.preferredDeliveryDate = preferredDeliveryDate;
+    item.deliveryMethod = deliverySpeed;
   }
-  const orderDeliveryDate =
-    preferredDeliveryDate ||
-    orderItems
-      .map((item) => item.preferredDeliveryDate?.trim())
-      .filter((date): date is string => Boolean(date))
-      .sort()[0];
+  const orderDeliveryDate = preferredDeliveryDate;
+  const deliveryQuantity = orderItems.reduce((sum, item) => sum + item.quantity, 0);
+  const deliveryShippingUsd = deliveryDateShippingUsd(deliverySpeed) * deliveryQuantity;
 
   const subtotal = cartSubtotal(orderItems);
   const checkoutShipments =
@@ -398,82 +390,20 @@ export async function checkout(event: APIGatewayProxyEventV2) {
   if (shippingOption === "three_day") {
     return badRequest("3-day delivery is no longer available");
   }
-  const standardShippingCharge =
-    shippingSettings.customerShippingMode === "pass_through"
-      ? shippingResult.customerShippingCharge
-      : undefined;
-  // Build once with threshold logic so we know the standard charge when needed.
-  const thresholdBuilt = buildOrderShipments({
-    cartItems: orderItems,
-    checkoutShipments,
-    currency: checkoutCurrency as "USD" | "INR",
-    usdInrRate,
-    ...(standardShippingCharge != null ? { passThroughShipping: standardShippingCharge } : {}),
-  });
-  if ("error" in thresholdBuilt) return badRequest(thresholdBuilt.error);
-
-  const passThroughBase =
-    shippingSettings.customerShippingMode === "pass_through"
-      ? thresholdBuilt.shippingTotal +
-        (checkoutCurrency === "INR"
-          ? convertCurrencyAmount(
-              orangeCountyOccasionFlatShippingUsd(orderItems),
-              "USD",
-              "INR",
-              usdInrRate
-            )
-          : orangeCountyOccasionFlatShippingUsd(orderItems))
-      : thresholdBuilt.shippingTotal;
-  const customerShippingCharge = resolveCheckoutShippingCharge({
-    optionId: shippingOption,
-    standardCharge: passThroughBase,
-    currency: checkoutCurrency as "USD" | "INR",
-    usdInrRate,
-    cakeQuantity: orangeCountyCakeQuantity(orderItems),
-  });
-
-  const datedLines = orderItems.filter(
-    (item) => item.preferredDeliveryDate && isAcceptedPreferredDeliveryDate(item.preferredDeliveryDate)
+  const chargedShipping = convertCurrency(
+    deliveryShippingUsd,
+    "USD",
+    checkoutCurrency as "USD" | "INR",
+    usdInrRate
   );
-  let chargedShipping = customerShippingCharge;
-  let chargedServiceName = shippingOptionServiceName(shippingOption);
-  if (datedLines.length > 0) {
-    const datedUsd = datedDeliveryShippingUsd(datedLines) ?? 0;
-    const undated = orderItems.filter((item) => !datedLines.includes(item));
-    let undatedUsd = 0;
-    if (undated.length > 0) {
-      const quote = quoteAddressShipmentShipping({
-        items: undated.map((item) => ({
-          price: item.price,
-          quantity: item.quantity,
-          productSlug: item.productSlug,
-          sku: item.sku,
-          image: item.image,
-          vendorSlug: item.vendorSlug,
-        })),
-        currency: "USD",
-        usdInrRate,
-      });
-      undatedUsd = resolveCheckoutShippingCharge({
-        optionId: defaultCheckoutShippingOption(undated),
-        standardCharge: quote.totalCharge,
-        currency: "USD",
-        usdInrRate,
-        cakeQuantity: orangeCountyCakeQuantity(undated),
-      });
-    }
-    const usd = datedUsd + undatedUsd;
-    chargedShipping =
-      checkoutCurrency === "INR" ? convertCurrencyAmount(usd, "USD", "INR", usdInrRate) : usd;
-    const labels = [
-      ...new Set(
-        datedLines.map((item) =>
-          deliveryDateShippingLabel(deliveryDateShippingTier(item.preferredDeliveryDate!))
-        )
-      ),
-    ];
-    chargedServiceName = labels.join(" · ") || chargedServiceName;
-  }
+  const chargedServiceName = deliveryDateShippingLabel(deliverySpeed);
+
+  const reused = await reusePendingCheckout(event, userKey, {
+    shipping: chargedShipping,
+    currency: checkoutCurrency,
+    deliveryDate: preferredDeliveryDate,
+  });
+  if (reused) return reused;
 
   const built = buildOrderShipments({
     cartItems: orderItems,

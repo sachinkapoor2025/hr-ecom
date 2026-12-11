@@ -50,6 +50,7 @@ import {
   DEFAULT_SENDER_MESSAGE,
   cartLineUnitTotal,
   STRIPE_PAYMENTS_ENABLED,
+  convertCurrency,
   deliveryDateShippingLabel,
   deliveryDateShippingUsd,
   earliestDeliveryYmd,
@@ -627,42 +628,52 @@ function CheckoutPageInner() {
         source: "checkout",
       });
 
-      const placeOrder = (includeDeliveryDate: boolean) =>
-        api<{
-          order: Order;
-          clientSecret?: string;
-          stripeMode?: "test" | "live" | null;
-          razorpayOrderId?: string;
-          razorpayKeyId?: string;
-          razorpayQrImageUrl?: string;
-        }>("/checkout", {
-          method: "POST",
-          sessionId,
-          token,
-          body: JSON.stringify({
-            paymentMethod,
-            checkoutCurrency: displayCurrency,
-            ...(displayCurrency === "INR" ? { usdInrRate } : {}),
-            shippingAddress: payload,
-            shipments,
-            attribution: getAttributionSnapshotForCheckout(),
-            ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
-            // The live API rejects three_day, two_day, and cake speeds before payment starts.
-            shippingOption: "standard",
-            ...(includeDeliveryDate
-              ? { preferredDeliveryDate: earliestDeliveryYmd(deliveryTier) }
-              : {}),
-          }),
-        });
+      const speedQuantity = (cart?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
+      const speedUsd = deliveryDateShippingUsd(deliveryTier) * speedQuantity;
+      const deliveryDate = earliestDeliveryYmd(deliveryTier);
+      const data = await api<{
+        order: Order;
+        clientSecret?: string;
+        stripeMode?: "test" | "live" | null;
+        razorpayOrderId?: string;
+        razorpayKeyId?: string;
+        razorpayQrImageUrl?: string;
+      }>("/checkout", {
+        method: "POST",
+        sessionId,
+        token,
+        body: JSON.stringify({
+          paymentMethod,
+          checkoutCurrency: displayCurrency,
+          ...(displayCurrency === "INR" ? { usdInrRate } : {}),
+          shippingAddress: payload,
+          shipments,
+          attribution: getAttributionSnapshotForCheckout(),
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
+          shippingOption: "standard",
+          preferredDeliveryDate: deliveryDate,
+        }),
+      });
 
-      let data;
-      try {
-        data = await placeOrder(true);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "";
-        // Production still refuses dates after 28 August 2026 and never opens Stripe or Razorpay.
-        if (!/28 August 2026/.test(message)) throw err;
-        data = await placeOrder(false);
+      if (data.order.currency !== displayCurrency) {
+        throw new Error("Payment was not started because the order currency did not match checkout.");
+      }
+      const expectedShipping = convertCurrency(speedUsd, "USD", displayCurrency, usdInrRate);
+      if (Math.round(expectedShipping * 100) !== Math.round(data.order.shipping * 100)) {
+        throw new Error(
+          "Payment was not started because the shipping charge did not match the selected delivery speed."
+        );
+      }
+      const merchandise = (cart?.items ?? []).reduce((sum, item) => {
+        const lineCurrency = (item.currency ?? "USD") === "INR" ? "INR" : "USD";
+        return (
+          sum +
+          convertCurrency(cartLineUnitTotal(item) * item.quantity, lineCurrency, displayCurrency, usdInrRate)
+        );
+      }, 0);
+      const expectedTotal = Math.max(0, merchandise - discount + expectedShipping);
+      if (Math.round(expectedTotal * 100) !== Math.round(data.order.total * 100)) {
+        throw new Error("Payment was not started because the order total did not match checkout.");
       }
 
       await persistAddressIfNeeded();
