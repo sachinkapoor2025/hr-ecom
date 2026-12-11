@@ -329,16 +329,17 @@ export async function checkout(event: APIGatewayProxyEventV2) {
     preferredDeliveryDate = undefined;
   }
   for (const item of orderItems) {
+    if (preferredDeliveryDate) {
+      item.preferredDeliveryDate = preferredDeliveryDate;
+      item.deliveryMethod = deliveryDateShippingTier(preferredDeliveryDate);
+      continue;
+    }
     const itemDate = item.preferredDeliveryDate?.trim();
     if (itemDate && !preferredDeliveryDateError(itemDate)) {
       if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(itemDate);
       continue;
     }
     if (itemDate) delete item.preferredDeliveryDate;
-    if (preferredDeliveryDate) {
-      item.preferredDeliveryDate = preferredDeliveryDate;
-      if (!item.deliveryMethod) item.deliveryMethod = deliveryDateShippingTier(preferredDeliveryDate);
-    }
   }
   const orderDeliveryDate =
     preferredDeliveryDate ||

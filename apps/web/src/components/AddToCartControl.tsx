@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { deliveryDateShippingLabel, estimatedDeliveryShort } from "@hr-ecom/shared";
+import { estimatedDeliveryShort } from "@hr-ecom/shared";
 import type { ProductAddonSelection } from "@hr-ecom/shared";
-import { DeliverySpeedDialog } from "@/components/DeliverySpeedDialog";
-import { useCart, type CartDeliveryChoice } from "@/lib/cart-context";
+import { useCart } from "@/lib/cart-context";
 
 function TrashIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
@@ -63,7 +62,6 @@ export function AddToCartControl({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [addedNote, setAddedNote] = useState("");
-  const [speedOpen, setSpeedOpen] = useState(false);
 
   const quantity = quantityFor(productSlug, addons);
   const lineId = lineIdFor(productSlug, addons);
@@ -87,13 +85,11 @@ export function AddToCartControl({
     e.stopPropagation();
   };
 
-  const addToCart = (delivery?: CartDeliveryChoice) =>
+  const addToCart = () =>
     run(async () => {
       const contact = getContact?.();
-      await addItem(productSlug, 1, contact, addonsPayload, delivery);
-      setSpeedOpen(false);
-      const speed = delivery ? deliveryDateShippingLabel(delivery.deliveryMethod) : estimatedDeliveryShort();
-      setAddedNote(delivery ? `Added! ${speed}` : `Added! Est. delivery ${speed}`);
+      await addItem(productSlug, 1, contact, addonsPayload);
+      setAddedNote(`Added! Est. delivery ${estimatedDeliveryShort()}`);
       window.setTimeout(() => setAddedNote(""), 5000);
     });
 
@@ -105,17 +101,11 @@ export function AddToCartControl({
       <div className={className}>
         {error && <p className="text-xs text-red-600 mb-1">{error}</p>}
         {addedNote && <p className="text-xs text-green-700 mb-1">{addedNote}</p>}
-        <DeliverySpeedDialog
-          open={speedOpen}
-          busy={busy}
-          onClose={() => setSpeedOpen(false)}
-          onConfirm={(delivery) => void addToCart(delivery)}
-        />
         <button
           type="button"
           onClick={(e) => {
             stop(e);
-            setSpeedOpen(true);
+            void addToCart();
           }}
           disabled={disabled || busy || !sessionReady}
           className={

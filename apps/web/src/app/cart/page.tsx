@@ -11,13 +11,11 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { VariantImg } from "@/components/VariantImg";
 import {
   cartLineUnitTotal,
-  checkoutShippingOptionsForCart,
-  shippingOptionServiceName,
+  deliveryDateShippingLabel,
+  deliveryDateShippingUsd,
   type CartItem,
 } from "@hr-ecom/shared";
-import { quoteDeliveryMethodCharge } from "@/lib/delivery-shipping";
-import { getBlossompotProduct } from "@/lib/blossompot-catalog";
-import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
+import { useDeliverySpeed } from "@/lib/delivery-speed";
 import type { DisplayCurrency } from "@/lib/currency-context";
 
 function TrashIcon() {
@@ -112,32 +110,12 @@ function AddonList({ item, format }: { item: CartItem; format: (n: number, c: Di
 
 export default function CartPage() {
   const { cart, loading } = useCart();
-  const { format, convert, displayCurrency, usdInrRate } = useCurrency();
+  const { format, convert, displayCurrency } = useCurrency();
+  const [deliveryTier] = useDeliverySpeed();
   const items = cart?.items ?? [];
-  const shippingItems = items.map((item) =>
-    item.categorySlug
-      ? item
-      : { ...item, categorySlug: getBlossompotProduct(item.productSlug)?.categorySlug }
-  );
-  const shippingOptions = checkoutShippingOptionsForCart(shippingItems);
-  const [shippingOption] = useCheckoutShippingOption(
-    shippingOptions.map((option) => option.id),
-    shippingItems
-  );
-  const quoteItems = shippingItems.map((item) => ({
-    price: item.price,
-    quantity: item.quantity,
-    productSlug: item.productSlug,
-    sku: item.sku,
-    categorySlug: item.categorySlug,
-    image: item.image,
-    vendorSlug: item.vendorSlug,
-  }));
-  const selectedUsd = items.length
-    ? quoteDeliveryMethodCharge(quoteItems, shippingOption, usdInrRate)
-    : 0;
-  const shippingCharge = convert(selectedUsd, "USD");
-  const shippingLabel = shippingOptionServiceName(shippingOption);
+  const itemQty = items.reduce((sum, item) => sum + item.quantity, 0);
+  const shippingCharge = items.length ? convert(deliveryDateShippingUsd(deliveryTier) * itemQty, "USD") : 0;
+  const shippingLabel = deliveryDateShippingLabel(deliveryTier);
 
   if (loading) return <div className="p-10 text-center text-slate-600">Loading cart...</div>;
 
@@ -256,7 +234,7 @@ export default function CartPage() {
                   {shippingCharge > 0 ? format(shippingCharge, currency) : "Free"}
                 </span>
               </div>
-              <p className="text-xs text-slate-500">The total includes this shipping charge. Checkout uses the same choice.</p>
+              <p className="text-xs text-slate-500">Change the delivery speed on the checkout page. This total uses the speed saved for this visit.</p>
               <div className="flex items-center justify-between gap-4 pt-2 border-t border-slate-100">
                 <span className="font-bold text-slate-900">Total</span>
                 <span className="font-bold text-accent text-base">

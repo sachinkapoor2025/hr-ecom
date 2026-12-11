@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
-import { useAuth, useApiClient } from "@/lib/auth-context";
+import { useAuth } from "@/lib/auth-context";
 import { useCurrency, type DisplayCurrency } from "@/lib/currency-context";
 import { useSessionId, useDebouncedLeadCapture, useLeadCapture } from "@/lib/session";
 import { trackCheckoutStart, trackPurchase, trackAddPaymentInfo } from "@/lib/track";
@@ -21,7 +21,9 @@ import { SecureCheckoutBadge } from "@/components/SecureCheckoutBadge";
 import { CheckoutLegalNotice } from "@/components/CheckoutLegalNotice";
 import { TrustBadges } from "@/components/TrustBadges";
 import { CouponInput } from "@/components/CouponInput";
+import { CheckoutDeliverySpeed } from "@/components/CheckoutDeliverySpeed";
 import { useCheckoutShippingOption } from "@/lib/checkout-shipping-option";
+import { useDeliverySpeed } from "@/lib/delivery-speed";
 import { StripePaymentForm } from "@/components/StripePaymentForm";
 import { RazorpayQrPanel } from "@/components/RazorpayQrPanel";
 import { RecipientAddressFields } from "@/components/RecipientAddressFields";
@@ -36,7 +38,6 @@ import {
 import {
   buildCheckoutShipmentsFromUnits,
   expandCartToDeliveryUnits,
-  quoteShippingFromDeliveryUnits,
   validateDeliveryUnits,
   type DeliveryUnit,
 } from "@/lib/checkout-shipments";
@@ -50,14 +51,11 @@ import {
   DEFAULT_SENDER_MESSAGE,
   cartLineUnitTotal,
   STRIPE_PAYMENTS_ENABLED,
-  orangeCountyOccasionFlatShippingUsd,
-  orangeCountyCakeQuantity,
-  cartHasMultipleShippingVendors,
   checkoutShippingOptionsForCart,
-  resolveCheckoutShippingCharge,
-  getCheckoutShippingOption,
+  deliveryDateShippingLabel,
+  deliveryDateShippingUsd,
+  earliestDeliveryYmd,
   type Order,
-  type RateQuote,
   type ShippingAddress,
 } from "@hr-ecom/shared";
 import { confirmStripeWithServer } from "@/lib/confirm-stripe-payment";
@@ -126,7 +124,7 @@ function CheckoutPageInner() {
   const sessionId = useSessionId();
   const captureLeadDebounced = useDebouncedLeadCapture(sessionId);
   const captureLeadNow = useLeadCapture(sessionId);
-  const apiClient = useApiClient();
+  const [deliveryTier, setDeliveryTier] = useDeliverySpeed();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("razorpay");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -167,85 +165,6 @@ function CheckoutPageInner() {
     const items = cart?.items ?? [];
     setDeliveryUnits((prev) => expandCartToDeliveryUnits(items, prev));
   }, [cart?.items, cartLoading, retryOrderId]);
-
-  type ShippingQuoteState = {
-    selected?: RateQuote;
-    settingsMode: "free" | "pass_through";
-    customerCharge: number;
-  };
-  const [shippingQuote, setShippingQuote] = useState<ShippingQuoteState>({
-    settingsMode: "free",
-    customerCharge: 0,
-  });
-  const ratesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const isAddressReadyForRates = useCallback((a: ShippingAddress) => {
-    return Boolean(
-      a.line1.trim() &&
-        a.city.trim() &&
-        a.state.trim() &&
-        a.postalCode.trim() &&
-        a.country.trim().length >= 2
-    );
-  }, []);
-
-  useEffect(() => {
-    if (retryOrder || !sessionId || cartLoading || !cart?.items.length) return;
-
-    if (!isAddressReadyForRates(address)) {
-      setShippingQuote({ settingsMode: "free", customerCharge: 0 });
-      return;
-    }
-
-    if (ratesTimerRef.current) clearTimeout(ratesTimerRef.current);
-    ratesTimerRef.current = setTimeout(() => {
-      const a = addressRef.current;
-      const params = new URLSearchParams({
-        line1: a.line1.trim(),
-        city: a.city.trim(),
-        state: a.state.trim(),
-        postalCode: a.postalCode.trim(),
-        country: (a.country || "US").trim(),
-      });
-      if (a.line2?.trim()) params.set("line2", a.line2.trim());
-
-      void apiClient<{
-        rates: RateQuote[];
-        selected?: RateQuote;
-        customerShippingCharge?: number;
-        settingsSnapshot?: { mode: "free" | "pass_through" };
-      }>(`/shipping/rates?${params.toString()}`)
-        .then((data) => {
-          const mode = data.settingsSnapshot?.mode ?? "free";
-          const selected = data.selected;
-          const customerCharge =
-            mode === "pass_through"
-              ? (data.customerShippingCharge ?? selected?.price ?? 0)
-              : (data.customerShippingCharge ?? 0);
-          setShippingQuote({ selected, settingsMode: mode, customerCharge });
-        })
-        .catch(() => {
-          setShippingQuote({ settingsMode: "free", customerCharge: 0 });
-        });
-    }, 600);
-
-    return () => {
-      if (ratesTimerRef.current) clearTimeout(ratesTimerRef.current);
-    };
-  }, [
-    address.line1,
-    address.city,
-    address.state,
-    address.postalCode,
-    address.country,
-    address.line2,
-    sessionId,
-    cartLoading,
-    cart?.items.length,
-    retryOrder,
-    apiClient,
-    isAddressReadyForRates,
-  ]);
 
   useEffect(() => {
     const allowed = paymentMethodsForCheckoutCurrency(displayCurrency);
@@ -738,6 +657,7 @@ function CheckoutPageInner() {
           attribution: getAttributionSnapshotForCheckout(),
           ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
           shippingOption,
+          preferredDeliveryDate: earliestDeliveryYmd(deliveryTier),
         }),
       });
 
@@ -805,44 +725,14 @@ function CheckoutPageInner() {
         return sum + convert(cartLineUnitTotal(item) * item.quantity, lineCurrency);
       }, 0);
   const itemCount = checkoutItems.reduce((sum, i) => sum + i.quantity, 0);
-  const multiShippingQuote = isRetry
-    ? { totalCharge: retryOrder!.shipping, perShipment: [] as ReturnType<typeof quoteShippingFromDeliveryUnits>["perShipment"] }
-    : quoteShippingFromDeliveryUnits(
-        deliveryUnits.map((u) => ({
-          ...u,
-          price: convert(u.price, cartCurrency),
-        })),
-        address,
-        displayCurrency,
-        usdInrRate
-      );
-  /** Prefer per-delivery charge for free mode so shipping shows before address rates load. */
-  const occasionFlat = convert(
-    orangeCountyOccasionFlatShippingUsd(checkoutItems),
-    "USD"
-  );
-  const catalogShippingCharge =
-    shippingQuote.settingsMode === "pass_through"
-      ? shippingQuote.customerCharge + occasionFlat
-      : multiShippingQuote.totalCharge;
-  const cakeQuantity = orangeCountyCakeQuantity(checkoutItems);
-  const shippingCharge = isRetry
-    ? retryOrder!.shipping
-    : resolveCheckoutShippingCharge({
-        optionId: shippingOption,
-        standardCharge: catalogShippingCharge,
-        currency: displayCurrency,
-        usdInrRate,
-        cakeQuantity,
-      });
+  const speedUsd = deliveryDateShippingUsd(deliveryTier) * itemCount;
+  const shippingCharge = isRetry ? retryOrder!.shipping : convert(speedUsd, "USD");
   const orderTotal = isRetry
     ? retryOrder!.total
     : Math.max(0, displaySubtotal - discount + shippingCharge);
   const showSplitDelivery = !isRetry && deliveryUnits.length > 1;
 
-  const shippingDetailLine = isRetry
-    ? null
-    : (getCheckoutShippingOption(shippingOption)?.detail ?? "Standard USA delivery · 5 business days");
+  const shippingDetailLine = isRetry ? null : deliveryDateShippingLabel(deliveryTier);
 
   return (
     <>
@@ -980,6 +870,15 @@ function CheckoutPageInner() {
           <aside className="border border-slate-200 rounded-lg bg-white p-5 sm:p-6 lg:sticky lg:top-24 space-y-5">
             <h2 className="text-sm font-bold text-slate-900 tracking-wide">ORDER SUMMARY</h2>
 
+            {!isRetry && (
+              <CheckoutDeliverySpeed
+                tier={deliveryTier}
+                quantity={itemCount}
+                formatUsd={(usd) => format(usd, "USD")}
+                onChange={setDeliveryTier}
+              />
+            )}
+
             <ul className="space-y-3 text-sm border-b border-slate-200 pb-4">
               {checkoutItems.map((item) => {
                 const lineCurrency = (item.currency ?? cartCurrency) as DisplayCurrency;
@@ -1053,11 +952,7 @@ function CheckoutPageInner() {
               </div>
               {!isRetry ? (
                 <p className="text-[11px] text-slate-500 leading-snug">
-                  {cartHasMultipleShippingVendors(checkoutItems)
-                      ? "Shipping is calculated separately. UsaRakhi orders of $15 or more ship free. Flowers, paid hampers, and cakes add the charge shown on the product."
-                      : shippingCharge > 0
-                        ? "This shipping charge matches the flower or hamper rate. Free shipping applies only where the product says shipping is free."
-                        : "Standard USA delivery · 5 business days. This order qualifies for free shipping."}
+                  Shipping follows the delivery speed above and is charged per item.
                 </p>
               ) : null}
               <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
