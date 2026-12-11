@@ -2,6 +2,7 @@ name: Publish checkout code
 
 # Replace only hr-ecom-api-prod code. Environment variables, Stripe, and Razorpay stay as they are.
 # This does not update the CloudFormation stack.
+# Publishes the delivery-speed checkout, including Stripe confirmation and Razorpay verification.
 on:
   push:
     branches:
