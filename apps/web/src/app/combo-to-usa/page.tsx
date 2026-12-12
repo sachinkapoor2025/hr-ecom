@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
-import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { sheetPage } from "@/lib/content/seo-sheet";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -15,7 +13,6 @@ export const metadata: Metadata = pageMetadata({
 export const revalidate = 60;
 
 export default function CombosPage() {
-  const products = blossompotProductsByCategory("gift-combos");
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <JsonLd
@@ -40,15 +37,6 @@ export default function CombosPage() {
         card uses that combo’s photo, name, and price. The price is the sum of the two gifts named on the
         product page.
       </p>
-      {products.length > 0 ? (
-        <div className="mt-8 grid grid-cols-2 items-stretch gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {products.map((product) => (
-            <HomeProductCard key={product.slug} product={product} />
-          ))}
-        </div>
-      ) : (
-        <p className="mt-8 text-slate-600">Combo gifts are not available to load right now.</p>
-      )}
     </div>
   );
 }
