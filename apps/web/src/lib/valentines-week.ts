@@ -1,4 +1,5 @@
 import type { Product } from "@hr-ecom/shared";
+import { sheetArticles } from "@/lib/content/sheet-articles";
 import { valentinesWeek } from "@/lib/site";
 
 export type ValentineDayId = (typeof valentinesWeek)[number]["id"];
@@ -12,8 +13,14 @@ export type ValentineDayPage = {
   h1: string;
   dateLabel: string;
   intro: readonly string[];
-  stories: readonly { heading: string; paragraphs: readonly string[] }[];
+  stories: readonly {
+    heading: string;
+    paragraphs: readonly string[];
+    bullets?: readonly string[];
+    after?: readonly string[];
+  }[];
   faqs: readonly { q: string; a: string }[];
+  links: readonly { phrase: string; href: string }[];
 };
 
 const sharedDelivery =
@@ -22,7 +29,7 @@ const sharedDelivery =
 const sharedFromIndia =
   "You can order from India or from any other country. Enter the recipient's street address, city, state, and ZIP, then pay in USD or INR. Payment is by Razorpay, including UPI, or by USD card through Stripe. An order placed from India is still packed in the United States.";
 
-const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path">> = {
+const DAY_COPY: Record<ValentineDayId, Omit<ValentineDayPage, "id" | "path" | "links">> = {
   "rose-day": {
     label: "Rose Day",
     title: "Rose Day Gifts to USA",
@@ -400,18 +407,37 @@ const CATEGORY_SHIFT: Record<ValentineDayId, number> = {
 };
 
 export function valentineDayPages(): ValentineDayPage[] {
-  return valentinesWeek.map((day) => ({
-    id: day.id,
-    path: `/valentines-day/${day.id}-to-usa`,
-    ...DAY_COPY[day.id],
-  }));
+  return valentinesWeek.map((day) => {
+    const path = `/valentines-day/${day.id}-to-usa`;
+    const base = {
+      id: day.id,
+      path,
+      ...DAY_COPY[day.id],
+      links: [] as { phrase: string; href: string }[],
+    };
+    const article = sheetArticles[path];
+    if (!article) return base;
+    return {
+      ...base,
+      title: article.title,
+      description: article.description,
+      h1: article.h1,
+      intro: article.paragraphs,
+      stories: article.sections.map((section) => ({
+        heading: section.heading,
+        paragraphs: section.paragraphs,
+        ...(section.items.length > 0 ? { bullets: section.items } : {}),
+        ...(section.afterItems.length > 0 ? { after: section.afterItems } : {}),
+      })),
+      faqs: article.faqs,
+      links: article.links,
+    };
+  });
 }
 
 export function getValentineDayPage(id: string): ValentineDayPage | undefined {
   const dayId = id.endsWith("-to-usa") ? id.slice(0, -"-to-usa".length) : id;
-  if (!(dayId in DAY_COPY)) return undefined;
-  const day = dayId as ValentineDayId;
-  return { id: day, path: `/valentines-day/${day}-to-usa`, ...DAY_COPY[day] };
+  return valentineDayPages().find((day) => day.id === dayId);
 }
 
 function rotate<T>(items: readonly T[], offset: number): T[] {

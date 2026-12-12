@@ -17,12 +17,15 @@ import {
 import { loadProducts } from "@/lib/product-loader";
 import { blossompotProductsByCategory } from "@/lib/blossompot-catalog";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
+import { sheetArticle } from "@/lib/content/sheet-articles";
 import { sheetPage } from "@/lib/content/seo-sheet";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { FLASH_COMBO_SALE_SLUG, isFlashComboSaleActive, isRakhiPrimaryProduct, type Product } from "@hr-ecom/shared";
 
 export const metadata: Metadata = pageMetadata({
-  ...sheetPage("/"),
+  title: sheetArticle("/").title,
+  description: sheetArticle("/").description,
+  keywords: sheetPage("/").keywords,
   path: "/",
   absoluteTitle: true,
 });

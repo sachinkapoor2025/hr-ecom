@@ -36,8 +36,8 @@ export function GiftTypeCatalog({
   copy: GiftTypePageCopy;
   products: Product[];
 }) {
-  const budget = createInlineLinkBudget(5);
   const links = (copy.links ?? []).filter((link) => link.href !== copy.path);
+  const budget = createInlineLinkBudget(Math.max(links.length, 1));
   const linked = (text: string) => applyInlineLinks(text, links, budget);
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">

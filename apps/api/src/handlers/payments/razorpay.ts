@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import Razorpay from "razorpay";
 import type { Order } from "@hr-ecom/shared";
-import { ORDER_STATUS, orderKeys } from "@hr-ecom/shared";
+import { ORDER_STATUS, isOrderPaymentSettled, orderKeys } from "@hr-ecom/shared";
 import type { APIGatewayProxyEventV2 } from "aws-lambda";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { ok, badRequest, serverError, unauthorized, notFound, forbidden } from "../../lib/response";
@@ -153,12 +153,7 @@ export async function verifyRazorpayPayment(event: APIGatewayProxyEventV2) {
     return badRequest("Invalid payment signature");
   }
 
-  const settled = await razorpayCapturedPayment({
-    razorpayOrderId,
-    razorpayPaymentId,
-    amount: Math.round(order.total * 100),
-    currency: order.currency,
-  });
+  const settled = await razorpayCapturedPayment({ order, razorpayPaymentId });
   if (settled === "pending") {
     return ok({ verified: false, status: "pending" });
   }
@@ -176,12 +171,54 @@ export async function verifyRazorpayPayment(event: APIGatewayProxyEventV2) {
 
 type RazorpaySettleState = "captured" | "pending" | "failed" | "mismatch";
 
+export type RazorpayPaymentMatch =
+  | { ok: true }
+  | {
+      ok: false;
+      reason:
+        | "missing_payment"
+        | "missing_amount"
+        | "amount_mismatch"
+        | "missing_currency"
+        | "currency_mismatch"
+        | "missing_order_id"
+        | "order_id_mismatch";
+    };
+
+/**
+ * Captured minor-unit amount, currency, and Razorpay order id must all match the stored order.
+ * Missing fields fail closed. Amount is Math.round(order.total * 100) paise or cents.
+ */
+export function razorpayCapturedPaymentMatchesOrder(
+  order: { total: number; currency: string; razorpayOrderId?: string | null },
+  payment: { amount?: unknown; currency?: unknown; order_id?: unknown } | null | undefined
+): RazorpayPaymentMatch {
+  if (!payment) return { ok: false, reason: "missing_payment" };
+  if (typeof payment.amount !== "number" || !Number.isFinite(payment.amount)) {
+    return { ok: false, reason: "missing_amount" };
+  }
+  if (payment.amount !== Math.round(order.total * 100)) {
+    return { ok: false, reason: "amount_mismatch" };
+  }
+  if (typeof payment.currency !== "string" || !payment.currency.trim()) {
+    return { ok: false, reason: "missing_currency" };
+  }
+  if (payment.currency.trim().toUpperCase() !== order.currency.trim().toUpperCase()) {
+    return { ok: false, reason: "currency_mismatch" };
+  }
+  if (!order.razorpayOrderId || typeof payment.order_id !== "string" || !payment.order_id.trim()) {
+    return { ok: false, reason: "missing_order_id" };
+  }
+  if (payment.order_id !== order.razorpayOrderId) {
+    return { ok: false, reason: "order_id_mismatch" };
+  }
+  return { ok: true };
+}
+
 /** Signature already matched. Confirm Razorpay captured this exact amount before the order is paid. */
 async function razorpayCapturedPayment(input: {
-  razorpayOrderId: string;
+  order: { total: number; currency: string; razorpayOrderId?: string | null };
   razorpayPaymentId: string;
-  amount: number;
-  currency: string;
 }): Promise<RazorpaySettleState> {
   const razorpay = getRazorpay();
   if (!razorpay) return "failed";
@@ -193,11 +230,8 @@ async function razorpayCapturedPayment(input: {
       currency?: string;
       status?: string;
     };
-    if (payment.order_id && payment.order_id !== input.razorpayOrderId) return "mismatch";
-    if (typeof payment.amount === "number" && payment.amount !== input.amount) return "mismatch";
-    if (payment.currency && payment.currency.toUpperCase() !== input.currency.toUpperCase()) {
-      return "mismatch";
-    }
+    const match = razorpayCapturedPaymentMatchesOrder(input.order, payment);
+    if (!match.ok) return "mismatch";
     if (payment.status === "captured") return "captured";
     if (payment.status === "authorized" || payment.status === "created") return "pending";
     return "failed";
@@ -294,7 +328,19 @@ async function markPaidFromRazorpay(input: {
   razorpayPaymentId?: string;
   notesOrderId?: string;
   receipt?: string;
+  amount?: unknown;
+  currency?: unknown;
+  paymentOrderId?: unknown;
+  orderEntityId?: unknown;
 }): Promise<{ ok: boolean; orderId?: string; reason?: string }> {
+  if (
+    typeof input.paymentOrderId === "string" &&
+    typeof input.orderEntityId === "string" &&
+    input.paymentOrderId !== input.orderEntityId
+  ) {
+    return { ok: false, reason: "order_id_mismatch" };
+  }
+
   const orderId = await resolveOurOrderId({
     notesOrderId: input.notesOrderId ?? input.ourOrderId,
     razorpayOrderId: input.razorpayOrderId,
@@ -303,6 +349,25 @@ async function markPaidFromRazorpay(input: {
   if (!orderId) {
     return { ok: false, reason: "order_not_found" };
   }
+  const order = await getOrderById(orderId);
+  if (!order) return { ok: false, reason: "order_not_found" };
+
+  const match = razorpayCapturedPaymentMatchesOrder(order, {
+    amount: input.amount,
+    currency: input.currency,
+    order_id: typeof input.paymentOrderId === "string" ? input.paymentOrderId : undefined,
+  });
+  if (!match.ok) {
+    console.error("Razorpay payment does not match order", { orderId, reason: match.reason });
+    return { ok: false, orderId, reason: match.reason };
+  }
+  if (isOrderPaymentSettled(order.status)) {
+    return { ok: true, orderId, reason: "already_paid" };
+  }
+  if (order.status !== ORDER_STATUS.PENDING_PAYMENT) {
+    return { ok: false, orderId, reason: `status_${order.status}` };
+  }
+
   await markOrderPaid(orderId, { razorpayPaymentId: input.razorpayPaymentId });
   return { ok: true, orderId };
 }
@@ -335,19 +400,29 @@ export async function syncRazorpayCaptureForOrder(orderId: string): Promise<{
 
   try {
     const payments = (await razorpay.orders.fetchPayments(razorpayOrderId)) as {
-      items?: Array<{ id?: string; status?: string }>;
+      items?: Array<{
+        id?: string;
+        status?: string;
+        amount?: unknown;
+        currency?: unknown;
+        order_id?: unknown;
+      }>;
     };
-    const captured = (payments.items ?? []).find((p) => p.status === "captured");
+    const items = payments.items ?? [];
+    const captured = items.find(
+      (payment) =>
+        payment.status === "captured" &&
+        typeof payment.id === "string" &&
+        payment.id.length > 0 &&
+        razorpayCapturedPaymentMatchesOrder(order, payment).ok
+    );
     if (!captured?.id) {
-      const rpOrder = (await razorpay.orders.fetch(razorpayOrderId)) as { status?: string };
-      if (rpOrder.status !== "paid") {
-        return { synced: false, reason: "not_captured_at_razorpay" };
-      }
+      const rejected = items.some((payment) => payment.status === "captured");
+      return { synced: false, reason: rejected ? "payment_mismatch" : "not_captured_at_razorpay" };
     }
-    const paymentId = captured?.id;
-    await markOrderPaid(orderId, { razorpayPaymentId: paymentId });
-    console.log("Razorpay reconcile marked paid", { orderId, paymentId, razorpayOrderId });
-    return { synced: true, paymentId };
+    await markOrderPaid(orderId, { razorpayPaymentId: captured.id });
+    console.log("Razorpay reconcile marked paid", { orderId, paymentId: captured.id, razorpayOrderId });
+    return { synced: true, paymentId: captured.id };
   } catch (err) {
     console.error("Razorpay sync failed", { orderId, razorpayOrderId, err });
     return {
@@ -399,7 +474,10 @@ export async function reconcilePendingRazorpayPayments(): Promise<{
       checked += 1;
       const result = await syncRazorpayCaptureForOrder(String(item.orderId));
       if (result.synced) synced += 1;
-      else if (result.reason && !["not_captured_at_razorpay", "no_razorpay_order"].includes(result.reason)) {
+      else if (
+        result.reason &&
+        !["not_captured_at_razorpay", "no_razorpay_order", "payment_mismatch"].includes(result.reason)
+      ) {
         errors += 1;
       }
     }
@@ -444,6 +522,38 @@ function razorpayRawBody(event: APIGatewayProxyEventV2): string {
   return event.body;
 }
 
+function stringField(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+/** Validate a signed webhook payment, then mark Paid only when every field matches. */
+async function settleWebhookPayment(
+  eventName: string,
+  payment: Record<string, unknown> | undefined,
+  rpOrder?: Record<string, unknown>,
+  qr?: Record<string, unknown>
+): Promise<{ ok: boolean; orderId?: string; reason?: string }> {
+  if (!payment) {
+    console.error("Razorpay webhook missing payment", { eventName });
+    return { ok: false, reason: "missing_payment" };
+  }
+  const paymentOrderId = stringField(payment.order_id);
+  const orderEntityId = stringField(rpOrder?.id);
+  return markPaidFromRazorpay({
+    notesOrderId:
+      notesOrderId(payment.notes as Notes) ??
+      notesOrderId(rpOrder?.notes as Notes) ??
+      notesOrderId(qr?.notes as Notes),
+    razorpayOrderId: paymentOrderId ?? orderEntityId,
+    razorpayPaymentId: stringField(payment.id),
+    receipt: stringField(rpOrder?.receipt),
+    amount: payment.amount,
+    currency: payment.currency,
+    paymentOrderId,
+    orderEntityId,
+  });
+}
+
 export async function razorpayWebhook(event: APIGatewayProxyEventV2) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
   const env = process.env.ENVIRONMENT ?? "dev";
@@ -479,19 +589,12 @@ export async function razorpayWebhook(event: APIGatewayProxyEventV2) {
     if (eventName === "payment.captured" || eventName === "order.paid") {
       const payment = payload.payload?.payment?.entity;
       const rpOrder = payload.payload?.order?.entity;
-      const rpOrderIdRaw = payment?.order_id ?? rpOrder?.id;
-      const result = await markPaidFromRazorpay({
-        notesOrderId:
-          notesOrderId(payment?.notes as Notes) ?? notesOrderId(rpOrder?.notes as Notes),
-        razorpayOrderId: rpOrderIdRaw ? String(rpOrderIdRaw) : undefined,
-        razorpayPaymentId: payment?.id ? String(payment.id) : undefined,
-        receipt: rpOrder?.receipt ? String(rpOrder.receipt) : undefined,
-      });
+      const result = await settleWebhookPayment(eventName, payment, rpOrder);
       if (!result.ok) {
-        console.error("Razorpay webhook could not resolve order", {
+        console.error("Razorpay webhook ignored payment", {
           eventName,
+          reason: result.reason,
           paymentId: payment?.id,
-          razorpayOrderId: payment?.order_id ?? rpOrder?.id,
         });
       }
     }
@@ -513,11 +616,14 @@ export async function razorpayWebhook(event: APIGatewayProxyEventV2) {
     if (eventName === "qr_code.credited") {
       const qr = payload.payload?.qr_code?.entity;
       const payment = payload.payload?.payment?.entity;
-      await markPaidFromRazorpay({
-        notesOrderId: notesOrderId(qr?.notes as Notes),
-        razorpayPaymentId: payment?.id ? String(payment.id) : undefined,
-        razorpayOrderId: payment?.order_id ? String(payment.order_id) : undefined,
-      });
+      const result = await settleWebhookPayment("qr_code.credited", payment, undefined, qr);
+      if (!result.ok) {
+        console.error("Razorpay webhook ignored payment", {
+          eventName,
+          reason: result.reason,
+          paymentId: payment?.id,
+        });
+      }
     }
 
     return ok({ received: true });

@@ -12,6 +12,7 @@
   "include": ["src/**/*"],
   "exclude": [
     "src/**/*.test.ts",
+    "src/**/*.test.mts",
     "src/**/* 2.ts",
     "src/**/* 2.tsx",
     "src/**/* 2.json",

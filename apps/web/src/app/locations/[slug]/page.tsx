@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { HomeProductTypeSection } from "@/components/HomeProductTypeSection";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CityContentSection } from "@/components/CityContentSection";
+import { SheetArticleView } from "@/components/SheetArticleView";
 import { SeoLocationLanding } from "@/components/SeoLocationLanding";
 import { SecondaryCityLanding, buildSecondaryCityFaqs } from "@/components/SecondaryCityLanding";
 import { JsonLd } from "@/components/JsonLd";
@@ -25,6 +26,7 @@ import { buildLocationContent } from "@/components/SeoLocationLanding";
 import { seoSheetCities } from "@/lib/content/seo-sheet";
 import { christmasKeywords, christmasMeta } from "@/lib/content/location-christmas";
 import { site } from "@/lib/site";
+import { sheetArticles } from "@/lib/content/sheet-articles";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -58,6 +60,16 @@ const specifiedLocationSeo: Record<string, { title: string; description: string 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = locationPublicPath(slug);
+  const article = sheetArticles[path];
+  if (article) {
+    return pageMetadata({
+      title: article.title,
+      description: article.description,
+      path,
+      absoluteTitle: true,
+      keywords: seoSheetCities[slug]?.keywords ?? article.h1,
+    });
+  }
   const sheetCity = seoSheetCities[slug];
   if (sheetCity) {
     return pageMetadata({
@@ -138,6 +150,26 @@ const christmasSectionCopy: Record<string, { title: string; href: string }> = {
   "home-hampers": { title: "Christmas Hampers to USA", href: "/hampers-to-usa" },
 };
 
+function GiftCatalogSections({ sections }: { sections: StorefrontSection[] }) {
+  const chosen = ["home-flowers", "home-cakes", "home-hampers"]
+    .map((id) => sections.find((section) => section.id === id))
+    .filter((section): section is StorefrontSection => Boolean(section));
+  if (chosen.length === 0) return null;
+  return (
+    <div className="mb-8">
+      {chosen.map((section) => (
+        <HomeProductTypeSection
+          key={section.id}
+          id={section.id}
+          title={section.title}
+          products={section.products}
+          embedded
+        />
+      ))}
+    </div>
+  );
+}
+
 function LocationProductSections({ sections }: { sections: StorefrontSection[] }) {
   const christmas = ["home-flowers", "home-cakes", "home-hampers"]
     .map((id) => {
@@ -185,6 +217,35 @@ export default async function SeoLocationPage({ params }: Props) {
     sections = await loadStorefrontSections();
   } catch {
     sections = [];
+  }
+
+  const article = sheetArticles[locationPublicPath(slug)];
+  if (article) {
+    const location = getSeoLocation(slug);
+    const crumbs = [
+      { label: "Home", href: "/" },
+      { label: "Shop", href: "/products" },
+      { label: article.h1 },
+    ];
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-10">
+        <JsonLd
+          data={[
+            breadcrumbJsonLd(crumbs.map((c) => ({ name: c.label, path: c.href ?? article.path }))),
+            faqJsonLd(article.faqs),
+            serviceAreaJsonLd({
+              label: location?.name ?? article.h1,
+              slug,
+              state: location?.state ?? undefined,
+            }),
+          ]}
+        />
+        <Breadcrumbs items={crumbs} />
+        <h1 className="text-3xl font-bold text-primary mb-6">{article.h1}</h1>
+        <GiftCatalogSections sections={sections} />
+        <SheetArticleView article={article} />
+      </div>
+    );
   }
 
   // --- Express metros: individually maintained CityContentSection ---
