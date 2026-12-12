@@ -44,7 +44,9 @@ export function HomeProductCard({
         </div>
         <WishlistButton product={product} className="!top-2 !right-2 z-20" />
         <Link href={`/products/${product.slug}`} className="absolute inset-0 block">
-          {comboImages.length >= 2 ? (
+          {comboImages.length === 1 ? (
+            <ComboPhoto src={comboImages[0]} alt={product.name} onUnavailable={() => setVisible(false)} />
+          ) : comboImages.length >= 2 ? (
             <ComboPair images={comboImages} alt={product.name} onUnavailable={() => setVisible(false)} />
           ) : (
             <ProductImageRotator
@@ -83,6 +85,31 @@ export function HomeProductCard({
         <AddToCartControl productSlug={product.slug} disabled={soldOut} />
       </div>
     </div>
+  );
+}
+
+function ComboPhoto({
+  src,
+  alt,
+  onUnavailable,
+}: {
+  src: string;
+  alt: string;
+  onUnavailable: () => void;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (failed) onUnavailable();
+  }, [failed, onUnavailable]);
+  if (failed) return <span className="absolute inset-0 bg-slate-100" />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      className="absolute inset-0 h-full w-full object-contain bg-white"
+      onError={() => setFailed(true)}
+    />
   );
 }
 
