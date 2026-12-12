@@ -51,6 +51,11 @@ const CATEGORIES: Record<string, { name: string; description: string; sortOrder:
     description: "Orange County cakes for Christmas, New Year, and Valentine's Day.",
     sortOrder: 42,
   },
+  "gift-combos": {
+    name: "Combo Products",
+    description: "Flower and cake combinations packed for one United States delivery address.",
+    sortOrder: 43,
+  },
 };
 
 const products = (catalogJson as unknown as { products: CatalogProduct[] }).products ?? [];

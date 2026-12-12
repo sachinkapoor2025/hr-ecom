@@ -43,6 +43,14 @@ export function getOrangeCountyOccasionProduct(slug: string): Product | undefine
   return products.find((product) => product.slug === slug);
 }
 
+/** Flower and cake combinations from the TF Flowers + Cake workbook. */
+export function loadFlowerCakeCombos(): Product[] {
+  return products
+    .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith("TFFC"))
+    .filter(productHasListingImage)
+    .sort((a, b) => (a.sku ?? "").localeCompare(b.sku ?? ""));
+}
+
 export { isOrangeCountyOccasionProduct };
 
 export const orangeCountyOccasionSection = {
