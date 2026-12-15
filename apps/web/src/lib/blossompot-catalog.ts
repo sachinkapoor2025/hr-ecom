@@ -23,3 +23,15 @@ export function blossompotProductsByCategory(categorySlug: string): Product[] {
     (product) => product.categorySlug === categorySlug && productHasListingImage(product)
   );
 }
+
+/** Flower and cake combinations copied from blossompot.com/flower-cake-combos-to-usa. */
+export function loadFlowerCakeCombos(): Product[] {
+  return products
+    .filter(
+      (product) =>
+        product.categorySlug === "gift-combos" &&
+        (product.sku?.startsWith("TFFC") || product.tags?.includes("flower-cake-combo"))
+    )
+    .filter(productHasListingImage)
+    .sort((a, b) => (a.sku ?? "").localeCompare(b.sku ?? ""));
+}

@@ -44,8 +44,36 @@ export function legacyRedirectRules(): {
     });
   }
 
+  // Flower-cake combos moved from Orange County SKU slugs to BlossomPot website slugs.
+  for (const [from, to] of FLOWER_CAKE_COMBO_SLUG_REDIRECTS) {
+    rules.push({
+      source: `/products/${from}`,
+      destination: `/products/${to}`,
+      statusCode: 301,
+    });
+  }
+
   return rules;
 }
+
+/** Previous OC workbook slugs → BlossomPot flower-cake combo slugs. */
+const FLOWER_CAKE_COMBO_SLUG_REDIRECTS: readonly [string, string][] = [
+  ["pink-and-purple-elegance-with-red-velvet-chocolate-cake-tffc2601", "pink-purple-elegance-with-red-velvet-chocolate-cake"],
+  ["pink-and-purple-elegance-with-tiramisu-classico-cake-tffc2602", "pink-purple-elegance-with-tiramisu-classico-cake"],
+  ["pink-and-purple-elegance-with-triple-chocolate-enrobed-brownie-cake-tffc2603", "pink-purple-elegance-with-triple-chocolate-enrobed-brownie-cake"],
+  ["color-splash-bouquet-with-red-velvet-chocolate-cake-tffc2604", "color-splash-bouquet-with-red-velvet-chocolate-cake"],
+  ["color-splash-bouquet-with-tiramisu-classico-cake-tffc2605", "color-splash-bouquet-with-tiramisu-classico-cake"],
+  ["color-splash-bouquet-with-triple-chocolate-enrobed-brownie-cake-tffc2606", "color-splash-bouquet-with-triple-chocolate-enrobed-brownie-cake"],
+  ["sunset-harvest-bouquet-with-red-velvet-chocolate-cake-tffc2607", "sunset-harvest-bouquet-with-red-velvet-chocolate-cake"],
+  ["sunset-harvest-bouquet-with-tiramisu-classico-cake-tffc2608", "sunset-harvest-bouquet-with-tiramisu-classico-cake"],
+  ["sunset-harvest-bouquet-with-triple-chocolate-enrobed-brownie-cake-tffc2609", "sunset-harvest-bouquet-with-triple-chocolate-enrobed-brownie-cake"],
+  ["golden-sunset-blooms-with-cookies-and-cream-cheesecake-tffc2610", "golden-sunset-blooms-with-cookies-and-cream-cheesecake"],
+  ["golden-sunset-blooms-with-new-york-cheesecake-tffc2611", "golden-sunset-blooms-with-new-york-cheesecake"],
+  ["bright-smile-bouquet-with-cookies-and-cream-cheesecake-tffc2612", "bright-smile-bouquet-with-cookies-and-cream-cheesecake"],
+  ["bright-smile-bouquet-with-new-york-cheesecake-tffc2613", "bright-smile-bouquet-with-new-york-cheesecake"],
+  ["love-bloom-and-chocolate-with-cookies-and-cream-cheesecake-tffc2614", "love-bloom-chocolate-with-cookies-and-cream-cheesecake"],
+  ["love-bloom-and-chocolate-with-new-york-cheesecake-tffc2615", "love-bloom-chocolate-with-new-york-cheesecake"],
+];
 
 /** Old slug (name-sku) → new slug (name only). */
 const HAMPER_SKU_SLUG_REDIRECTS: readonly [string, string][] = [

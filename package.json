@@ -18,6 +18,7 @@
     "import:orange-county": "tsx scripts/import-orange-county.ts",
     "import:orange-county-occasion": "tsx scripts/import-orange-county-occasion.ts",
     "import:blossompot": "tsx scripts/import-blossompot.ts",
+    "sync:blossompot-combos": "node scripts/sync-blossompot-combos.mjs",
     "generate:orange-county-catalog": "tsx scripts/generate-orange-county-catalog.ts",
     "seed:inventory": "tsx scripts/seed-inventory.ts",
     "fix:seo-descriptions": "tsx scripts/fix-seo-descriptions.ts",

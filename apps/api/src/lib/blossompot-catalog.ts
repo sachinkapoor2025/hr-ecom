@@ -18,9 +18,12 @@ type CatalogProduct = {
   sku?: string;
   inventory?: number;
   tags?: string[];
+  vendorSlug?: string;
+  vendorCost?: number;
   seoTitle?: string;
   seoDescription?: string;
   published?: boolean;
+  couponExcluded?: boolean;
   weightOz?: number;
   lengthIn?: number;
   widthIn?: number;
@@ -133,9 +136,12 @@ export async function ensureBlossompotProductInDb(slug: string): Promise<Record<
     sku: bundled.sku,
     inventory: bundled.inventory ?? 200,
     tags: catalogTags(bundled.tags),
+    vendorSlug: bundled.vendorSlug,
+    vendorCost: bundled.vendorCost,
     seoTitle: bundled.seoTitle,
     seoDescription: bundled.seoDescription,
     published: bundled.published !== false,
+    couponExcluded: bundled.couponExcluded === true,
     weightOz: bundled.weightOz ?? 32,
     lengthIn: bundled.lengthIn ?? 12,
     widthIn: bundled.widthIn ?? 8,

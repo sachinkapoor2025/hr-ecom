@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import { sheetPage } from "@/lib/content/seo-sheet";
-import { loadFlowerCakeCombos } from "@/lib/orange-county-occasion";
+import { loadFlowerCakeCombos } from "@/lib/blossompot-catalog";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({

@@ -43,7 +43,7 @@ export function getOrangeCountyOccasionProduct(slug: string): Product | undefine
   return products.find((product) => product.slug === slug);
 }
 
-/** Flower and cake combinations from the TF Flowers + Cake workbook. */
+/** @deprecated Prefer `loadFlowerCakeCombos` from `@/lib/blossompot-catalog` (BlossomPot source). */
 export function loadFlowerCakeCombos(): Product[] {
   return products
     .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith("TFFC"))

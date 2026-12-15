@@ -4,6 +4,7 @@ import { isRakhiContentHidden, isRakhiSeasonPaused, textMentionsRakhi, type Prod
 import { siteUrl } from "@/lib/env";
 import { categoryHref } from "@/lib/category-urls";
 import { getCatalogProducts } from "@/lib/catalog-fallback";
+import { loadBlossompotProducts } from "@/lib/blossompot-catalog";
 import { loadOrangeCountyOccasionProducts } from "@/lib/orange-county-occasion";
 import { categoryOrder } from "@/lib/site";
 import { valentineDayPages } from "@/lib/valentines-week";
@@ -17,6 +18,9 @@ function mergeProducts(apiProducts: Product[]): Product[] {
     if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
   }
   for (const p of loadOrangeCountyOccasionProducts()) {
+    if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
+  }
+  for (const p of loadBlossompotProducts()) {
     if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
   }
   return [...bySlug.values()];

@@ -27,9 +27,12 @@ type CatalogProduct = {
   sku?: string;
   inventory?: number;
   tags?: string[];
+  vendorSlug?: string;
+  vendorCost?: number;
   seoTitle?: string;
   seoDescription?: string;
   published?: boolean;
+  couponExcluded?: boolean;
   weightOz?: number;
   lengthIn?: number;
   widthIn?: number;
@@ -198,9 +201,12 @@ async function main() {
           sku: row.sku,
           inventory: row.inventory ?? 200,
           tags: catalogTags(row.tags),
+          vendorSlug: row.vendorSlug,
+          vendorCost: row.vendorCost,
           seoTitle: row.seoTitle,
           seoDescription: row.seoDescription,
           published: row.published !== false,
+          couponExcluded: row.couponExcluded === true,
           weightOz: row.weightOz ?? 32,
           lengthIn: row.lengthIn ?? 12,
           widthIn: row.widthIn ?? 8,

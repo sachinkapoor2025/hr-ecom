@@ -34,6 +34,8 @@ function existingNames() {
 
 function categoryFor(raw, name) {
   const value = `${raw ?? ""} ${name}`.toLowerCase();
+  // Official flower+cake combos are synced by scripts/sync-blossompot-combos.mjs
+  if (/flower\s*cake\s*combo|flower-cake-combo/.test(value)) return null;
   if (/\bcakes?\b|cheesecake|brownie/.test(value)) return "orange-county-cakes";
   if (/\bhamper\b|\bbasket\b|\bgift tower\b|\btreats?\b/.test(value) && !/\bbouquet\b|\brose\b/.test(value)) {
     return "orange-county-hampers";
@@ -152,31 +154,6 @@ async function mapPool(items, limit, worker) {
   return results;
 }
 
-function comboProduct(id, name, description, parts) {
-  const price = Math.round(parts.reduce((sum, part) => sum + part.price, 0) * 100) / 100;
-  const images = uniqueImages(parts.flatMap((part) => part.images ?? []));
-  return {
-    name,
-    slug: id,
-    description,
-    price,
-    currency: "USD",
-    categorySlug: "gift-combos",
-    images,
-    sku: id.toUpperCase(),
-    inventory: 200,
-    tags: ["blossompot", "gift-combo"],
-    seoTitle: `${name} | UsaRakhi`,
-    seoDescription: description.slice(0, 160),
-    published: true,
-    weightOz: 64,
-    lengthIn: 14,
-    widthIn: 12,
-    heightIn: 8,
-    includes: parts.map((part) => ({ name: part.name, slug: part.slug, price: part.price })),
-  };
-}
-
 const taken = existingNames();
 const sitemap = await fetchText("https://www.blossompot.com/sitemap.xml");
 const urls = [...sitemap.matchAll(/<loc>([^<]*\/products\/[^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -216,46 +193,11 @@ products.sort((a, b) => a.categorySlug.localeCompare(b.categorySlug) || a.name.l
 const flowers = products.filter((p) => p.categorySlug === "orange-county-flowers");
 const cakes = products.filter((p) => p.categorySlug === "orange-county-cakes");
 const hampers = products.filter((p) => p.categorySlug === "orange-county-hampers");
-const flower = flowers.find((p) => p.slug === "50-red-roses") ?? flowers[0];
-const cake = cakes.find((p) => /chocolate/i.test(p.name) && !/cupcake/i.test(p.name)) ?? cakes[0];
-const hamper = hampers.find((p) => /hamper|basket/i.test(p.name)) ?? hampers[0];
-
-const combos = [];
-if (flower && cake) {
-  combos.push(
-    comboProduct(
-      "flower-and-cake-combo",
-      "Flower & Cake Gift Combo",
-      `Send a flower arrangement and a celebration cake together. This combo includes ${flower.name} ($${flower.price.toFixed(2)}) and ${cake.name} ($${cake.price.toFixed(2)}). The combo price is the sum of those two gifts. Both are packed in the United States for one United States delivery address. Add a gift message at checkout. Standard USA delivery is about 5 business days after dispatch.`,
-      [flower, cake]
-    )
-  );
-}
-if (cake && hamper) {
-  combos.push(
-    comboProduct(
-      "cake-and-hamper-combo",
-      "Cake & Hamper Gift Combo",
-      `Send a celebration cake with a gift hamper. This combo includes ${cake.name} ($${cake.price.toFixed(2)}) and ${hamper.name} ($${hamper.price.toFixed(2)}). The combo price is the sum of those two gifts. Both are packed in the United States for one United States delivery address. Add a gift message at checkout. Standard USA delivery is about 5 business days after dispatch.`,
-      [cake, hamper]
-    )
-  );
-}
-if (flower && hamper) {
-  combos.push(
-    comboProduct(
-      "flower-and-hamper-combo",
-      "Flower & Hamper Gift Combo",
-      `Send flowers with a gift hamper. This combo includes ${flower.name} ($${flower.price.toFixed(2)}) and ${hamper.name} ($${hamper.price.toFixed(2)}). The combo price is the sum of those two gifts. Both are packed in the United States for one United States delivery address. Add a gift message at checkout. Standard USA delivery is about 5 business days after dispatch.`,
-      [flower, hamper]
-    )
-  );
-}
 
 const payload = {
   source: "https://www.blossompot.com",
   generatedAt: new Date().toISOString(),
-  products: [...products, ...combos],
+  products,
 };
 const json = `${JSON.stringify(payload, null, 2)}\n`;
 for (const relative of OUT) writeFileSync(join(root, relative), json);
@@ -264,8 +206,8 @@ const counts = {
   flowers: flowers.length,
   cakes: cakes.length,
   hampers: hampers.length,
-  combos: combos.length,
   skipped: skipped.length,
 };
-console.log(JSON.stringify({ counts, comboPrices: combos.map((c) => ({ name: c.name, price: c.price, includes: c.includes })) }, null, 2));
+console.log(JSON.stringify({ counts }, null, 2));
+console.log("Flower-cake combos: run `node scripts/sync-blossompot-combos.mjs` after this build.");
 writeFileSync(join(root, "scripts/data/blossompot-import-skipped.json"), JSON.stringify(skipped, null, 2));
