@@ -44,20 +44,12 @@ export function getOrangeCountyOccasionProduct(slug: string): Product | undefine
   return products.find((product) => product.slug === slug);
 }
 
-/** Flower and cake combinations. Same gift name keeps the newer workbook SKU. */
+/** Flower and cake combinations. The original workbook SKUs stay listed with the low-price SKUs. */
 export function loadFlowerCakeCombos(): Product[] {
-  const listed = products
+  return products
     .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith("TFFC"))
-    .filter(productHasListingImage);
-  const byName = new Map<string, Product>();
-  for (const product of listed) {
-    const key = product.name.trim().toLowerCase();
-    const current = byName.get(key);
-    if (!current || (product.sku ?? "") > (current.sku ?? "")) byName.set(key, product);
-  }
-  return [...byName.values()].sort(
-    (a, b) => a.price - b.price || (a.sku ?? "").localeCompare(b.sku ?? "")
-  );
+    .filter(productHasListingImage)
+    .sort((a, b) => (a.sku ?? "").localeCompare(b.sku ?? ""));
 }
 
 export { isOrangeCountyOccasionProduct };
