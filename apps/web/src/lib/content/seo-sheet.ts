@@ -66,8 +66,8 @@ export const seoSheetPages: Record<string, SheetMeta> = {
   },
   "/blog": {
     "title": "Gift Delivery Tips & Gift Ideas for USA | UsaRakhi",
-    "description": "Explore gift ideas, celebration guides and helpful tips for sending flowers, cakes, hampers and festive gifts to the USA.",
-    "keywords": "gift ideas for USA"
+    "description": "Christmas and New Year gift guides for the USA: flowers, cakes, hampers, combos, and how to order from India.",
+    "keywords": "gift ideas for USA, christmas gifts to usa, new year gifts to usa"
   },
   "/about": {
     "title": "About UsaRakhi | Online Gift Delivery to USA",

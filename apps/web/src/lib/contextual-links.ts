@@ -50,6 +50,9 @@ export const mainContentLinks: readonly ContextualLink[] = [
   { phrase: "New Year gifts to the USA", href: "/new-year-gifts-to-usa" },
   { phrase: "New Year gifts to USA", href: "/new-year-gifts-to-usa" },
   { phrase: "New Year gifts", href: "/new-year-gifts-to-usa" },
+  { phrase: "gift combos to USA", href: "/combo-to-usa" },
+  { phrase: "flower and cake combos to USA", href: "/combo-to-usa" },
+  { phrase: "flower and cake combo", href: "/combo-to-usa" },
   { phrase: "Valentine's Day gifts to USA", href: "/valentines-day-gifts-to-usa" },
   { phrase: "Valentine's Day gifts", href: "/valentines-day-gifts-to-usa" },
 ];
