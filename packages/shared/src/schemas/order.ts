@@ -31,7 +31,7 @@ export const shippingAddressSchema = z.object({
   postalCode: z.string().min(1),
   country: z.string().min(2).max(2),
   phone: phoneSchema,
-  email: z.string().email(),
+  email: emailAddressSchema,
   /** Buyer name — shown on the shipping label so the recipient knows who sent the gift. */
   senderName: z.string().trim().max(80).optional(),
   /** Personal note — printed on the shipping label. Only the selected message is stored. */
@@ -107,7 +107,7 @@ export const checkoutSchema = z.object({
   checkoutCurrency: z.enum(["USD", "INR"]).optional(),
   /** Live USD→INR rate shown to the customer (optional; server validates). */
   usdInrRate: z.number().positive().max(200).optional(),
-  /** Welcome or promo coupon (e.g. GIFTS-ABC123). */
+  /** Welcome or promo coupon (e.g. GIFT-ABC123). */
   couponCode: z.string().min(4).max(32).optional(),
   /** Customer-requested delivery date (YYYY-MM-DD). Weekends and U.S. holidays are rejected. */
   preferredDeliveryDate: z

@@ -9,6 +9,7 @@ import {
   DAILY_DEAL_SEGMENTS,
   DAILY_DEAL_WHEEL_LABELS,
   WELCOME_COUPON_HOURS,
+  dailyDealDayKey,
   isValidEmailAddress,
   pickDailyDealDiscount,
 } from "@hr-ecom/shared";
@@ -22,8 +23,25 @@ import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { PhoneInput, buildPhoneValue } from "@/components/PhoneInput";
 
 const STORAGE_KEY = "usarakhi_daily_deal_shown";
+const CLAIMED_DAY_KEY = "usarakhi_daily_deal_claimed_day";
 const ELAPSED_KEY = "usarakhi_daily_deal_elapsed";
 const SHOW_AFTER_MS = 10_000;
+
+function claimedSpinToday(): boolean {
+  try {
+    return localStorage.getItem(CLAIMED_DAY_KEY) === dailyDealDayKey();
+  } catch {
+    return false;
+  }
+}
+
+function markSpinClaimedToday(): void {
+  try {
+    localStorage.setItem(CLAIMED_DAY_KEY, dailyDealDayKey());
+  } catch {
+    /* ignore */
+  }
+}
 const SPIN_MS = 4200;
 
 /**
@@ -115,6 +133,7 @@ export function ExitIntentPopup() {
 
   useEffect(() => {
     if (!isSpinWheelPath(pathname)) return;
+    if (claimedSpinToday()) return;
     if (sessionStorage.getItem(STORAGE_KEY)) return;
 
     const elapsed = Number(sessionStorage.getItem(ELAPSED_KEY) || 0);
@@ -226,11 +245,14 @@ export function ExitIntentPopup() {
         const result = res.coupon;
         const expired = new Date(result.expiresAt).getTime() < Date.now();
 
-        if (result.alreadyClaimedToday && expired) {
-          setCoupon(result);
-          setWonPercent(null);
-          setPhase("blocked");
-          return;
+        if (result.alreadyClaimedToday) {
+          markSpinClaimedToday();
+          if (expired) {
+            setCoupon(result);
+            setWonPercent(null);
+            setPhase("blocked");
+            return;
+          }
         }
 
         if (result.discountPercent !== won) {
@@ -244,6 +266,7 @@ export function ExitIntentPopup() {
         }
 
         setCoupon(result);
+        markSpinClaimedToday();
         saveWelcomeCoupon({
           ...result,
           phone: fullPhone,

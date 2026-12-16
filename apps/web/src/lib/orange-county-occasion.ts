@@ -44,12 +44,21 @@ export function getOrangeCountyOccasionProduct(slug: string): Product | undefine
   return products.find((product) => product.slug === slug);
 }
 
-/** Flower and cake combinations. The original workbook SKUs stay listed with the low-price SKUs. */
-export function loadFlowerCakeCombos(): Product[] {
+function flowerCakeCombosWithSkuPrefix(prefix: string): Product[] {
   return products
-    .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith("TFFC"))
+    .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith(prefix))
     .filter(productHasListingImage)
     .sort((a, b) => (a.sku ?? "").localeCompare(b.sku ?? ""));
+}
+
+/** Flower and cake combinations. The original workbook SKUs stay listed with the low-price SKUs. */
+export function loadFlowerCakeCombos(): Product[] {
+  return flowerCakeCombosWithSkuPrefix("TFFC");
+}
+
+/** Low-price flower and cake combinations from the TFFC27 workbook. */
+export function loadLowPriceFlowerCakeCombos(): Product[] {
+  return flowerCakeCombosWithSkuPrefix("TFFC27");
 }
 
 export { isOrangeCountyOccasionProduct };

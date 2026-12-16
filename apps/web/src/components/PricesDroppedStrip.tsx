@@ -10,7 +10,7 @@ type Variant = "banner" | "inline";
 export function PricesDroppedStrip({ variant = "banner" }: { variant?: Variant }) {
   const pathname = usePathname();
 
-  if (variant === "banner" && (pathname.startsWith("/admin") || pathname === "/")) return null;
+  if (variant === "banner" && pathname.startsWith("/admin")) return null;
 
   if (variant === "inline") {
     return <p className="text-sm text-slate-700">{PRICES_DROPPED_STRIP}</p>;
@@ -18,7 +18,7 @@ export function PricesDroppedStrip({ variant = "banner" }: { variant?: Variant }
 
   return (
     <div className="bg-gradient-to-r from-primary to-nav text-white px-3 sm:px-4 py-2.5 text-sm">
-      <div className="relative max-w-7xl mx-auto flex flex-col items-center justify-center gap-0.5 min-h-[1.75rem] px-2 sm:px-28">
+      <div className="relative mx-auto flex max-w-7xl flex-col items-center justify-center gap-1.5 px-2 py-0.5 min-[400px]:flex-row min-[400px]:gap-3 sm:min-h-[1.75rem] sm:px-28">
         <p className="text-center text-[12px] sm:text-sm leading-snug">
           <span className="font-bold">{PRICES_DROPPED_STRIP}</span>
         </p>
@@ -28,7 +28,7 @@ export function PricesDroppedStrip({ variant = "banner" }: { variant?: Variant }
         >
           Place your order now
         </Link>
-        <div className="absolute inset-y-0 right-0 hidden items-center sm:flex">
+        <div className="flex items-center min-[400px]:absolute min-[400px]:inset-y-0 min-[400px]:right-0">
           <StayUpdatedPrompt />
         </div>
       </div>

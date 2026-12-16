@@ -12,6 +12,7 @@ import {
   formatAuthError,
 } from "@/lib/cognito";
 import { AccountDashboard } from "@/components/account/AccountDashboard";
+import { EMAIL_ADDRESS_MESSAGE, isValidEmailAddress } from "@hr-ecom/shared";
 
 type AuthMode = "login" | "register" | "confirm" | "forgot" | "reset";
 
@@ -71,6 +72,11 @@ function AccountLoginForm() {
     setLoading(true);
 
     try {
+      if (!isValidEmailAddress(email)) {
+        setError(EMAIL_ADDRESS_MESSAGE);
+        return;
+      }
+
       if (mode === "forgot") {
         const delivery = await forgotPassword(email);
         setMode("reset");
@@ -182,8 +188,8 @@ function AccountLoginForm() {
   };
 
   const handleResendCode = async () => {
-    if (!email) {
-      setError("Enter your email address first.");
+    if (!isValidEmailAddress(email)) {
+      setError(EMAIL_ADDRESS_MESSAGE);
       return;
     }
     setError("");

@@ -4,7 +4,7 @@
  * credentials / phone are missing.
  */
 
-import { stripEmojis } from "@hr-ecom/shared";
+import { formatCouponExpiryLabel, stripEmojis } from "@hr-ecom/shared";
 
 export type WhatsAppSendResult = {
   ok: boolean;
@@ -47,11 +47,7 @@ export function buildWhatsAppDeepLink(phone: string, message: string): string {
 }
 
 function formatExpiryEt(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "America/New_York",
-  });
+  return formatCouponExpiryLabel(iso);
 }
 
 export function abandonedCouponWhatsAppMessage(input: {

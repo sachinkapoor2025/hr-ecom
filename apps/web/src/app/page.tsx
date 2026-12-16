@@ -15,7 +15,7 @@ import {
   mergeProductsPreferExisting,
 } from "@/lib/catalog-fallback";
 import { loadProducts } from "@/lib/product-loader";
-import { loadFlowerCakeCombos } from "@/lib/orange-county-occasion";
+import { loadLowPriceFlowerCakeCombos } from "@/lib/orange-county-occasion";
 import { loadStorefrontSections } from "@/lib/storefront-sections";
 import { sheetArticle } from "@/lib/content/sheet-articles";
 import { sheetPage } from "@/lib/content/seo-sheet";
@@ -150,7 +150,7 @@ export default async function HomePage() {
         id="home-combos"
         title="Combo Products"
         href="/combo-to-usa"
-        products={loadFlowerCakeCombos()}
+        products={loadLowPriceFlowerCakeCombos()}
         showViewAll
       />
       {homeSections.map((section) => (

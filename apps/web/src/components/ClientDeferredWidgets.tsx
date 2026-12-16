@@ -21,10 +21,10 @@ export function ClientDeferredWidgets() {
     const start = () => setReady(true);
     const idle = window.requestIdleCallback;
     if (idle) {
-      const id = idle(start, { timeout: 4000 });
+      const id = idle(start, { timeout: 1200 });
       return () => window.cancelIdleCallback(id);
     }
-    const id = window.setTimeout(start, 2500);
+    const id = window.setTimeout(start, 800);
     return () => window.clearTimeout(id);
   }, []);
 

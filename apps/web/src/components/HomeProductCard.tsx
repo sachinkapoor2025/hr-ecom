@@ -107,7 +107,7 @@ function ComboPhoto({
     <img
       src={src}
       alt={alt}
-      className="absolute inset-0 h-full w-full object-contain bg-white"
+      className="absolute inset-0 h-full w-full object-cover object-center bg-white"
       onError={() => setFailed(true)}
     />
   );
@@ -137,7 +137,7 @@ function ComboPair({
             key={src}
             src={src}
             alt={index === 0 ? alt : ""}
-            className="h-full w-full object-contain"
+            className="h-full w-full object-cover object-center"
             onError={() =>
               setFailed((current) => current.map((value, item) => (item === index ? true : value)))
             }

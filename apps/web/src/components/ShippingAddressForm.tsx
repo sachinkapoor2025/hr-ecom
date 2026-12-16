@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import {
+  EMAIL_ADDRESS_MESSAGE,
   GIFT_MESSAGE_MAX_LENGTH,
   GIFT_MESSAGE_OCCASION_LABELS,
   GIFT_MESSAGE_PRESETS,
   inferGiftMessageOccasion,
+  isValidEmailAddress,
   type GiftMessageOccasion,
   type ShippingAddress,
 } from "@hr-ecom/shared";
@@ -61,6 +63,7 @@ export function ShippingAddressForm({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [phoneCountry, setPhoneCountry] = useState(DEFAULT_COUNTRY_ISO);
   const [phoneLocal, setPhoneLocal] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [customDraft, setCustomDraft] = useState(() => {
     const occasion = value.giftMessageOccasion ?? inferGiftMessageOccasion(value.senderMessage);
     return occasion === "custom" ? (value.senderMessage ?? "") : "";
@@ -336,14 +339,27 @@ export function ShippingAddressForm({
             required
             autoComplete="name"
           />
-          <LeadCaptureInput
-            label="Email"
-            type="email"
-            value={value.email}
-            onChange={(e) => update("email", e.target.value)}
-            required
-            autoComplete="email"
-          />
+          <div>
+            <LeadCaptureInput
+              label="Email"
+              type="email"
+              value={value.email}
+              onChange={(e) => {
+                update("email", e.target.value);
+                if (emailError) setEmailError("");
+              }}
+              onBlur={(event) => {
+                const next = event.target.value;
+                if (next.trim() && !isValidEmailAddress(next)) {
+                  setEmailError(EMAIL_ADDRESS_MESSAGE);
+                }
+              }}
+              required
+              autoComplete="email"
+              aria-invalid={emailError ? true : undefined}
+            />
+            {emailError ? <p className="mt-1 text-xs text-red-600">{emailError}</p> : null}
+          </div>
           <div>
             <PhoneInput
               label="Phone"
