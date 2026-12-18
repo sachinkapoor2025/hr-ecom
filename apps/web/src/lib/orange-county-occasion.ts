@@ -28,9 +28,10 @@ export function isChristmasNewYearOnlyProduct(product: { tags?: string[] | null 
 
 export type OccasionCatalogScope = "christmas" | "new-year" | "valentine" | "storefront";
 
-/** Recently uploaded occasion gifts that have a photo. Blank cards stay off the page. */
+/** Recently uploaded occasion gifts that have a photo. Blank cards stay off the page. Combos stay on the combo page. */
 export function loadPicturedOrangeCountyOccasionProducts(scope?: OccasionCatalogScope): Product[] {
   return products.filter(productHasListingImage).filter((product) => {
+    if (product.categorySlug === "gift-combos") return false;
     if (!scope) return true;
     const tags = product.tags ?? [];
     if (scope === "christmas") return tags.includes("occasion-christmas");
@@ -43,12 +44,21 @@ export function getOrangeCountyOccasionProduct(slug: string): Product | undefine
   return products.find((product) => product.slug === slug);
 }
 
-/** Flower and cake combinations from the TF Flowers + Cake workbook. */
-export function loadFlowerCakeCombos(): Product[] {
+function flowerCakeCombosWithSkuPrefix(prefix: string): Product[] {
   return products
-    .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith("TFFC"))
+    .filter((product) => product.categorySlug === "gift-combos" && product.sku?.startsWith(prefix))
     .filter(productHasListingImage)
     .sort((a, b) => (a.sku ?? "").localeCompare(b.sku ?? ""));
+}
+
+/** Flower and cake combinations. The original workbook SKUs stay listed with the low-price SKUs. */
+export function loadFlowerCakeCombos(): Product[] {
+  return flowerCakeCombosWithSkuPrefix("TFFC");
+}
+
+/** Low-price flower and cake combinations from the TFFC27 workbook. */
+export function loadLowPriceFlowerCakeCombos(): Product[] {
+  return flowerCakeCombosWithSkuPrefix("TFFC27");
 }
 
 export { isOrangeCountyOccasionProduct };

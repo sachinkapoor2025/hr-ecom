@@ -22,10 +22,9 @@ export default function AboutPage() {
       <h1 className="text-3xl font-bold text-primary mb-6">About {site.name}</h1>
       <div className="space-y-6 text-slate-700 leading-relaxed">
         <p>
-          <strong>{site.name}</strong> ({site.domain}) sends Christmas flowers, holiday hampers, and celebration
-          cakes to a United States address. If your family or friends are celebrating in the United States and you
-          are not there, you can order from India or from any other country. We pack the gift in the United States
-          and ship it as a domestic parcel.
+          <strong>{site.name}</strong> ({site.domain}) is a gifting platform for anyone who wants to send a gift to
+          a loved one in the United States — family, friends, or colleagues. Order from India or from any other
+          country. We pack the gift in the United States and ship it as a domestic parcel.
         </p>
         <p>
           Choose a gift, enter the recipient&apos;s United States address, and pay in USD or INR. The gift is packed
@@ -73,6 +72,10 @@ export default function AboutPage() {
               Gift combos
             </Link>{" "}
             that pair flowers, cakes, and hampers
+          </li>
+          <li>
+            Seasonal rakhi and festival gifts when those collections are on the shop — threads, chocolate combos, and
+            hampers for brothers, sisters, and the whole family
           </li>
         </ul>
 

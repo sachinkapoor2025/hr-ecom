@@ -22,9 +22,9 @@ export default async function BlogPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-12 overflow-x-hidden">
       <PageBreadcrumb current="Blog" />
-      <h1 className="text-3xl font-bold text-primary mb-2">Christmas gift guides</h1>
+      <h1 className="text-3xl font-bold text-primary mb-2">Gift guides for the USA</h1>
       <p className="mb-8 max-w-3xl text-slate-600">
-        Twenty guides for sending Christmas gifts to the USA: flowers, cakes, hampers, delivery dates, and what to write on the note.
+        Christmas and New Year guides for sending flowers, cakes, hampers, and gift combos to a United States address — plus ordering tips from India.
       </p>
       <div className="grid gap-6 sm:grid-cols-2">
         {posts.map((post) => (

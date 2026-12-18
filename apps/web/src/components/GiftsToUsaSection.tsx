@@ -34,7 +34,7 @@ export function GiftsToUsaSection({ cards }: { cards: readonly FestivalCategoryC
                     alt={card.imageAlt}
                     fill
                     quality={65}
-                    className="object-contain object-center"
+                    className="object-cover object-center"
                     sizes="(max-width: 639px) 100vw, 30vw"
                   />
                 </span>

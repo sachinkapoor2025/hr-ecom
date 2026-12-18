@@ -16,6 +16,7 @@ import {
   buildReviewRequestEmailHtml,
   stripEmojis,
   GIFT_MESSAGE_OCCASION_LABELS,
+  formatCouponExpiryLabel,
   type ReviewRequestSettings,
   type ReviewRequestTemplateVars,
 } from "@hr-ecom/shared";
@@ -183,13 +184,7 @@ export async function sendNewsletterEmails(input: {
     discountPercent: Number(input.metadata?.discountPercent ?? WELCOME_DISCOUNT_PERCENT),
   };
 
-  const expiryLabel = coupon.expiresAt
-    ? new Date(coupon.expiresAt).toLocaleString("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "America/New_York",
-      })
-    : "1 hour";
+  const expiryLabel = coupon.expiresAt ? formatCouponExpiryLabel(coupon.expiresAt) : "1 hour";
 
   const pct = coupon.discountPercent || WELCOME_DISCOUNT_PERCENT;
   const skipCustomer = input.metadata?.alreadyClaimedToday === "true";
@@ -232,7 +227,7 @@ Your exclusive code:
 
   Coupon code: ${coupon.code}
   Discount: ${pct}% off
-  Valid until: ${expiryLabel} (1 hour from spin)
+  Valid until: ${expiryLabel} (1 hour from spin, Eastern Time)
 
 Enter this code at checkout on https://www.usarakhi.com/checkout
 
@@ -1205,13 +1200,7 @@ export async function sendAbandonedCartEmail(input: {
     return { ok: false, skipped: true, error: "SMTP not configured on server" };
   }
 
-  const expiryLabel = input.expiresAt
-    ? new Date(input.expiresAt).toLocaleString("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "America/New_York",
-      })
-    : "4 hours";
+  const expiryLabel = input.expiresAt ? formatCouponExpiryLabel(input.expiresAt) : "4 hours";
 
   const cartLines = formatCartLines(input.items, input.currency);
   const totalLabel = `${input.currency} ${input.value.toFixed(2)}`;
@@ -1276,11 +1265,7 @@ export async function sendAdminAbandonedCouponEmails(input: {
   createdByAdminEmail: string;
   whatsappDeepLink?: string;
 }): Promise<{ customer: EmailSendResult; notify: EmailSendResult }> {
-  const expiryLabel = new Date(input.expiresAt).toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "America/New_York",
-  });
+  const expiryLabel = formatCouponExpiryLabel(input.expiresAt);
   const hours = input.hours ?? 1;
   const hoursLabel = hours === 1 ? "1 hour" : `${hours} hours`;
   const extreme = isAdminExtremeDiscount(input.discountPercent);

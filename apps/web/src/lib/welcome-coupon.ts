@@ -1,3 +1,5 @@
+import { formatCouponExpiryLabel } from "@hr-ecom/shared";
+
 const STORAGE_KEY = "usarakhi_welcome_coupon";
 
 export type StoredWelcomeCoupon = {
@@ -36,8 +38,5 @@ export function clearWelcomeCoupon(): void {
 }
 
 export function formatCouponExpiry(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return formatCouponExpiryLabel(iso);
 }

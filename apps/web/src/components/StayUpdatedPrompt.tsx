@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { EMAIL_ADDRESS_MESSAGE, isValidEmailAddress } from "@hr-ecom/shared";
 import { api } from "@/lib/api";
@@ -22,6 +23,8 @@ export function StayUpdatedPrompt() {
   const [saving, setSaving] = useState(false);
   const [hidden, setHidden] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [panelPos, setPanelPos] = useState({ top: 0, right: 16 });
 
   useEffect(() => {
     if (pathname.startsWith("/admin") || pathname.startsWith("/ses-email")) {
@@ -41,17 +44,30 @@ export function StayUpdatedPrompt() {
 
   useEffect(() => {
     if (!open) return;
+    const place = () => {
+      const button = buttonRef.current;
+      if (!button) return;
+      const box = button.getBoundingClientRect();
+      const panelHeight = 280;
+      setPanelPos({
+        top: Math.min(box.bottom + 8, Math.max(8, window.innerHeight - panelHeight)),
+        right: Math.max(8, window.innerWidth - box.right),
+      });
+    };
+    place();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     const onPointer = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
+      setOpen(false);
     };
+    window.addEventListener("resize", place);
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onPointer);
     return () => {
+      window.removeEventListener("resize", place);
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onPointer);
     };
@@ -126,9 +142,10 @@ export function StayUpdatedPrompt() {
   };
 
   return (
-    <div className="relative shrink-0" ref={panelRef}>
+    <div className="relative shrink-0">
       <button
         type="button"
+        ref={buttonRef}
         onClick={() => {
           setOpen((v) => !v);
           setStep("prompt");
@@ -148,11 +165,14 @@ export function StayUpdatedPrompt() {
         Stay Updated
       </button>
 
-      {open && (
+      {open &&
+        createPortal(
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="Stay Updated"
-          className="absolute right-0 top-full z-[80] mt-2 w-[min(92vw,280px)] rounded-xl border border-slate-200 bg-[#f7f7f5] p-4 shadow-xl text-left"
+          style={{ top: panelPos.top, right: panelPos.right }}
+          className="fixed z-[80] w-[min(92vw,280px)] rounded-xl border border-slate-200 bg-[#f7f7f5] p-4 shadow-xl text-left"
         >
           {step === "done" ? (
             <p className="text-sm font-semibold text-slate-800 text-center py-2">
@@ -219,8 +239,9 @@ export function StayUpdatedPrompt() {
               </div>
             </div>
           )}
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }

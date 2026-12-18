@@ -309,7 +309,7 @@ export const sheetArticles: Record<string, SheetArticle> = {
         ],
         "items": [
           "Flowers: everyday bouquets, bright seasonal arrangements, flowers with chocolate and Christmas arrangements.",
-          "Cakes: cheesecakes, red velvet, carrot cake, tiramisu and brownie cake. If a celebration needs one, you can order cakes to USA with Next Day, 2nd Day or Saturday Next Day delivery chosen at checkout.",
+          "Cakes: cheesecakes, red velvet, carrot cake, tiramisu and brownie cake. At checkout you choose next-business-day, second-business-day, or Saturday delivery. Each option’s price is shown before you pay, and we do not promise a specific calendar date.",
           "Hampers: gourmet baskets, chocolate boxes and festive collections that arrive packed and ready to share."
         ],
         "afterItems": []
@@ -351,7 +351,7 @@ export const sheetArticles: Record<string, SheetArticle> = {
       },
       {
         "q": "How long does delivery in the USA take?",
-        "a": "Flowers and hampers are in transit for about 5 business days after the order leaves our team. Cakes use the delivery method you choose at checkout: Next Day, 2nd Day or Saturday Next Day. We do not guarantee a specific calendar date."
+        "a": "Flowers and hampers are in transit for about 5 business days after the order leaves our team. For cakes, choose next-business-day, second-business-day, or Saturday delivery at checkout. We do not guarantee a specific calendar date."
       },
       {
         "q": "Will the recipient have to pay customs or import duty?",

@@ -10,7 +10,7 @@ export const accountAddressSchema = shippingAddressSchema.extend({
 
 export const accountProfileSchema = z.object({
   userId: z.string(),
-  email: z.string().email(),
+  email: emailAddressSchema,
   name: z.string().optional(),
   phone: z.string().optional(),
   preferredPaymentMethod: z.enum(["stripe", "razorpay"]).optional(),

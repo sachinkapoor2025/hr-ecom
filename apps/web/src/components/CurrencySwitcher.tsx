@@ -66,18 +66,14 @@ export function CurrencySwitcher() {
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/ses-email")) return null;
 
-  // Hide on checkout/cart so the rail does not cover payment badges on mobile.
-  if (
-    pathname.startsWith("/checkout") ||
-    pathname.startsWith("/cart") ||
-    pathname.startsWith("/orders")
-  ) {
-    return null;
-  }
+  const checkoutSafe =
+    pathname.startsWith("/checkout") || pathname.startsWith("/cart") || pathname.startsWith("/orders");
 
   return (
     <div
-      className="fixed right-0 top-1/3 z-30 flex -translate-y-1/2 flex-col overflow-hidden rounded-l-md shadow-lg pointer-events-auto md:top-1/2"
+      className={`fixed right-0 z-[60] flex flex-col overflow-hidden rounded-l-md shadow-lg pointer-events-auto ${
+        checkoutSafe ? "top-[28%] -translate-y-1/2 md:top-[32%]" : "top-1/3 -translate-y-1/2 md:top-1/2"
+      }`}
       role="group"
       aria-label="Currency switcher"
     >

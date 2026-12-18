@@ -60,6 +60,20 @@ export function dailyDealDayKey(date = new Date()): string {
   return calendarDayKeyAmericaNy(date);
 }
 
+export const COUPON_DISPLAY_TIME_ZONE = "America/New_York";
+
+/** Customer-facing expiry, always labeled in Eastern Time so the hour is not mistaken for local time. */
+export function formatCouponExpiryLabel(iso: string): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  return at.toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: COUPON_DISPLAY_TIME_ZONE,
+    timeZoneName: "short",
+  });
+}
+
 export const couponSourceSchema = z.enum(["welcome", "abandoned", "admin"]);
 export type CouponSource = z.infer<typeof couponSourceSchema>;
 

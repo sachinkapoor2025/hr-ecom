@@ -1,5 +1,6 @@
 import { applyHandwrittenEndMatter } from "./blog-end-matter";
 import { christmasBlogPosts } from "./christmas-blogs";
+import { seasonalGuideBlogPosts } from "./seasonal-guide-blogs";
 
 export interface BlogFaqItem {
   q: string;
@@ -23,8 +24,8 @@ export interface BlogPost {
   keywords?: string;
 }
 
-/** Published articles are Christmas guides only. */
-export const blogPosts: BlogPost[] = christmasBlogPosts;
+/** New Christmas and New Year guides first, then the existing Christmas gift list. */
+export const blogPosts: BlogPost[] = [...seasonalGuideBlogPosts, ...christmasBlogPosts];
 
 export function getBlogPost(slug: string): BlogPost | undefined {
   const post = blogPosts.find((item) => item.slug === slug);

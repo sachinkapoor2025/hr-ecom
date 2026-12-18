@@ -7,6 +7,7 @@ import {
   couponKeys,
   customerKeys,
   WELCOME_COUPON_HOURS,
+  isValidEmailAddress,
   ABANDONED_CART_COUPON_HOURS,
   ABANDONED_CART_DISCOUNT_PERCENT,
   adminCouponHoursForDiscount,
@@ -44,7 +45,7 @@ function generateCode(): string {
   const bytes = randomBytes(6);
   let suffix = "";
   for (let i = 0; i < 6; i++) suffix += chars[bytes[i]! % chars.length];
-  return `GIFTS-${suffix}`;
+  return `GIFT-${suffix}`;
 }
 
 function welcomeExpiresAt(from = new Date()): string {
@@ -53,8 +54,7 @@ function welcomeExpiresAt(from = new Date()): string {
 
 function normalizeEmail(email?: string | null): string | undefined {
   const trimmed = email?.trim().toLowerCase();
-  if (!trimmed || !trimmed.includes("@")) return undefined;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return undefined;
+  if (!trimmed || !isValidEmailAddress(trimmed)) return undefined;
   return trimmed;
 }
 

@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { homePageArticle } from "@/lib/content/document-pages";
-import { applyInlineLinks, createInlineLinkBudget } from "@/lib/inline-links";
+import { applyInlineLinks, createInlineLinkBudget, standardInlineLinkClass } from "@/lib/inline-links";
+import { ExclusiveFaq } from "@/components/ExclusiveFaq";
+
+const CATALOG_HEADINGS: Record<string, string> = {
+  Flowers: "/flower-to-usa",
+  Cakes: "/cakes-to-usa",
+  Hampers: "/hampers-to-usa",
+};
 
 function GiftCatalogItem({
   item,
@@ -9,7 +17,19 @@ function GiftCatalogItem({
   item: string;
   linked: (text: string) => ReactNode;
 }) {
-  return <>{linked(item)}</>;
+  const match = item.match(/^(Flowers|Cakes|Hampers):\s*(.*)$/);
+  if (!match) return <>{linked(item)}</>;
+  const heading = match[1];
+  const href = CATALOG_HEADINGS[heading];
+  if (!href) return <>{linked(item)}</>;
+  return (
+    <>
+      <Link href={href} className={standardInlineLinkClass}>
+        {heading}
+      </Link>
+      : {linked(match[2] ?? "")}
+    </>
+  );
 }
 
 export function HomeGiftArticle() {
@@ -44,19 +64,12 @@ export function HomeGiftArticle() {
       ))}
       <section className="mt-12">
         <h1 className="text-2xl font-bold text-primary">Frequently Asked Questions</h1>
-        <div className="mt-4 space-y-3">
-          {homePageArticle.faqs.map((faq) => (
-            <details key={faq.q} className="rounded-lg border border-slate-200 bg-white p-5 group">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-semibold text-primary">
-                <h1 className="m-0 text-base font-bold text-primary">{faq.q}</h1>
-                <span className="shrink-0 text-xl leading-none text-slate-400 transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-slate-600">{linked(faq.a)}</p>
-            </details>
-          ))}
-        </div>
+        <ExclusiveFaq
+          items={homePageArticle.faqs.map((faq) => ({
+            q: faq.q,
+            a: linked(faq.a),
+          }))}
+        />
       </section>
     </article>
   );

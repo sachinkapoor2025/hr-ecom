@@ -16,6 +16,7 @@ import {
 import { SearchBar } from "@/components/SearchBar";
 import { SiteLogoLink } from "@/components/SiteLogo";
 import { MobileCurrencyToggle } from "@/components/CurrencySwitcher";
+import { PricesDroppedStrip } from "@/components/PricesDroppedStrip";
 
 function CitiesMenu({ onNavigate }: { onNavigate?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -341,6 +342,7 @@ export function Header() {
       ref={headerRef}
       className="border-b border-slate-200 bg-white sticky top-0 z-50 shadow-sm overflow-visible"
     >
+      <PricesDroppedStrip />
       {/* Mobile top bar */}
       <div className="md:hidden max-w-7xl mx-auto px-3 py-3 flex items-center gap-2">
         <button
