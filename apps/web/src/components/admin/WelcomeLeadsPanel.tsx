@@ -6,7 +6,11 @@ import { useApiClient } from "@/lib/auth-context";
 import { downloadCsv, paginate, sortItems, type SortDir } from "@/lib/admin-utils";
 import { TableControls } from "@/components/admin/TableControls";
 import { formatCouponExpiry } from "@/lib/welcome-coupon";
-import { formatInternationalPhone } from "@/lib/country-codes";
+import {
+  countryCodeForLead,
+  countryNameForLead,
+  formatInternationalPhone,
+} from "@/lib/country-codes";
 
 function MobileNumber({ phone }: { phone?: string }) {
   if (!phone?.trim()) return <span className="text-slate-400">—</span>;
@@ -18,11 +22,18 @@ function MobileNumber({ phone }: { phone?: string }) {
   );
 }
 
+function EmptyDash() {
+  return <span className="text-slate-400">—</span>;
+}
+
 type WelcomeCouponRow = {
-  code: string;
+  code?: string;
   name?: string;
   email?: string;
   phone?: string;
+  countryIso?: string;
+  countryCode?: string;
+  country?: string;
   discountPercent: number;
   expiresAt: string;
   createdAt: string;
@@ -31,6 +42,14 @@ type WelcomeCouponRow = {
   orderId?: string;
   source?: string;
 };
+
+function rowCountryCode(row: WelcomeCouponRow): string | undefined {
+  return countryCodeForLead(row);
+}
+
+function rowCountry(row: WelcomeCouponRow): string | undefined {
+  return countryNameForLead(row);
+}
 
 export function WelcomeLeadsPanel() {
   const apiClient = useApiClient();
@@ -86,8 +105,11 @@ export function WelcomeLeadsPanel() {
         (r.name ?? "").toLowerCase().includes(q) ||
         (r.email ?? "").toLowerCase().includes(q) ||
         (r.phone ?? "").toLowerCase().includes(q) ||
+        (rowCountryCode(r) ?? "").toLowerCase().includes(q) ||
+        (rowCountry(r) ?? "").toLowerCase().includes(q) ||
+        (r.countryIso ?? "").toLowerCase().includes(q) ||
         (qDigits.length >= 4 && phoneDigits.includes(qDigits)) ||
-        r.code.toLowerCase().includes(q) ||
+        (r.code ?? "").toLowerCase().includes(q) ||
         (r.orderId?.toLowerCase().includes(q) ?? false)
       );
     });
@@ -102,12 +124,26 @@ export function WelcomeLeadsPanel() {
 
   const exportCsv = () => {
     downloadCsv("welcome-phone-leads.csv", [
-      ["Name", "Mobile", "Email", "Coupon", "Discount %", "Created", "Expires", "Status", "Order ID"],
+      [
+        "Name",
+        "Email",
+        "Mobile",
+        "Country code",
+        "Country",
+        "Coupon",
+        "Discount %",
+        "Created",
+        "Expires",
+        "Status",
+        "Order ID",
+      ],
       ...sorted.map((r) => [
         r.name ?? "",
-        r.phone ? formatInternationalPhone(r.phone) : "",
         r.email ?? "",
-        r.code,
+        r.phone ? formatInternationalPhone(r.phone) : "",
+        rowCountryCode(r) ?? "",
+        rowCountry(r) ?? "",
+        r.code ?? "",
         String(r.discountPercent),
         r.createdAt,
         r.expiresAt,
@@ -195,7 +231,7 @@ export function WelcomeLeadsPanel() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          placeholder="Search name, mobile, email, or coupon…"
+          placeholder="Search name, mobile, email, country, or coupon…"
           className="border border-slate-200 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px]"
         />
       </div>
@@ -226,13 +262,11 @@ export function WelcomeLeadsPanel() {
         ) : (
           paged.items.map((r) => {
             const status = statusLabel(r);
+            const countryCode = rowCountryCode(r);
+            const country = rowCountry(r);
             return (
-              <article key={`${r.code}-${r.createdAt}`} className="bg-white border rounded-lg p-4 space-y-2 text-sm">
+              <article key={`${r.code ?? "lead"}-${r.createdAt}`} className="bg-white border rounded-lg p-4 space-y-2 text-sm">
                 <p className="font-semibold text-slate-900">{r.name?.trim() || "—"}</p>
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-xs uppercase text-slate-500">Mobile</span>
-                  <MobileNumber phone={r.phone} />
-                </p>
                 <p className="break-all">
                   <span className="text-xs uppercase text-slate-500 mr-2">Email</span>
                   {r.email ? (
@@ -240,12 +274,24 @@ export function WelcomeLeadsPanel() {
                       {r.email}
                     </Link>
                   ) : (
-                    <span className="text-slate-400">—</span>
+                    <EmptyDash />
                   )}
+                </p>
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-xs uppercase text-slate-500">Mobile</span>
+                  <MobileNumber phone={r.phone} />
+                </p>
+                <p>
+                  <span className="text-xs uppercase text-slate-500 mr-2">Country code</span>
+                  {countryCode || <EmptyDash />}
+                </p>
+                <p>
+                  <span className="text-xs uppercase text-slate-500 mr-2">Country</span>
+                  {country || <EmptyDash />}
                 </p>
                 <p>
                   <span className="text-xs uppercase text-slate-500 mr-2">Coupon</span>
-                  <span className="font-mono font-semibold">{r.code}</span>
+                  <span className="font-mono font-semibold">{r.code || "—"}</span>
                 </p>
                 <p className="text-slate-600">
                   {r.source === "admin" ? "Generated" : "Spin"} · Created {formatCouponExpiry(r.createdAt)} · Expires{" "}
@@ -274,8 +320,10 @@ export function WelcomeLeadsPanel() {
           <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Mobile</th>
               <th className="px-4 py-3">Email</th>
+              <th className="px-4 py-3">Mobile</th>
+              <th className="px-4 py-3">Country code</th>
+              <th className="px-4 py-3">Country</th>
               <th className="px-4 py-3">Coupon</th>
               <th className="px-4 py-3">Source</th>
               <th className="px-4 py-3">Created</th>
@@ -287,13 +335,13 @@ export function WelcomeLeadsPanel() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
                   Loading…
                 </td>
               </tr>
             ) : paged.items.length === 0 ? (
               <tr>
-                <td colSpan={9} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
                   {loadError
                     ? `Could not load welcome leads. ${loadError}`
                     : "No welcome signups yet."}
@@ -302,13 +350,12 @@ export function WelcomeLeadsPanel() {
             ) : (
               paged.items.map((r) => {
                 const status = statusLabel(r);
+                const countryCode = rowCountryCode(r);
+                const country = rowCountry(r);
                 return (
-                  <tr key={`${r.code}-${r.createdAt}`} className="border-t border-slate-100">
+                  <tr key={`${r.code ?? "lead"}-${r.createdAt}`} className="border-t border-slate-100">
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {r.name?.trim() || <span className="text-slate-400">—</span>}
-                    </td>
-                    <td className="px-4 py-3 font-medium whitespace-nowrap">
-                      <MobileNumber phone={r.phone} />
+                      {r.name?.trim() || <EmptyDash />}
                     </td>
                     <td className="px-4 py-3">
                       {r.email ? (
@@ -319,10 +366,15 @@ export function WelcomeLeadsPanel() {
                           {r.email}
                         </Link>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <EmptyDash />
                       )}
                     </td>
-                    <td className="px-4 py-3 font-mono font-semibold">{r.code}</td>
+                    <td className="px-4 py-3 font-medium whitespace-nowrap">
+                      <MobileNumber phone={r.phone} />
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">{countryCode || <EmptyDash />}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{country || <EmptyDash />}</td>
+                    <td className="px-4 py-3 font-mono font-semibold">{r.code || "—"}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {r.source === "admin" ? "Generated" : "Spin"}
                     </td>

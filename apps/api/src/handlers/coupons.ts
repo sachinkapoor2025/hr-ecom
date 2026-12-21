@@ -5,7 +5,6 @@ import {
   couponValidateSchema,
   createAdminCouponSchema,
   couponKeys,
-  customerKeys,
   WELCOME_COUPON_HOURS,
   isValidEmailAddress,
   ABANDONED_CART_COUPON_HOURS,
@@ -23,7 +22,7 @@ import {
 } from "@hr-ecom/shared";
 import { collectQueryPages } from "../lib/collect-scan-pages";
 import { mergeListedCoupons } from "../lib/coupon-list";
-import { docClient, CONFIG_TABLE, CUSTOMERS_TABLE, now } from "../lib/db";
+import { docClient, CONFIG_TABLE, now } from "../lib/db";
 import { ok, badRequest, forbidden, unauthorized, serverError } from "../lib/response";
 import { requireAdmin } from "../lib/auth";
 import { sendAdminAbandonedCouponEmails } from "../lib/email";
@@ -177,7 +176,13 @@ export async function validateCouponRecord(
   };
 }
 
-type SpinContactDetails = { phone?: string; email?: string; name?: string };
+type SpinContactDetails = {
+  phone?: string;
+  email?: string;
+  name?: string;
+  countryIso?: string;
+  countryCode?: string;
+};
 
 /** Fill blank name, email, or a fuller phone on a coupon the customer already claimed. */
 async function attachSpinContact(code: string, details: SpinContactDetails): Promise<void> {
@@ -209,6 +214,14 @@ async function attachSpinContact(code: string, details: SpinContactDetails): Pro
   ) {
     values[":phone"] = phone;
     sets.push("phone = :phone");
+  }
+  if (details.countryIso && !existing.countryIso) {
+    values[":countryIso"] = details.countryIso;
+    sets.push("countryIso = :countryIso");
+  }
+  if (details.countryCode && !existing.countryCode) {
+    values[":countryCode"] = details.countryCode;
+    sets.push("countryCode = :countryCode");
   }
   if (!sets.length) return;
 
@@ -263,17 +276,37 @@ async function finishExistingSpin(
  * One coupon per phone per calendar day (America/New_York); valid for WELCOME_COUPON_HOURS.
  * Email is optional (used for delivery of the code when provided).
  */
+function spinCountryIso(raw?: string | null): string | undefined {
+  const iso = raw?.trim().toUpperCase();
+  return iso && /^[A-Z]{2}$/.test(iso) ? iso : undefined;
+}
+
+function spinCountryCode(phoneDisplay: string, countryIso?: string): string | undefined {
+  const digits = phoneDisplay.replace(/\D/g, "");
+  if (phoneDisplay.trim().startsWith("+") && digits.length > 10) {
+    const local = digits.slice(-10);
+    const dial = digits.slice(0, digits.length - local.length);
+    if (dial) return `+${dial}`;
+  }
+  if (countryIso === "IN") return "+91";
+  if (countryIso === "US" || countryIso === "CA") return "+1";
+  return undefined;
+}
+
 export async function issueWelcomeCoupon(input: {
   phone: string;
   email?: string;
   name?: string;
   sessionId?: string;
+  countryIso?: string;
   /** Client spin result — accepted only if 6|7|8|10 so animation can start instantly. */
   discountPercent?: number;
 }): Promise<WelcomeCouponIssueResult> {
   const { key: phone, display: phoneDisplay } = spinPhone(input.phone);
   const email = normalizeEmail(input.email);
   const customerName = spinCustomerName(input.name);
+  const countryIso = spinCountryIso(input.countryIso);
+  const countryCode = spinCountryCode(phoneDisplay, countryIso);
   const timestamp = now();
   const dayKey = dailyDealDayKey();
   const contact: CouponContact = { phone, email };
@@ -281,6 +314,8 @@ export async function issueWelcomeCoupon(input: {
     phone: phoneDisplay,
     ...(email ? { email } : {}),
     ...(customerName ? { name: customerName } : {}),
+    ...(countryIso ? { countryIso } : {}),
+    ...(countryCode ? { countryCode } : {}),
   };
 
   const phoneRecord = await getWelcomePhoneRecord(phone);
@@ -342,6 +377,8 @@ export async function issueWelcomeCoupon(input: {
     ...(email ? { email } : {}),
     ...(customerName ? { name: customerName } : {}),
     phone: phoneDisplay,
+    ...(countryIso ? { countryIso } : {}),
+    ...(countryCode ? { countryCode } : {}),
     discountPercent,
     expiresAt,
     createdAt: timestamp,
@@ -360,6 +397,8 @@ export async function issueWelcomeCoupon(input: {
     phone: phoneDisplay,
     ...(email ? { email } : {}),
     ...(customerName ? { name: customerName } : {}),
+    ...(countryIso ? { countryIso } : {}),
+    ...(countryCode ? { countryCode } : {}),
     dayKey,
     discountPercent,
   };
@@ -415,6 +454,8 @@ export async function issueWelcomeCoupon(input: {
             email,
             phone: phoneDisplay,
             ...(customerName ? { name: customerName } : {}),
+            ...(countryIso ? { countryIso } : {}),
+            ...(countryCode ? { countryCode } : {}),
             dayKey,
             discountPercent,
           },
@@ -754,51 +795,42 @@ function phoneIncludesCallingCode(phone: string): boolean {
   return trimmed.startsWith("+") || digits.length > 10;
 }
 
-/** Keep the first saved number that already includes a calling code, keyed by its local digits. */
-function rememberCallingCodePhone(found: Map<string, string>, phone: unknown) {
-  if (typeof phone !== "string") return;
-  const trimmed = phone.trim();
-  if (!phoneIncludesCallingCode(trimmed)) return;
-  const key = normalizePhone(trimmed);
-  if (!key || found.has(key)) return;
-  found.set(key, trimmed);
+function callingCodeFromStoredPhone(phone?: string): string | undefined {
+  const trimmed = phone?.trim();
+  if (!trimmed || !phoneIncludesCallingCode(trimmed)) return undefined;
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length <= 10) return undefined;
+  const dial = digits.slice(0, digits.length - 10);
+  return dial ? `+${dial}` : undefined;
 }
 
-/**
- * Phones captured on the session profile and lead events.
- * Only numbers that already include a calling code are kept — a bare local number is not given one.
- */
-async function internationalPhonesForSession(sessionId: string): Promise<Map<string, string>> {
-  const found = new Map<string, string>();
-  try {
-    const [profile, leads] = await Promise.all([
-      docClient.send(
-        new GetCommand({
-          TableName: CUSTOMERS_TABLE,
-          Key: { PK: customerKeys.pk(sessionId), SK: customerKeys.profileSk() },
-          ProjectionExpression: "phone",
-        })
-      ),
-      docClient.send(
-        new QueryCommand({
-          TableName: CUSTOMERS_TABLE,
-          KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
-          ExpressionAttributeValues: {
-            ":pk": customerKeys.pk(sessionId),
-            ":prefix": "LEAD#",
-          },
-          ProjectionExpression: "phone",
-          ScanIndexForward: false,
-          Limit: 20,
-        })
-      ),
-    ]);
-    rememberCallingCodePhone(found, profile.Item?.phone);
-    for (const item of leads.Items ?? []) rememberCallingCodePhone(found, item.phone);
-  } catch (err) {
-    console.error("welcome lead phone lookup failed", sessionId, err);
+function storedCountryIso(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const iso = value.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(iso) ? iso : undefined;
+}
+
+function storedCountryCode(value: unknown, phone?: string): string | undefined {
+  if (typeof value === "string" && value.trim()) {
+    const trimmed = value.trim();
+    const digits = trimmed.replace(/\D/g, "");
+    if (!digits) return callingCodeFromStoredPhone(phone);
+    return trimmed.startsWith("+") ? `+${digits}` : `+${digits}`;
   }
-  return found;
+  return callingCodeFromStoredPhone(phone);
+}
+
+/** Fill country fields from the coupon itself. Does not invent a calling code. */
+function withStoredLeadDetails(coupon: StoreCoupon): StoreCoupon {
+  const countryIso = storedCountryIso(coupon.countryIso);
+  const countryCode = storedCountryCode(coupon.countryCode, coupon.phone);
+  const country = typeof coupon.country === "string" ? coupon.country.trim() : "";
+  return {
+    ...coupon,
+    ...(countryIso ? { countryIso } : {}),
+    ...(countryCode ? { countryCode } : {}),
+    ...(country ? { country } : {}),
+  };
 }
 
 async function callingCodeFromWelcomeIndex(
@@ -820,38 +852,59 @@ async function callingCodeFromWelcomeIndex(
   return display;
 }
 
-/** Show the stored calling code when the coupon row only kept the local digits. Does not write the coupon. */
+/**
+ * Show the stored calling code when the coupon row only kept the local digits.
+ * Uses the welcome phone index, not a per-session customer lookup.
+ * Does not write the coupon.
+ */
 async function withLeadCallingCodes(coupons: StoreCoupon[]): Promise<StoreCoupon[]> {
-  const sessionIds = [
-    ...new Set(coupons.map((coupon) => coupon.sessionId).filter((id): id is string => Boolean(id))),
-  ];
-  const bySession = new Map<string, Map<string, string>>();
-  await Promise.all(
-    sessionIds.map(async (sessionId) => {
-      bySession.set(sessionId, await internationalPhonesForSession(sessionId));
-    })
-  );
-  const indexCache = new Map<string, string | undefined>();
+  const missing = [
+    ...new Set(
+      coupons
+        .map((coupon) => coupon.phone?.trim() ?? "")
+        .filter((phone) => phone && !phoneIncludesCallingCode(phone))
+        .map((phone) => normalizePhone(phone))
+        .filter((key): key is string => Boolean(key))
+    ),
+  ].slice(0, 80);
 
-  return Promise.all(
-    coupons.map(async (coupon) => {
-      const stored = coupon.phone?.trim();
-      if (!stored || phoneIncludesCallingCode(stored)) return coupon;
-      const localKey = normalizePhone(stored);
-      if (!localKey) return coupon;
-      const fromSession = coupon.sessionId ? bySession.get(coupon.sessionId)?.get(localKey) : undefined;
-      if (fromSession) return { ...coupon, phone: fromSession };
-      const fromIndex = await callingCodeFromWelcomeIndex(localKey, indexCache);
-      if (fromIndex) return { ...coupon, phone: fromIndex };
-      return coupon;
+  const indexCache = new Map<string, string | undefined>();
+  const started = Date.now();
+  await Promise.all(
+    missing.map(async (localKey) => {
+      if (Date.now() - started > 4000) return;
+      await callingCodeFromWelcomeIndex(localKey, indexCache);
     })
   );
+
+  return coupons.map((coupon) => {
+    const stored = coupon.phone?.trim();
+    let next = coupon;
+    if (stored && !phoneIncludesCallingCode(stored)) {
+      const localKey = normalizePhone(stored);
+      const fromIndex = localKey ? indexCache.get(localKey) : undefined;
+      if (fromIndex) next = { ...coupon, phone: fromIndex };
+    }
+    return withStoredLeadDetails(next);
+  });
 }
 
 export async function listWelcomeCoupons(event: APIGatewayProxyEventV2) {
   if (!requireAdmin(event)) return forbidden();
-  const coupons = await withLeadCallingCodes(await listCouponsForAdmin(["welcome", "admin"]));
-  return ok({ coupons });
+  try {
+    const listed = await listCouponsForAdmin(["welcome", "admin"]);
+    let coupons = listed;
+    try {
+      coupons = await withLeadCallingCodes(listed);
+    } catch (err) {
+      console.error("welcome lead detail lookup failed", err);
+      coupons = listed.map(withStoredLeadDetails);
+    }
+    return ok({ coupons });
+  } catch (err) {
+    console.error("listWelcomeCoupons failed", err);
+    return serverError("Could not load welcome leads");
+  }
 }
 
 /** Admin: generate coupon bound to email and/or phone (outreach or confirmed sale). */

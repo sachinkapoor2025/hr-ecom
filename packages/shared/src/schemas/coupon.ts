@@ -66,12 +66,21 @@ export const COUPON_DISPLAY_TIME_ZONE = "America/New_York";
 export function formatCouponExpiryLabel(iso: string): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return iso;
-  return at.toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: COUPON_DISPLAY_TIME_ZONE,
-    timeZoneName: "short",
-  });
+  // dateStyle/timeStyle cannot be combined with timeZoneName — Chrome throws
+  // "Invalid option : option" and Welcome Leads then fails to render.
+  try {
+    return at.toLocaleString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: COUPON_DISPLAY_TIME_ZONE,
+      timeZoneName: "short",
+    });
+  } catch {
+    return `${iso} (America/New_York)`;
+  }
 }
 
 export const couponSourceSchema = z.enum(["welcome", "abandoned", "admin"]);
@@ -196,6 +205,12 @@ export const couponSchema = z.object({
   phone: z.string().optional(),
   /** Name collected on the Discount of the Day spin form. */
   name: z.string().max(80).optional(),
+  /** ISO country chosen on the spin-wheel phone field (e.g. IN, US). */
+  countryIso: z.string().length(2).optional(),
+  /** Dial code saved with the lead (e.g. +91). */
+  countryCode: z.string().max(8).optional(),
+  /** Country name saved with the lead. */
+  country: z.string().max(80).optional(),
   /** Cognito email of admin who created the coupon. */
   createdBy: z.string().email().optional(),
   /**

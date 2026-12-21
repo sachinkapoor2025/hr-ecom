@@ -149,6 +149,7 @@ export async function captureLead(event: APIGatewayProxyEventV2) {
           email,
           name: parsed.data.name,
           sessionId,
+          countryIso: parsed.data.metadata?.countryIso,
           discountPercent: Number.isFinite(requested) ? requested : undefined,
         });
       } catch (err) {
