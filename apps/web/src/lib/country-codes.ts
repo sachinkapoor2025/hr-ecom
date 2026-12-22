@@ -246,3 +246,40 @@ export function formatInternationalPhone(raw: string): string {
 }
 
 export const DEFAULT_COUNTRY_ISO = "IN";
+
+export function countryByIso(iso?: string | null): CountryDialCode | undefined {
+  const key = iso?.trim().toUpperCase();
+  if (!key) return undefined;
+  return ALL.find((country) => country.iso === key);
+}
+
+/** Country name for a saved ISO, or for a dial code that belongs to only one country. */
+export function countryNameForLead(input: {
+  country?: string | null;
+  countryIso?: string | null;
+  countryCode?: string | null;
+  phone?: string | null;
+}): string | undefined {
+  const stored = input.country?.trim();
+  if (stored) return stored;
+  const fromIso = countryByIso(input.countryIso);
+  if (fromIso) return fromIso.name;
+  const dial =
+    input.countryCode?.trim() ||
+    (input.phone ? splitInternationalPhone(input.phone)?.dial : undefined);
+  if (!dial) return undefined;
+  const matches = ALL.filter((country) => country.dial === dial);
+  return matches.length === 1 ? matches[0]?.name : undefined;
+}
+
+export function countryCodeForLead(input: {
+  countryCode?: string | null;
+  countryIso?: string | null;
+  phone?: string | null;
+}): string | undefined {
+  const stored = input.countryCode?.trim();
+  if (stored) return stored.startsWith("+") ? stored : `+${stored.replace(/\D/g, "")}`;
+  const fromIso = countryByIso(input.countryIso);
+  if (fromIso) return fromIso.dial;
+  return input.phone ? splitInternationalPhone(input.phone)?.dial : undefined;
+}

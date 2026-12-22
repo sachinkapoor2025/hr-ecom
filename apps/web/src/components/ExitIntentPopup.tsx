@@ -219,6 +219,7 @@ export function ExitIntentPopup() {
           offer: "discount_of_the_day",
           trigger: "daily_deal_wheel",
           discountPercent: String(won),
+          countryIso,
         },
       }),
     });

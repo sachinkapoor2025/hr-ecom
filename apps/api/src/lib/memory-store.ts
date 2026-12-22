@@ -3,9 +3,9 @@
  * Enable with USE_MEMORY_DB=true.
  *
  * Table-aware: items are namespaced by TableName so the multi-table design
- * behaves correctly. Supports Put/Get/Delete/Query/Scan/Update with the
+ * behaves correctly. Supports Put/Get/Delete/Query/Scan/Update/TransactWrite with the
  * expression patterns this codebase generates (PK/SK + GSI1..3, begins_with,
- * ScanIndexForward, Limit, and SET/ADD update expressions).
+ * ScanIndexForward, Limit, SET/ADD update expressions, and Put/Update conditions).
  */
 import type {
   GetCommandInput,
@@ -71,6 +71,61 @@ function matchKeyCondition(
   return true;
 }
 
+function stripParens(clause: string): string {
+  let value = clause.trim();
+  while (value.startsWith("(") && value.endsWith(")")) {
+    value = value.slice(1, -1).trim();
+  }
+  return value;
+}
+
+function splitLogical(expression: string, operator: "AND" | "OR"): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  const token = ` ${operator} `;
+  const upper = expression.toUpperCase();
+  for (let i = 0; i < expression.length; i++) {
+    const char = expression[i]!;
+    if (char === "(") depth++;
+    if (char === ")") depth--;
+    if (depth === 0 && upper.startsWith(token, i)) {
+      if (current.trim()) parts.push(current.trim());
+      current = "";
+      i += token.length - 1;
+      continue;
+    }
+    current += char;
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+function evalSimpleFilter(
+  item: Item,
+  clause: string,
+  values: Record<string, unknown>,
+  names: Record<string, string>
+): boolean {
+  const expression = stripParens(clause);
+  const begins = expression.match(/begins_with\(\s*(#?\w+)\s*,\s*(:\w+)\s*\)/);
+  if (begins) {
+    const attr = names[begins[1]!] ?? begins[1]!;
+    return String(item[attr] ?? "").startsWith(String(values[begins[2]!]));
+  }
+  const gt = expression.match(/(#?\w+)\s*>\s*(:\w+)/);
+  if (gt) {
+    const attr = names[gt[1]!] ?? gt[1]!;
+    return Number(item[attr] ?? 0) > Number(values[gt[2]!]);
+  }
+  const eq = expression.match(/(#?\w+)\s*=\s*(:\w+)/);
+  if (eq) {
+    const attr = names[eq[1]!] ?? eq[1]!;
+    return item[attr] === values[eq[2]!];
+  }
+  return true;
+}
+
 function evalFilter(
   item: Item,
   expression?: string,
@@ -80,29 +135,43 @@ function evalFilter(
   if (!expression) return true;
   const v = values ?? {};
   const n = names ?? {};
-  // AND-joined simple clauses
-  const clauses = expression.split(/\s+AND\s+/i);
-  for (const clause of clauses) {
-    const begins = clause.match(/begins_with\(\s*(\w+)\s*,\s*(:\w+)\s*\)/);
-    if (begins) {
-      const attr = n[begins[1]] ?? begins[1];
-      if (!String(item[attr] ?? "").startsWith(String(v[begins[2]]))) return false;
-      continue;
+  return splitLogical(expression, "AND").every((clause) => {
+    const inner = stripParens(clause);
+    const alternatives = splitLogical(inner, "OR");
+    if (alternatives.length > 1) {
+      return alternatives.some((part) => evalSimpleFilter(item, part, v, n));
     }
-    const gt = clause.match(/(#?\w+)\s*>\s*(:\w+)/);
-    if (gt) {
-      const attr = n[gt[1]] ?? gt[1];
-      if (!(Number(item[attr] ?? 0) > Number(v[gt[2]]))) return false;
-      continue;
-    }
-    const eq = clause.match(/(#?\w+)\s*=\s*(:\w+)/);
-    if (eq) {
-      const attr = n[eq[1]] ?? eq[1];
-      if (item[attr] !== v[eq[2]]) return false;
-      continue;
-    }
-  }
-  return true;
+    return evalSimpleFilter(item, inner, v, n);
+  });
+}
+
+function conditionMatches(
+  existing: Item | undefined,
+  expression: string | undefined,
+  values?: Record<string, unknown>
+): boolean {
+  if (!expression) return true;
+  const v = values ?? {};
+  return splitLogical(expression, "OR").some((part) => {
+    const clause = stripParens(part);
+    const missing = clause.match(/^attribute_not_exists\((\w+)\)$/);
+    if (missing) return !existing || existing[missing[1]!] === undefined;
+    const exists = clause.match(/^attribute_exists\((\w+)\)$/);
+    if (exists) return Boolean(existing && existing[exists[1]!] !== undefined);
+    const ne = clause.match(/^(\w+)\s*<>\s*(:\w+)$/);
+    if (ne) return existing?.[ne[1]!] !== v[ne[2]!];
+    const lt = clause.match(/^(\w+)\s*<\s*(:\w+)$/);
+    if (lt) return String(existing?.[lt[1]!] ?? "") < String(v[lt[2]!] ?? "");
+    const eq = clause.match(/^(\w+)\s*=\s*(:\w+)$/);
+    if (eq) return existing?.[eq[1]!] === v[eq[2]!];
+    return false;
+  });
+}
+
+function conditionalFailure(message: string): Error {
+  const err = new Error(message);
+  err.name = "ConditionalCheckFailedException";
+  return err;
 }
 
 function splitTopLevel(input: string): string[] {
@@ -177,8 +246,16 @@ export const memoryStore = {
     const store = tableFor(input.TableName);
 
     if (name === "PutCommand") {
-      const { Item } = input as PutCommandInput;
-      if (Item) store.set(itemKey(Item.PK, Item.SK), { ...Item });
+      const put = input as PutCommandInput;
+      const { Item } = put;
+      if (Item) {
+        const key = itemKey(Item.PK, Item.SK);
+        const existing = store.get(key);
+        if (!conditionMatches(existing, put.ConditionExpression, put.ExpressionAttributeValues)) {
+          throw conditionalFailure("The conditional request failed");
+        }
+        store.set(key, { ...Item });
+      }
       return {};
     }
 
@@ -231,10 +308,69 @@ export const memoryStore = {
       const u = input as UpdateCommandInput;
       if (!u.Key) return {};
       const key = itemKey(u.Key.PK, u.Key.SK);
-      const existing = store.get(key) ?? { PK: u.Key.PK, SK: u.Key.SK };
-      const updated = applyUpdate(existing, u);
+      const existing = store.get(key);
+      if (!conditionMatches(existing, u.ConditionExpression, u.ExpressionAttributeValues)) {
+        throw conditionalFailure("The conditional request failed");
+      }
+      const updated = applyUpdate(existing ?? { PK: u.Key.PK, SK: u.Key.SK }, u);
       store.set(key, updated);
       return { Attributes: updated };
+    }
+
+    if (name === "TransactWriteCommand") {
+      const transactItems = (input.TransactItems ?? []) as Array<{
+        Put?: {
+          TableName?: string;
+          Item?: Item;
+          ConditionExpression?: string;
+          ExpressionAttributeValues?: Record<string, unknown>;
+        };
+        Update?: UpdateCommandInput;
+        Delete?: { TableName?: string; Key?: Item };
+      }>;
+
+      for (const tx of transactItems) {
+        if (tx.Put?.Item) {
+          const t = tableFor(tx.Put.TableName);
+          const existing = t.get(itemKey(tx.Put.Item.PK, tx.Put.Item.SK));
+          if (
+            !conditionMatches(existing, tx.Put.ConditionExpression, tx.Put.ExpressionAttributeValues)
+          ) {
+            const err = new Error("Transaction cancelled, please refer cancellation reasons");
+            err.name = "TransactionCanceledException";
+            throw err;
+          }
+        }
+        if (tx.Update?.Key) {
+          const t = tableFor(tx.Update.TableName);
+          const existing = t.get(itemKey(tx.Update.Key.PK, tx.Update.Key.SK));
+          if (
+            !conditionMatches(existing, tx.Update.ConditionExpression, tx.Update.ExpressionAttributeValues)
+          ) {
+            const err = new Error("Transaction cancelled, please refer cancellation reasons");
+            err.name = "TransactionCanceledException";
+            throw err;
+          }
+        }
+      }
+
+      for (const tx of transactItems) {
+        if (tx.Put?.Item) {
+          const t = tableFor(tx.Put.TableName);
+          t.set(itemKey(tx.Put.Item.PK, tx.Put.Item.SK), { ...tx.Put.Item });
+        }
+        if (tx.Update?.Key) {
+          const t = tableFor(tx.Update.TableName);
+          const key = itemKey(tx.Update.Key.PK, tx.Update.Key.SK);
+          const existing = t.get(key) ?? { PK: tx.Update.Key.PK, SK: tx.Update.Key.SK };
+          t.set(key, applyUpdate(existing, tx.Update));
+        }
+        if (tx.Delete?.Key) {
+          const t = tableFor(tx.Delete.TableName);
+          t.delete(itemKey(tx.Delete.Key.PK, tx.Delete.Key.SK));
+        }
+      }
+      return {};
     }
 
     if (name === "BatchWriteCommand") {
