@@ -90,14 +90,6 @@ export default async function HomePage() {
       <FestivalBannerCarousel
         banners={[
           {
-            id: "christmas",
-            href: "/christmas-gifts-to-usa",
-            imageSrc: "/banners/banner-merry-christmas.jpg",
-            imageAlt: "Merry Christmas. Spread joy, love and warm wishes. Celebrate the season with flowers, cakes and gifts.",
-            width: 1024,
-            height: 341,
-          },
-          {
             id: "new-year",
             href: "/new-year-gifts-to-usa",
             imageSrc: "/banners/banner-welcome-new-year.jpg",
